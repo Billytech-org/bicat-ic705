@@ -1,0 +1,32 @@
+PASS decode 444 333x257 vs Pillow: 57.2 dB; 333x257 comps 3 sampling 1x1 ri 0 -> 333x257 rows 257 full IDCT, 19.6 ms, struct 5456 B + work 12164 B, ret 0
+PASS decode 422 333x257 vs Pillow: 38.7 dB; 333x257 comps 3 sampling 2x1 ri 0 -> 333x257 rows 257 full IDCT, 16.1 ms, struct 5456 B + work 12164 B, ret 0
+PASS decode 420 333x257 vs Pillow: 36.4 dB; 333x257 comps 3 sampling 2x2 ri 0 -> 333x257 rows 257 full IDCT, 14.3 ms, struct 5456 B + work 20316 B, ret 0
+PASS decode 420_q95 333x257 vs Pillow: 36.0 dB; 333x257 comps 3 sampling 2x2 ri 0 -> 333x257 rows 257 full IDCT, 15.7 ms, struct 5456 B + work 20316 B, ret 0
+PASS decode 420_q20 333x257 vs Pillow: 38.1 dB; 333x257 comps 3 sampling 2x2 ri 0 -> 333x257 rows 257 full IDCT, 12.4 ms, struct 5456 B + work 20316 B, ret 0
+PASS decode greyscale: 60.7 dB
+PASS decode with restart markers (restart_marker_blocks=3): 36.4 dB, DRI+RST present True
+PASS decode with restart markers (restart_marker_rows=1): 36.4 dB, DRI+RST present True
+PASS progressive refused: refused: -4
+PASS CMYK refused: refused: -3
+PASS truncated file: no crash, rows still come: 333x257 comps 3 sampling 2x2 ri 0 -> 333x257 rows 257 full IDCT, 7.8 ms, struct 5456 B + work 20316 B, ret 0
+PASS random data after SOI: refused, no crash: refused: -1
+PASS scale 4000x3000 -> 320x256 (crop to fill) vs Pillow box resize: 33.9 dB; 4000x3000 comps 3 sampling 2x2 ri 0 -> 320x256 rows 256 DC-only, 143.0 ms, struct 5456 B + work 5816 B, ret 0
+PASS scale 4000x3000 -> 320x240 (crop to fill) vs Pillow box resize: 34.0 dB; 4000x3000 comps 3 sampling 2x2 ri 0 -> 320x240 rows 240 DC-only, 145.1 ms, struct 5456 B + work 5816 B, ret 0
+PASS scale 4000x3000 -> 512x400 (crop to fill) vs Pillow box resize: 48.5 dB; 4000x3000 comps 3 sampling 2x2 ri 0 -> 512x400 rows 400 full IDCT, 1154.8 ms, struct 5456 B + work 31056 B, ret 0
+PASS scale 4000x3000 -> 640x496 (crop to fill) vs Pillow box resize: 46.8 dB; 4000x3000 comps 3 sampling 2x2 ri 0 -> 640x496 rows 496 full IDCT, 1164.9 ms, struct 5456 B + work 38736 B, ret 0
+PASS scale 4000x3000 -> 800x616 (crop to fill) vs Pillow box resize: 45.5 dB; 4000x3000 comps 3 sampling 2x2 ri 0 -> 800x616 rows 616 full IDCT, 1232.7 ms, struct 5456 B + work 48336 B, ret 0
+PASS scale 4000x3000 -> 240x192 (crop to fill) vs Pillow box resize: 35.4 dB; 4000x3000 comps 3 sampling 2x2 ri 0 -> 240x192 rows 192 DC-only, 138.2 ms, struct 5456 B + work 4376 B, ret 0
+PASS enlarge 160x120 -> 800x616 (stretch): 33.5 dB; 160x120 comps 3 sampling 1x1 ri 0 -> 800x616 rows 616 full IDCT, 17.5 ms, struct 5456 B + work 28976 B, ret 0
+PASS quality 50: our DQT = Annex K.1 tables (as Pillow writes them)
+PASS our DHT = Annex K.3 tables (as Pillow writes them)
+PASS encode q50: Pillow decodes it: ours 27.0 dB 6551 B, Pillow's own encoder 27.0 dB 6694 B (BMP would be 245814 B)
+PASS encode q75: Pillow decodes it: ours 28.0 dB 11661 B, Pillow's own encoder 28.0 dB 11857 B (BMP would be 245814 B)
+PASS encode q85: Pillow decodes it: ours 28.5 dB 17611 B, Pillow's own encoder 28.6 dB 17724 B (BMP would be 245814 B)
+PASS encode q95: Pillow decodes it: ours 29.3 dB 38002 B, Pillow's own encoder 29.3 dB 38743 B (BMP would be 245814 B)
+PASS encode 800x616 -> Pillow decode and our decode: Pillow decode 30.9 dB (Pillow's encoder 31.0), ours vs Pillow 40.2 dB, 79610 B; encoded 800x616, struct 4056 B + work 25600 B, ret 0
+PASS encode 640x496 -> Pillow decode and our decode: Pillow decode 30.6 dB (Pillow's encoder 30.7), ours vs Pillow 39.1 dB, 53087 B; encoded 640x496, struct 4056 B + work 20480 B, ret 0
+PASS encode 512x400 -> Pillow decode and our decode: Pillow decode 30.2 dB (Pillow's encoder 30.2), ours vs Pillow 38.2 dB, 36000 B; encoded 512x400, struct 4056 B + work 16384 B, ret 0
+PASS encode 321x241 -> Pillow decode and our decode: Pillow decode 29.2 dB (Pillow's encoder 29.2), ours vs Pillow 36.0 dB, 16779 B; encoded 321x241, struct 4056 B + work 10752 B, ret 0
+PASS encode 17x9 -> Pillow decode and our decode: Pillow decode 18.2 dB (Pillow's encoder 18.2), ours vs Pillow 23.9 dB, 800 B; encoded 17x9, struct 4056 B + work 1024 B, ret 0
+PASS cut picture (100 of 256 rows): full size, rows 100+ black: shape (256, 320, 3), mean below 0.0, rows 0-95 29.4 dB
+ALL PASS

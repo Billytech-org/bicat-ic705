@@ -1,0 +1,60 @@
+{
+ "_note": "Call-shaped tokens allowed in the public tree (tools/publish_scan.py). tech: not call signs; credits: authors and public projects credited by name; vectors: protocol examples and test vectors; owner: real stations heard or listed, the owner decides (REVIEW). emails / ips: exceptions with a reason.",
+ "tech": {
+  "A0ATS": "ACARS label", "A1H": "ACARS / emission label", "A6ADS": "ACARS label (ADS-C)", "A9ATIS": "ACARS label",
+  "B0ATS": "ACARS label", "B6ADS": "ACARS label (ADS-C)", "BB2CORE": "B-BIT 2 core header name", "C2D": "Codec 2 decoder name",
+  "C2DEC": "Codec 2 decoder name", "C2DSP": "Codec 2 DSP name", "C2E": "Codec 2 encoder name", "C2ENC": "Codec 2 encoder name",
+  "C4FM": "Yaesu digital voice modulation", "C7E": "P25 NAC value in a test table", "DC2DEC": "Codec 2 decoder name",
+  "DF2T": "biquad direct form II transposed", "E2E": "end to end", "F1B": "ITU emission designator", "F7E": "P25 NAC value",
+  "FT2D": "Yaesu FT2D radio model", "FT8CAPA": "FT8 capacity constant", "FT8DEC": "FT8 decoder name", "I2C": "bus name",
+  "J2B": "ITU emission designator", "JS8C": "JS8 decoder app name", "JT4A": "JT4 submode", "JT4DEC": "JT4 decoder name",
+  "JT4G": "JT4 submode", "L05A": "ACARS label in the public-domain recording", "M17C": "M17 name", "M17LSF": "M17 link setup frame",
+  "M17RX": "M17 name", "M17STR": "M17 stream frame", "M17TX": "M17 name", "M1B": "ACARS message label", "M1FMC": "ACARS label",
+  "M2FMC": "ACARS label", "M3FMC": "ACARS label", "M7D": "FreeDV mode macro", "M7E": "FreeDV mode macro",
+  "MS3A": "Icom RS-MS3A app name", "PI4DEC": "PI4 decoder name", "Q1TEST": "ACARS label text", "Q2ETA": "ACARS label text",
+  "Q65MC": "Q65 name", "S1VHF": "ACARS label text", "S2VHF": "ACARS label text", "S3LRU": "ACARS label text",
+  "TU5NN": "CW contest exchange (TU 5NN)", "V4BX": "ARM relocation type R_ARM_V4BX"
+ },
+ "credits": {
+  "BI1BIF": "public IC-705 project credited by name", "DJ5HG": "standards author credited", "EA5JLJ": "CW decoder author credited",
+  "F6CTE": "author credited", "G3PLX": "PSK31 / Feld-Hell author credited", "G4JNT": "WSPR / JT4 author credited",
+  "G4KLX": "MMDVM author credited", "K9AN": "WSJT-X co-author (Steven Franke), in the FT4 test messages",
+  "IZ8BLY": "MFSK / Hell author credited", "K0PFX": "FreeDV specification author",
+  "K1JT": "WSJT-X author", "K3ASI": "band-plan list author", "KN4CRD": "JS8Call author", "N5SK": "ARRL PSK31 specification",
+  "N7CXI": "SSTV mode specification author", "OH7LZB": "aprs.fi, APRS symbols and device list", "OK2MNM": "SSTV handbook author",
+  "OZ2M": "PI4 author", "PY4ZBZ": "SSTV mode table author", "SP9VRC": "author credited", "SQ6EMM": "IC-705 SD-card update research",
+  "SV1GRB": "band-plan list author", "UT2UZ": "Contestia author", "VE3NEA": "CW Skimmer author credited",
+  "VK5DGR": "Codec 2 / FreeDV author", "WA8LMF": "TNC test CD author credited (BillyBEAST decoder tests)",
+  "WB4APR": "APRS author (Bob Bruninga); the APRS 1.0.1 item example", "ZL1BPU": "DominoEX / MFSK author"
+ },
+ "vectors": {
+  "2E0ABC": "call-shape example", "3Y0J": "prefix test vector", "9A1A": "prefix test vector", "9A1AA": "prefix test vector",
+  "DB0ABC": "repeater-shape example", "DL1ABC": "call-shape example", "DL1XYZ": "call-shape example", "G4ABC": "call-shape example",
+  "G4XYZ": "call-shape example", "J1ABC": "call-shape example", "JA1XYZ": "call-shape example", "JA1ZZZ": "call-shape example",
+  "K1A": "short-call test vector", "K1ABC": "WSJT-X protocol example", "K2BB": "test vector", "K2DEF": "test vector",
+  "K4QQ": "test vector", "K5COOL": "test vector", "K5ZD": "contest example call", "K5ZZ": "test vector", "K8QRS": "test vector",
+  "K9XX": "test vector", "KB1XYZ": "APRS message test vector", "K9XYZ": "test vector", "N5ABC": "APRS-IS test vector", "N6XYZ": "APRS test vector",
+  "OH2ABC": "FT4 / WSPR synthetic test signal", "OH2BH": "DX example call", "OK1AA": "test vector", "ON0BIC": "test vector",
+  "OZ7IGY": "public PI4 beacon (test vector)", "SR6LEG": "public JT4 beacon (test vector)", "SP6XYZ": "FT8 / WSPR synthetic test signal",
+  "T2TEST": "APRS-IS server name in a test vector", "T2X": "APRS-IS server name in a test vector", "U0BIC": "test vector",
+  "U0BIX": "test vector", "V2DEF": "test vector", "VE3AB": "test vector", "VE3ABC": "test vector", "VE3XX": "test vector",
+  "VE3XYZ": "test vector", "VK2XX": "call-shape example", "W1AW": "ARRL station, classic example", "W2AAA": "test vector",
+  "W3XYZ": "test vector", "W4AAA": "test vector", "W5XYZ": "test vector", "W7AAA": "test vector", "W7XX": "test vector",
+  "W9AAA": "test vector", "W9XYZ": "test vector", "W4XYZ": "map label example in a BillyBEAST comment", "WU2Z": "APRS 1.0.1 message example",
+  "ZE8XIB": "a false decode quoted as nonsense", "ZL1ABC": "test vector",
+  "ZS6AA": "test vector", "ZS6XYZ": "FT4 / WSPR synthetic test signal"
+ },
+ "owner": {},
+ "emails": {
+  "aprs-symbols-24-2@2x.png": "a file name (the double-size picture of the aprs.fi symbol set), not an address",
+  "joe@example.com": "APRS e-mail example in the BillyBEAST parser corpus (example.com, RFC 2606)"
+ },
+ "ips": {
+  "10.1.2.3": "placeholder server address in a BillyBEAST APRS-IS test",
+  "7.1.1.1": "section number of ETSI TS 102 361-2", "7.1.1.2": "section number of ETSI TS 102 361-2",
+  "4.2.1.2": "section number of NXDN TS 1-A", "4.3.1.3": "section number of NXDN TS 1-A",
+  "4.3.2.2": "section number of NXDN TS 1-A", "4.5.2.1": "section number of NXDN TS 1-A",
+  "4.5.2.2": "section number of NXDN TS 1-A", "3.2.1.2": "section number of ITU-R M.476",
+  "4.6.7.1": "section number of ITU-R M.625", "4.6.7.2": "section number of ITU-R M.625"
+ }
+}

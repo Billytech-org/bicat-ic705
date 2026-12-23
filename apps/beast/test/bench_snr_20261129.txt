@@ -1,0 +1,15 @@
+tilt       SNR | BEAST ok/false |       DW   DW -F1
+flat        12 |        100/0 |      100      100
+flat         9 |        100/0 |       94       97
+flat         8 |        100/0 |       83       93
+flat         7 |         95/0 |       65       88
+flat         6 |         52/0 |       34       50
+flat         5 |         12/0 |        5       11
+flat         4 |          0/0 |        1        1
+deemph      12 |        100/0 |      100      100
+deemph       9 |        100/0 |       94       97
+deemph       8 |        100/0 |       84       92
+deemph       7 |         98/0 |       69       87
+deemph       6 |         69/0 |       26       53
+deemph       5 |         21/1 |        4       15
+deemph       4 |          1/0 |        1        1

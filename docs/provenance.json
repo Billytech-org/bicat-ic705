@@ -1,0 +1,5812 @@
+{
+ "generated": "2026-12-04",
+ "scope": "this repository (the development provenance file, filtered to the files published here)",
+ "public_profile": [
+  "LAUNCH",
+  "NIXIE",
+  "SYSMON",
+  "FT8",
+  "JT4",
+  "PI4",
+  "WSPR",
+  "SSTV",
+  "HELL",
+  "BBIT",
+  "NAVTEX",
+  "FT4",
+  "WEFAX",
+  "POCSAG",
+  "JS8",
+  "Q65",
+  "FREEDV",
+  "BEAST",
+  "CWDX",
+  "CWDXSET",
+  "AUTOSET",
+  "ACARS"
+ ],
+ "files": [
+  {
+   "path": "apps/acars/acars.c",
+   "lines": 370,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08, docs/rewrite/acars.md",
+   "note": "",
+   "linked_into": [
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/acars/build.sh",
+   "lines": 16,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Build ACARS.APP (B-ICAT VHF ACARS receiver, full screen)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/acars/test/achost.c",
+   "lines": 34,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "host: ../../common/acars_rx.h on a WAV",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/acars/test/emu_smoke.py",
+   "lines": 181,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "emulator smoke test (random RAM, injected signal)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/acars/test/mkacars.py",
+   "lines": 277,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own ARINC 618 frame generator (golden vectors), made-up messages only",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/acars/test/run_golden.sh",
+   "lines": 19,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "golden run: public-domain recording + generated sets",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/acars/test/score.py",
+   "lines": 38,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "scores achost output against .truth.jsonl",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/autoset/autoset.c",
+   "lines": 281,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own settings form (B-ICAT API 9 forms), 2026-12-08",
+   "note": "",
+   "linked_into": [
+    "AUTOSET"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/autoset/build.sh",
+   "lines": 20,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Build AUTOSET.APP",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/afsk1200.h",
+   "lines": 326,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/aprs_parse.h",
+   "lines": 445,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Text fields point into the frame (keep it while using the result) except the copied calls / names.",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/aprs_tx.h",
+   "lines": 142,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Header-only, freestanding. SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beast.c",
+   "lines": 1587,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beasthist.h",
+   "lines": 100,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "beasthist.h - BillyBEAST station history on the card (owner's request 2026-12-03: \"keep everything heard; the map",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beastlog.h",
+   "lines": 88,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beastnav.h",
+   "lines": 497,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beastx.h",
+   "lines": 251,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "beastx.h - BillyBEAST APRS extras (docs/APRS_FEATURE_COMPARISON.md, items 1-7, 9, 10; 2026-12-03):",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/build.sh",
+   "lines": 33,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build BEAST.APP (BillyBEAST APRS Decoder, full screen). 20 KB stack: the 248 KB region stays free for B-ICAT's",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/build_nav.sh",
+   "lines": 24,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Road data (c) OpenStreetMap contributors, ODbL - the card files are a derived database: keep the attribution.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/mkvoice.py",
+   "lines": 79,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated speech (Piper, voice en_US-amy-medium, CC BY 4.0 / MIT per the voice card). \"\"\"",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navch.c",
+   "lines": 250,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "arc: u32 target handle, u32 time_ds, u32 via: bit31 = original edge (bits 0-29 edge id, bit30 = the arc runs | OUT.NAV.map: u32 per original node (navextract order) = its handle (navq --verify).",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navcore.h",
+   "lines": 488,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navextract.py",
+   "lines": 87,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Data (c) OpenStreetMap contributors, ODbL. \"\"\"",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navq.c",
+   "lines": 97,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "navq ROUTE.NAV --verify GRAPHDIR [pairs]       CH vs plain Dijkstra on the original graph, random node pairs",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navroads.c",
+   "lines": 91,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Data (c) OpenStreetMap contributors, ODbL.  SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navs.c",
+   "lines": 18,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host test for navsearch.h: navs SEARCH.NAV MYLAT MYLON \"query\" ...   SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navsearch.h",
+   "lines": 228,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/nav/navsearch.py",
+   "lines": 169,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Data: (c) OpenStreetMap contributors, ODbL; TIGER/Line (US Census Bureau, public domain). \"\"\"",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/beast_atest.c",
+   "lines": 130,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Prints one TNC2 line per frame (\"CALL>DEST,PATH:info\") and the totals. SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/beast_decode.c",
+   "lines": 61,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/bench_snr.sh",
+   "lines": 14,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "BillyBEAST vs Dire Wolf atest on synthetic APRS: 100 frames per SNR, flat and de-emphasised audio, 12 kHz.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/compare_dw.py",
+   "lines": 55,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/featgen.c",
+   "lines": 44,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "featgen: a WAV (8 kHz) of packets that exercise BillyBEAST's APRS extras (beastx.h) on the emulator, for MYCALL N0CALL:",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/gen_noise.py",
+   "lines": 54,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/infltest.c",
+   "lines": 41,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host test: every tile of a v3 pack (inflate.h, band by band, 1 KB ring) == the same tile of the v2 pack (PackBits)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/run.sh",
+   "lines": 14,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "BillyBEAST host tests: CRC repair, parser golden corpus, (if the WA8LMF CD is here) decoder counts + parser vs Dire Wolf.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/rxwav.c",
+   "lines": 24,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "rxwav: decode a WAV (8 kHz mono 16-bit, or 48 kHz stereo: channel L, decimated) with BEAST's demodulator; prints",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/sweep.py",
+   "lines": 36,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "def score(c): | cands.append(c)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/symgen.c",
+   "lines": 39,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "symgen: a WAV (8 kHz) of 40 APRS position reports around 33.5186 N 86.8104 W, each with another symbol",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/t_dcd.c",
+   "lines": 18,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "DCD: fraction of time busy on noise only vs on APRS audio */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/t_fix.c",
+   "lines": 19,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "include <stdio.h>",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/t_hf.c",
+   "lines": 35,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "HF packet (300 Bd, 1600 / 1800 Hz) loopback: our modulator -> noise -> our demodulator; writes hf300.wav (8 kHz) */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/t_tx.c",
+   "lines": 52,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "TX loopback: frames -> AFSK (8 kHz) -> our decoder + parser; also writes tx_test.wav for Dire Wolf's atest. */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/bmap3.py",
+   "lines": 94,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/bmask.py",
+   "lines": 82,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/build_na.sh",
+   "lines": 12,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "BillyBEAST North America tier 1: TOPO / SAT / RELIEF (USGS, US only) and HEIGHT (worldwide) at zoom 3-9, ELEV at z10.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/build_state.sh",
+   "lines": 32,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "BillyBEAST region pack (proposal docs/BILLYBEAST_PROPOSAL.md) as BMAP v3, into <work>/carddata/<ID>/ with",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/gen_beastdev.py",
+   "lines": 34,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "'# https://github.com/aprsorg/aprs-deviceid - generated by tools/gen_beastdev.py']",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/mapview.py",
+   "lines": 26,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/mkelev.py",
+   "lines": 57,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/mkmaps.py",
+   "lines": 189,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/mkrpt.py",
+   "lines": 113,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/mksym.py",
+   "lines": 97,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "idx[t][ord(c) - 33] = base + len(body)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/about.h",
+   "lines": 57,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "Header-only, no libc. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "AUDMON",
+    "BBIT",
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "NAVTEX",
+    "NIXIE",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/acars_rx.h",
+   "lines": 610,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08 from public descriptions of ARINC 618 (Wavecom, Stanford EE179 Lab 8, All things SDR), MSK texts (Pasupathy 1979, Proakis); BCS measured on a public-domain recording; docs/rewrite/acars.md",
+   "note": "",
+   "linked_into": [
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/autoseq.h",
+   "lines": 800,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design and code (2026-12-08); feature list from the published facts of BI1BIF's README (docs/COMPETITIVE_BI1BIF.md, docs/AUTOSEQ.md), none of their code read or used; QSO steps after the WSJT-X User Guide section 7",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4",
+    "Q65",
+    "JT4",
+    "JS8",
+    "AUTOSET"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/inflate.h",
+   "lines": 198,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "RFC 1951",
+   "evidence": "inflate.h - our own freestanding raw DEFLATE decoder (RFC 1951), streaming, small.",
+   "note": "method of Mark Adler's puff, \"written fresh here\"",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/osk.h",
+   "lines": 42,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "Header-only, no libc. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "HELL",
+    "JS8"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/pocsag.h",
+   "lines": 140,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "audio at 24 kHz), messages out. Our code, after ITU-R M.584 (POCSAG): | SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "POCSAG"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/qr.h",
+   "lines": 151,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "AUDMON",
+    "BBIT",
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "NAVTEX",
+    "NIXIE",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/radio.h",
+   "lines": 25,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "NAVTEX",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/sstv_rx.h",
+   "lines": 434,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "BI1BIF's sync-recovery idea (idea only); 28-mode timing table from public specs (JL Barber's Dayton 2000 proposal, OK2MNM SSTV handbook), sources in the file and docs/rewrite/sstv24.md",
+   "linked_into": [
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/sstv_tx.h",
+   "lines": 111,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "mode timings from sstv_rx.h (public specs); AVT 90 header from the OK2MNM handbook",
+   "linked_into": [
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/qr_host.c",
+   "lines": 10,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host: print the QR matrix of argv[1] as rows of 0/1 (qr_test.py) */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/qr_verify.py",
+   "lines": 76,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "m = [[int(c) for c in r] for r in subprocess.check_output([exe, t]).decode().split()]",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_autoseq.c",
+   "lines": 310,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "host test of autoseq.h (2026-12-08)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_c2dec.c",
+   "lines": 18,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "c2dec against libcodec2's 3200 decoder: decode the same bit file, compare.  t_c2dec enc.bit ref.raw [out.raw] */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_c2enc.c",
+   "lines": 20,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "c2enc against libcodec2's encoder: encode the same speech, compare the bit files frame by frame (and field by",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/tone.h",
+   "lines": 41,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "accumulate exactly, so SSTV lines do not drift). Header-only, no libm. SPDX-License-Identifier: MIT (c) 2026 Hellbilly */",
+   "note": "",
+   "linked_into": [
+    "FT4",
+    "HELL",
+    "JS8",
+    "Q65",
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/txmem.h",
+   "lines": 71,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "Header-only, no libc. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "BBIT",
+    "HELL",
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/view.h",
+   "lines": 31,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "(y from the panel top: e.y - V.g.y). Header-only. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "NAVTEX",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/viterbi.h",
+   "lines": 61,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "generic Viterbi; register convention checked against fldigi (interop fact, no code)",
+   "linked_into": [
+    "BBIT",
+    "FRANKEN"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/wefax_rx.h",
+   "lines": 185,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "no malloc, fixed buffers. Our code, after the WMO / ITU-R format (as fldigi and the coast stations use it): | SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "WEFAX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/wf.h",
+   "lines": 94,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "Q65"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/build.sh",
+   "lines": 38,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/cwdx.c",
+   "lines": 472,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "GPL-3.0 label inherited from B-Bit (includes ../bbit/dsp.h, modem_cw.h); no third-party code found",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/cwdxset.c",
+   "lines": 123,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [
+    "CWDXSET"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/run.sh",
+   "lines": 14,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "CWDX decoder host tests: 5 CW signals (12-40 WPM, 600-2200 Hz, -3..+3 dB relative) + white noise.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/app/cwapp.c",
+   "lines": 148,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/app/mem.c",
+   "lines": 11,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/bench/cwlab_bench.py",
+   "lines": 222,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/bench/report.py",
+   "lines": 352,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "\"\"\"Make the CW decoder benchmark report from cwlab_bench.py runs: docs/CW_BENCHMARK.md + figures + PDF.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/cwlab.h",
+   "lines": 55,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "3 SKIM   EA5JLJ's skim-ic705 decoder core (MIT, vendored unchanged): Goertzel search, adaptive filter, threshold / | SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project; engine 3 (c) 2026 Pablo Torres EA5JLJ, MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/cwl_front.c",
+   "lines": 252,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "CW lab shared front end -- see cwl_front.h.  SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/cwl_front.h",
+   "lines": 61,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/cwl_nn_w.h",
+   "lines": 31,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "generated by nn/export.py from run2/model.pt; do not edit. SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/cwl_util.h",
+   "lines": 103,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/eng_bayes.c",
+   "lines": 432,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/eng_fit.c",
+   "lines": 190,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "idea of ggerganov's ggmorse (idea only)",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/eng_mf.c",
+   "lines": 159,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/eng_nn.c",
+   "lines": 213,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/host/build.sh",
+   "lines": 13,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Host builds: cwbench (all engines present) and libcwfront.so (NN training features).",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/host/cwbench.c",
+   "lines": 137,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/lm/mklm.py",
+   "lines": 49,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "print(\"/* generated by lm/mklm.py from skim-ic705 words_en.txt (MIT, EA5JLJ) + CW abbreviations; do not edit.\")",
+   "note": "reads skim-ic705 words_en.txt (MIT)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/nn/export.py",
+   "lines": 72,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwlab/nn/train.py",
+   "lines": 198,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "so training and the radio see the same numbers. Data is generated on the fly, every batch new:",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/ft4/build.sh",
+   "lines": 20,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build FT4.APP (B-ICAT FT4 receiver). Big stack (20 KB): the loader then gives the 96 KB carve heap (the slot's",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/ft4/ft4.c",
+   "lines": 317,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hell/build.sh",
+   "lines": 15,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build HELL.APP (B-ICAT TX app). Big stack (20 KB) so the 248 KB region stays free for the full screen.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hell/hell.c",
+   "lines": 388,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "CLEAR / EXIT. Messages and typing fill the TX line; SEND (or Enter / OK) sends it; typing during TX is sent too. Owner TX arm (tx=1), USB-D, DATA MOD = WLAN. SPDX-License",
+   "note": "",
+   "linked_into": [
+    "HELL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/js8/build.sh",
+   "lines": 15,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build JS8.APP (B-ICAT JS8 / SITOR-B receiver). Big stack so the full screen can open.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/js8/js8.c",
+   "lines": 261,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "JS8 0.2 own (docs/rewrite/js8.md)",
+   "note": "GPL label (built with the derived js8.h / js8tab.h); no third-party code found",
+   "linked_into": [
+    "JS8"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/launch/build.sh",
+   "lines": 15,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build LAUNCH.APP (B-ICAT HOMEBREW launcher, API 12). Big stack (20 KB) so the 248 KB region stays free for the full screen.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/launch/launch.c",
+   "lines": 673,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "before. Needs B-ICAT API 12 and t2exec=1 (the full screen). SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "LAUNCH"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/navtex/build.sh",
+   "lines": 17,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build NAVTEX.APP (B-ICAT NAVTEX / SITOR-B receiver). Big stack so the full screen can open.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/navtex/navtex.c",
+   "lines": 115,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "rewritten 2026-12-04 (NAVTEX 0.2, own receiver), docs/rewrite/navtex.md",
+   "note": "",
+   "linked_into": [
+    "NAVTEX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/build.sh",
+   "lines": 17,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build NIXIE.APP (B-ICAT app; text clock on ICAP). Needs the Arm GNU toolchain and sq6emm's icap-sdk (MIT).",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/gen_glyphs.py",
+   "lines": 40,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "int16 points in 1/16 px (glyphs.h). Original geometry (no bitmap art): circles, arcs, lines and quadratic curves, | out = ['/* Generated by gen_glyphs.py: nixie cathode polylines, 40 x 84 box, coordinates in 1/16 px. */',",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/glyphs.h",
+   "lines": 30,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_glyphs.py: nixie cathode polylines, 40 x 84 box, coordinates in 1/16 px. */",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/host_test.c",
+   "lines": 23,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host preview: gcc -O2 host_test.c nixie_draw.c -o nx && ./nx THEME MODE out.raw   (MODE 0 = half 480x120, 1 = full) */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nixie.c",
+   "lines": 229,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "Time from the radio's own clock (icap_clock_now). Original procedural tube art (nixie_draw.c, glyphs.h). | Settings in \\IC-705\\Apps\\NIXIE.CFG. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nixie_draw.c",
+   "lines": 161,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "Nixie tube renderer, see nixie_draw.h. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */ | define R8(c) ((unsigned)((c) >> 16 & 255))",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nixie_draw.h",
+   "lines": 21,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "Nixie tube renderer (ARGB4444 surface). Original procedural art: wire cathodes from glyphs.h, distance-field | SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pocsag/build.sh",
+   "lines": 15,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build POCSAG.APP (B-ICAT POCSAG / SITOR-B receiver). Big stack so the full screen can open.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pocsag/pocsag.c",
+   "lines": 108,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "(own, BCH 1-2 bit correction). Layout: docs/APP_LAYOUT.md.  SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "POCSAG"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pocsag/test/mkpocsag.py",
+   "lines": 66,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "def alpha_bits(t): return [ (ord(c) >> k) & 1 for c in t for k in range(7) ] | for c in t: v = D.index(c); out += [(v >> k) & 1 for k in range(4)]",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pocsag/test/pghost.c",
+   "lines": 14,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host: ../../common/pocsag.h on a WAV (24 kHz mono)   pghost in.wav */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/build.sh",
+   "lines": 22,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build Q65.APP (B-ICAT Q65). Big stack (20 KB): the loader then gives the 96 KB window (code + the decoder's 56 KB of",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/q65.c",
+   "lines": 308,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/q65.md",
+   "note": "GPL label (built with the derived q65.h / q65rx.h)",
+   "linked_into": [
+    "Q65"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/build.sh",
+   "lines": 14,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build SSTV.APP (B-ICAT TX app). Big stack (20 KB) so the 248 KB region stays free for the full screen.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/sstv.c",
+   "lines": 628,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "138.24 ms scans, 9 ms sync before R. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/mksstv.py",
+   "lines": 166,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/sstvhost.c",
+   "lines": 56,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host: ../../common/sstv_rx.h on a WAV (16-bit mono 8 kHz); writes the picture as PPM and compares it with the",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/sstvtx.c",
+   "lines": 55,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host: ../../common/sstv_tx.h (the app's transmit code) -> 8 kHz audio -> ../../common/sstv_rx.h; compare.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sysmon/build.sh",
+   "lines": 15,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build SYSMON.APP (ICAP app). Needs the Arm GNU toolchain and sq6emm's icap-sdk (MIT).",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sysmon/sysmon.c",
+   "lines": 126,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SYSMON v0.3 -- Hellbilly ICAP / B-ICAT app: the radio's resources as B-ICAT measures them (API 22).",
+   "note": "",
+   "linked_into": [
+    "SYSMON"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sysmon/sysmon_full.c",
+   "lines": 138,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SYSMON v0.3 full screen (\"btop\" style): CPU history graph, busiest tasks as bars, memory bars, SD / audio rates",
+   "note": "",
+   "linked_into": [
+    "SYSMON"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sysmon/sysmon_ram.h",
+   "lines": 15,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Returns the percentage (or -1 with no app), use / tot in bytes. SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "SYSMON"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wefax/build.sh",
+   "lines": 15,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build WEFAX.APP (B-ICAT WEFAX / SITOR-B receiver). Big stack so the full screen can open.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wefax/test/mkwefax.py",
+   "lines": 45,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wefax/test/wefaxhost.c",
+   "lines": 25,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "host: ../../common/wefax_rx.h on a WAV (8 kHz mono); writes the chart as PGM, compares with the source PGM.",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wefax/wefax.c",
+   "lines": 170,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "WEFAX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/E140/bind_table.h",
+   "lines": 87,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from the stock 705E140 main image. Do not edit. */",
+   "note": "generated data: Icom 705E140 function addresses + FNV-1a hashes of their first bytes (no Icom code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/J140/bind_table.h",
+   "lines": 87,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from the stock 705J140 main image. Do not edit. */",
+   "note": "generated data: Icom 705J140 function addresses + FNV-1a hashes of their first bytes (no Icom code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/E140/bind_table_idx.h",
+   "lines": 49,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py: entry indices and group bits. */",
+   "note": "generated data: Icom 705E140 function addresses + FNV-1a hashes of their first bytes (no Icom code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/J140/bind_table_idx.h",
+   "lines": 49,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py: entry indices and group bits. */",
+   "note": "generated data: Icom 705J140 function addresses + FNV-1a hashes of their first bytes (no Icom code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/E140/icom_addr.h",
+   "lines": 73,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from bicat/bind/fwaddr.py",
+   "note": "generated data: Icom 705E140 addresses (no Icom bytes), docs/J140.md"
+  },
+  {
+   "path": "bicat/bind/J140/icom_addr.h",
+   "lines": 73,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from bicat/bind/fwaddr.py",
+   "note": "generated data: Icom 705J140 addresses (no Icom bytes), docs/J140.md"
+  },
+  {
+   "path": "bicat/bind/E141/bind_table.h",
+   "lines": 87,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from the stock 705E141 main image. Do not edit. */",
+   "note": "generated data: Icom 705E141 function addresses + FNV-1a hashes of their first bytes (no Icom code); docs/F141.md",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/E141/bind_table_idx.h",
+   "lines": 49,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py: entry indices and group bits. */",
+   "note": "generated data: Icom 705E141 function addresses + FNV-1a hashes of their first bytes (no Icom code); docs/F141.md",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/E141/icom_addr.h",
+   "lines": 94,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from bicat/bind/fwaddr.py",
+   "note": "generated data: Icom 705E141 addresses (no Icom bytes), docs/F141.md"
+  },
+  {
+   "path": "bicat/bind/J141/bind_table.h",
+   "lines": 87,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from the stock 705J141 main image. Do not edit. */",
+   "note": "generated data: Icom 705J141 function addresses + FNV-1a hashes of their first bytes (no Icom code); docs/F141.md",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/J141/bind_table_idx.h",
+   "lines": 49,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py: entry indices and group bits. */",
+   "note": "generated data: Icom 705J141 function addresses + FNV-1a hashes of their first bytes (no Icom code); docs/F141.md",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bind/J141/icom_addr.h",
+   "lines": 95,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Generated by gen_bind.py from bicat/bind/fwaddr.py",
+   "note": "generated data: Icom 705J141 addresses (no Icom bytes), docs/F141.md"
+  },
+  {
+   "path": "bicat/bind/fwaddr.py",
+   "lines": 135,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own, 2026-12-08: per-variant Icom address table (docs/J140.md)",
+   "note": "E140 column from the project's own analysis, J140 column found by tools/fwport.py; addresses only"
+  },
+  {
+   "path": "bicat/bind/gen_bind.py",
+   "lines": 109,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generate the per-firmware binding headers of the B-ICAT runtime (docs/J140.md)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/font.h",
+   "lines": 205,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design 2026-12-05 (clean-room rewrite, docs/rewrite/font.md): glyphs hand-drawn as text art in bicat/gfx/font_src/, generated by tools/mkfont_own.py; no bitmap from DejaVu / Vera or any other font",
+   "note": "generated from the own text art (source of record bicat/gfx/font_src/own_8x16.txt, own_12x24.txt); same interface and metrics as the DejaVu-derived font it replaces",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/frank_ui.c",
+   "lines": 113,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/frank_ui.h",
+   "lines": 31,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)",
+    "FRANKEN"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/gfx.c",
+   "lines": 146,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "B-ICAT gfx (see gfx.h). SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/gfx.h",
+   "lines": 30,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "AUDMON",
+    "B-ICAT runtime (firmware patch)",
+    "BBIT",
+    "BEAST",
+    "CWDX",
+    "FRANKEN",
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "LAUNCH",
+    "NAVTEX",
+    "NIXIE",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/gfx_shared.c",
+   "lines": 4,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "AUDMON",
+    "BBIT",
+    "CWDX",
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "LAUNCH",
+    "NAVTEX",
+    "NIXIE",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/gfx_shared.h",
+   "lines": 24,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "gfx_px gfx_from_argb8888(uint32_t c) { return GFX__F(BICAT_GFX_FROM_ARGB8888, gfx_px (*)(uint32_t))(c); }",
+   "note": "",
+   "linked_into": [
+    "AUDMON",
+    "BBIT",
+    "BEAST",
+    "CWDX",
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "LAUNCH",
+    "NAVTEX",
+    "NIXIE",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/test/host_render.c",
+   "lines": 61,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Host test: render FRANKEN-Verter™ UI states into ARGB4444 raw files (480 x 120) for test/preview.py. */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/test/preview.py",
+   "lines": 20,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "!/usr/bin/env python3",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/audio.c",
+   "lines": 76,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Icom's malloc pool, the same 0x207f0000 cut ICAP has used on real radios). GPL-free, original code. */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/bicat_ctl.h",
+   "lines": 242,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT control block (at a fixed address via the entry block's pointer; read/written by tools and the probe). */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/bicat.ld",
+   "lines": 9,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT runtime: placed in the RAM gap after Icom's 705E140 image (0x20369ddc) and below Icom's RAM variables",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/bind.c",
+   "lines": 29,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT binding verification: every Icom function B-ICAT may call is listed in bind/bind_table.h with a hash of",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/build.sh",
+   "lines": 52,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Build the B-ICAT runtime blob (bicat.bin, linked at 0x2036a000).",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/builtin.c",
+   "lines": 258,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT built-in screens (API 17; docs/BOOT_AND_MODES_SPEC.md): available with or without an SD card.",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/cfg.c",
+   "lines": 59,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "BICAT.CFG (in \\IC-705\\Apps): read once when the SD card is ready. Lines \"key=value\", '#' comments.",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/civ.c",
+   "lines": 125,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT input over CI-V (API 11): keyboard, front keys and mouse from a PC or phone, over the USB cable or a",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/crash.c",
+   "lines": 100,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Crash isolation (API 19, docs/APP_RULES.md): a fault in an app stops the app, not the radio.",
+   "note": "approach after SQ6EMM's ICAP loader, written from its description and behaviour (no code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/cursor.c",
+   "lines": 160,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT mouse cursor (API 15; docs/BLUETOOTH_HID.md section 4).",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/digi.c",
+   "lines": 638,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT digital-mode services for ICAP decoder apps (FT8, Q65, JT4, PI4, WSPR from sq6emm's icap-sdk, unchanged).",
+   "note": "implements the ICAP .APP format / ABI 3 / loader virtual files for compatibility (interface, no ICAP code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/fir_tables.h",
+   "lines": 7,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Generated by gen_fir.py: B-ICAT decimation filters at 48 kHz, Q15, unity DC gain. */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/freq.c",
+   "lines": 69,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Tuning from B-ICAT's own screens (BAND button of the decoder views, digi.c). Apps still cannot change the frequency",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/frnk.c",
+   "lines": 92,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "FRNK on Icom's MODE panel (API 18; docs/BOOT_AND_MODES_SPEC.md, docs/FRNK_MODE_SPEC.md).",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/gen_fir.py",
+   "lines": 19,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "f.write('/* Generated by gen_fir.py: B-ICAT decimation filters at 48 kHz, Q15, unity DC gain. */\\n#pragma once\\n#include <stdint.h>\\n')",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/gps.c",
+   "lines": 144,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "GPS locator (API 22): BICAT.CFG gpsloc=1 - the locator (@MYLOC for the decoders, STATUS, SYSMON) follows the",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/hook.S",
+   "lines": 239,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT entry block (fixed layout at 0x2036a000, ARM state). Icom call sites patched by make_image.py (each one",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/input.c",
+   "lines": 171,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT input service (API 9): touches and keys for apps.",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/libc_min.c",
+   "lines": 4,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Minimal memset/memcpy for the freestanding runtime (the compiler emits calls to them for struct init/copy). */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/loader.c",
+   "lines": 235,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT app loader (M3): loads an ICAP .APP (sdk/icap.h header, mkapp.py format) from \\IC-705\\Apps into the app",
+   "note": "implements the ICAP .APP format / ABI 3 / loader virtual files for compatibility (interface, no ICAP code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/log.c",
+   "lines": 123,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "removed card only drops lines (counted). SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/memprobe.c",
+   "lines": 53,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT memory probes (read-only): which RAM regions may hold code, and is the tier-2 quiet region really unused.",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/mod.c",
+   "lines": 98,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT code modules (.MOD, tools/mkmod.py): code + tables loaded from the SD card into RAM on demand, e.g. the",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/overlay.c",
+   "lines": 256,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT GR3 overlay (milestone \"gfx\"): a 480 x 120 ARGB4444 window on the VDC5's top graphics plane GR3, over",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/probe.c",
+   "lines": 47,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "bicat_probe(): what this runtime supports right now, with limits. Answers come from live state and the binding",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/rec.c",
+   "lines": 88,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Single producer (the app task) / single consumer (the B-ICAT task): data before index, no locks. Original code. */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/rxwide.c",
+   "lines": 51,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Wider receive coverage, opt-in (BICAT.CFG rxwide=1 or 2; docs/GENERAL_COVERAGE.md). RECEIVE ONLY.",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/region.c",
+   "lines": 120,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Band plan for the Japanese firmware (705J140): BICAT.CFG region=jp (default) | us | eu. Original code (clean room: docs/rewrite/regionscope/CLEANROOM_LOG.md).",
+   "note": "J140 build only",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/region_tab.h",
+   "lines": 31,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Band-plan transmit lists for region=us / eu. Data = the amateur band edges Icom ships in its E140 TX table, checked against the stock image by tests/regionscope.",
+   "note": "band-edge facts (regulatory), written out by us; J140 build only",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/scopeal.c",
+   "lines": 49,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Spectrum scope auto level (API 33). Original code (clean room: docs/rewrite/regionscope/CLEANROOM_LOG.md).",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/scopeal.h",
+   "lines": 74,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Algorithm sources: none (our own design, docs/rewrite/regionscope/DESIGN.md B3).",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/screen.c",
+   "lines": 365,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT full screen + forms (API 9).",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/sd.c",
+   "lines": 168,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT SD card access through Icom's file-system task (the way Icom's own updater FUN_2006dab0 does it):",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/sd.h",
+   "lines": 18,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "ifndef BICAT_SD_H",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/spk.c",
+   "lines": 90,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "nothing queued. Original code, GPL-free. */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/stats.c",
+   "lines": 154,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "virtual serial port) once a second - nothing is pushed, so CI-V is never flooded. SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/strip.c",
+   "lines": 101,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/svc.c",
+   "lines": 450,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT service table: ICAP ABI 3 (sdk/icap.h, unchanged layout) followed by the B-ICAT extensions (sdk/bicat.h).",
+   "note": "implements the ICAP .APP format / ABI 3 / loader virtual files for compatibility (interface, no ICAP code)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/task.c",
+   "lines": 128,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT task (M2): started once from the audio hook, but only when the hook runs in task context (SYS/USR mode)",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/tx.c",
+   "lines": 205,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "B-ICAT transmit (M4). App audio (mono s16 at 8, 24 or 48 kHz) goes into a TX ring; Icom's audio-out path asks for",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/wf_sin.h",
+   "lines": 19,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Q15 sine, 256 points (generated) */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/sdk/bicat.h",
+   "lines": 370,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "MIT, (c) 2026 Dawid SQ6EMM, included unchanged), so an ICAP app (ABI 3) runs on B-ICAT as is, and a | Copyright (c) 2026 Hellbilly project. \"Icom\" and \"IC-705\" are trademarks of Icom Inc.; not affiliated.",
+   "note": "",
+   "linked_into": [
+    "AUDMON",
+    "B-ICAT runtime (firmware patch)",
+    "BBIT",
+    "BEAST",
+    "CWDX",
+    "CWDXSET",
+    "FRANKEN",
+    "FREEDV",
+    "FT4",
+    "HELL",
+    "JS8",
+    "LAUNCH",
+    "NAVTEX",
+    "NIXIE",
+    "POCSAG",
+    "Q65",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/sdk/bicat_tasks.h",
+   "lines": 48,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "Unidentified tasks stay \"t<N>\" rather than a guess. SPDX-License-Identifier: MIT */",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)",
+    "SYSMON"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/app_api.h",
+   "lines": 190,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
+   "note": "own app glue (replaces icap-sdk glue)",
+   "linked_into": [
+    "HELL",
+    "LAUNCH",
+    "NIXIE",
+    "POCSAG",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/app_start.S",
+   "lines": 22,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
+   "note": "own app glue (replaces icap-sdk glue)",
+   "linked_into": [
+    "HELL",
+    "LAUNCH",
+    "NIXIE",
+    "POCSAG",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/app.ld",
+   "lines": 39,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
+   "note": "own app glue (replaces icap-sdk glue)",
+   "linked_into": [
+    "HELL",
+    "LAUNCH",
+    "NIXIE",
+    "POCSAG",
+    "SSTV",
+    "SYSMON",
+    "WEFAX",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkapp_own.py",
+   "lines": 233,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
+   "note": "own app glue (replaces icap-sdk glue)",
+   "linked_into": [
+    "HELL",
+    "LAUNCH",
+    "NIXIE",
+    "POCSAG",
+    "SSTV",
+    "SYSMON",
+    "WEFAX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/navtex_rx.h",
+   "lines": 317,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
+   "note": "",
+   "linked_into": [
+    "NAVTEX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/navtex/test/mknvx.py",
+   "lines": 82,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/navtex/test/nvxhost.c",
+   "lines": 25,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/navtex/test/stress.py",
+   "lines": 36,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/navtex/test/run_golden.py",
+   "lines": 17,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/cwdx_core.h",
+   "lines": 757,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/spot.h",
+   "lines": 84,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/gen.py",
+   "lines": 98,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/t_golden.c",
+   "lines": 91,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/t_spot.c",
+   "lines": 22,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/score.py",
+   "lines": 25,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/morse.h",
+   "lines": 297,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/psk.h",
+   "lines": 364,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/rtty.h",
+   "lines": 245,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/varicode.h",
+   "lines": 43,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/mdsp.h",
+   "lines": 104,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/wspr_fec.h",
+   "lines": 103,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/wspr_msg.h",
+   "lines": 294,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/wspr_rx.h",
+   "lines": 728,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wspr/wspr.c",
+   "lines": 338,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/bbit2.c",
+   "lines": 483,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_dmr.h",
+   "lines": 289,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_fec.h",
+   "lines": 265,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_fsk.h",
+   "lines": 121,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_m17.h",
+   "lines": 126,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_nxdn.h",
+   "lines": 143,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_p25.h",
+   "lines": 166,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_rx.h",
+   "lines": 852,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_taps.h",
+   "lines": 38,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_tx.h",
+   "lines": 365,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_vocoder.h",
+   "lines": 44,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_ysf.h",
+   "lines": 151,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/franken2.c",
+   "lines": 790,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/build.sh",
+   "lines": 18,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/vox_fec.h",
+   "lines": 92,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/vox_imbe.h",
+   "lines": 235,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/vox_imbe_tab.h",
+   "lines": 119,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/vox_mbe.h",
+   "lines": 221,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftx_ldpc.h",
+   "lines": 155,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftx_ldpc_tab.h",
+   "lines": 142,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftx_math.h",
+   "lines": 64,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftx_mem.h",
+   "lines": 18,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4",
+    "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftx_modem.h",
+   "lines": 732,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftx_pack.h",
+   "lines": 507,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftx_proto.h",
+   "lines": 60,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/ft8/ft8.c",
+   "lines": 360,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
+   "note": "",
+   "linked_into": [
+    "FT8",
+    "FT4"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/vox_imbe_enc.h",
+   "lines": 261,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/vocoder/JOURNAL.md",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/test/bb_host.c",
+   "lines": 156,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/dv_host.c",
+   "lines": 99,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/frametest.c",
+   "lines": 99,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/txloop.c",
+   "lines": 33,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/txtest.c",
+   "lines": 59,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wspr/test/wsprhost.c",
+   "lines": 63,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wspr/test/wsprtx.c",
+   "lines": 22,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkmod_own.py",
+   "lines": 364,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/mkmod.md (written from our own bicat/runtime/mod.c; output byte-identical to tools/mkmod.py on all 8 modules)",
+   "note": "own module packer + check (replaces tools/mkmod.py)",
+   "linked_into": [
+    "AMBE2.MOD",
+    "AMBE2D.MOD",
+    "AMBE2E.MOD",
+    "IMBE.MOD",
+    "IMBED.MOD",
+    "IMBEE.MOD",
+    "VOCDEC.MOD",
+    "C2ENC.MOD"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/mod.ld",
+   "lines": 47,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/mkmod.md (written from our own bicat/runtime/mod.c; output byte-identical to tools/mkmod.py on all 8 modules)",
+   "note": "own module link script (export table as entry); not yet used by apps/vocoder (its own mod.ld)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/font_src/own_8x16.txt",
+   "lines": 1737,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design 2026-12-05 (clean-room rewrite, docs/rewrite/font.md): glyphs hand-drawn as text art in bicat/gfx/font_src/, generated by tools/mkfont_own.py; no bitmap from DejaVu / Vera or any other font",
+   "note": "text-art source of record for font_8x16 (96 glyphs, 8 x 16)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/gfx/font_src/own_12x24.txt",
+   "lines": 2506,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design 2026-12-05 (clean-room rewrite, docs/rewrite/font.md): glyphs hand-drawn as text art in bicat/gfx/font_src/, generated by tools/mkfont_own.py; no bitmap from DejaVu / Vera or any other font",
+   "note": "text-art source of record for font_12x24 (96 glyphs, 12 x 24)",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkfont_own.py",
+   "lines": 129,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design 2026-12-05 (clean-room rewrite, docs/rewrite/font.md): glyphs hand-drawn as text art in bicat/gfx/font_src/, generated by tools/mkfont_own.py; no bitmap from DejaVu / Vera or any other font",
+   "note": "text art -> bicat/gfx/font.h (--check, --preview); replaces gen_font.py",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/voxown_mod.h",
+   "lines": 45,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 (docs/rewrite/vocoder/JOURNAL.md B12)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/vox_own/mod/build.sh",
+   "lines": 18,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 (docs/rewrite/vocoder/JOURNAL.md B12)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/vox_own/mod/host_test.c",
+   "lines": 31,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 (docs/rewrite/vocoder/JOURNAL.md B12)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/vox_own/mod/voxown_mod.c",
+   "lines": 122,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05 (docs/rewrite/vocoder/JOURNAL.md B12)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/__init__.py",
+   "lines": 18,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "own firmware patcher (Python): public API",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/__main__.py",
+   "lines": 200,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "CLI: apply / verify / info / make / extract; boot key on by default since 2026-12-08, --no-bootkey (docs/rewrite/bootkey/DESIGN.md)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/errors.py",
+   "lines": 16,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "refusal classes (SPEC 11.1)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/container.py",
+   "lines": 174,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "container checks, scrambler, rebuild (SPEC 3-5, 10)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/lzss.py",
+   "lines": 164,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "LZSS decoder and normative encoder (SPEC 6)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/patchfile.py",
+   "lines": 220,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "patch JSON form checks and ops (SPEC 8)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/process.py",
+   "lines": 180,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "patch process steps 1-12 (SPEC 9); repack() for the release build",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/makepatch.py",
+   "lines": 94,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "make a patch JSON (SPEC 8.5); replaces tools/mkpatch.py's use of the reference; boot key on by default since 2026-12-08, --no-bootkey (docs/rewrite/bootkey/DESIGN.md)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/go.mod",
+   "lines": 3,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "module bicat/bicatpatch",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/errors.go",
+   "lines": 35,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go: refusal classes",
+   "linked_into": [
+    "BICAT_SDWriter.exe (planned: firmware patcher)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/container.go",
+   "lines": 153,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go: container, scrambler, rebuild",
+   "linked_into": [
+    "BICAT_SDWriter.exe (planned: firmware patcher)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/lzss.go",
+   "lines": 164,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go: LZSS decoder / encoder",
+   "linked_into": [
+    "BICAT_SDWriter.exe (planned: firmware patcher)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/patchfile.go",
+   "lines": 313,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go: patch JSON form checks and ops",
+   "linked_into": [
+    "BICAT_SDWriter.exe (planned: firmware patcher)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/process.go",
+   "lines": 272,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go: patch process, report, atomic write",
+   "linked_into": [
+    "BICAT_SDWriter.exe (planned: firmware patcher)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/bootkey.go",
+   "lines": 78,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own work 2026-12-11: a copy of the frozen values of bicat/bootkey/bootkey.py (own clean-room work 2026-12-06, docs/rewrite/bootkey/CLEANROOM_LOG.md); tests/bootkey checks the copy",
+   "note": "Go: BootkeyBootstrap (frozen boot-key block for make's default bootstrap section)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/makepatch.go",
+   "lines": 201,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go: MakePatch, release JSON layout",
+   "linked_into": [
+    "BICAT_SDWriter.exe (planned: firmware patcher)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/cmd/bicatpatch/main.go",
+   "lines": 217,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go CLI, same as python3 -m bicatpatch",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bicatpatch/go/bicatpatch_test.go",
+   "lines": 255,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Go tests: parity table, form cases, release JSON rebuild",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/bicatpatch/test_bicatpatch.py",
+   "lines": 225,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "Python tests: brute-force SPEC 6.3, parity, form cases, release JSON rebuild",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/bicatpatch/synth.py",
+   "lines": 41,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "synthetic image generator (SHA-256 counter stream)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/bicatpatch/bad_patches.json",
+   "lines": 325,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/patcher/BUILD.md (written from docs/rewrite/patcher/SPEC.md and the golden vectors; 41/41 vectors; the reference patcher and tools/sdwriter/patch.go not opened)",
+   "note": "64 patch-form cases shared by both test suites",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "installer/bicatpatch.js",
+   "lines": 588,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08: JavaScript port of our clean-room patcher tools/bicatpatch/go, written from docs/rewrite/patcher/SPEC.md, BUILD.md and our Go/Python sources; MD5 from RFC 1321, JSON parser from RFC 8259; no other patcher or installer page opened (docs/INSTALLER.md)",
+   "note": "browser installer: own patcher in JavaScript (SPEC 3-12, Core + Compat), own MD5, strict JSON",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "installer/bicatpatch-cli.js",
+   "lines": 72,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08: JavaScript port of our clean-room patcher tools/bicatpatch/go, written from docs/rewrite/patcher/SPEC.md, BUILD.md and our Go/Python sources; MD5 from RFC 1321, JSON parser from RFC 8259; no other patcher or installer page opened (docs/INSTALLER.md)",
+   "note": "node command line around installer/bicatpatch.js (SPEC 13) for the golden vectors",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "installer/index.html",
+   "lines": 440,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08: JavaScript port of our clean-room patcher tools/bicatpatch/go, written from docs/rewrite/patcher/SPEC.md, BUILD.md and our Go/Python sources; MD5 from RFC 1321, JSON parser from RFC 8259; no other patcher or installer page opened (docs/INSTALLER.md)",
+   "note": "browser installer page: pick the official .dat, patch locally, save; install and recovery steps",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkinstaller.py",
+   "lines": 66,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08: JavaScript port of our clean-room patcher tools/bicatpatch/go, written from docs/rewrite/patcher/SPEC.md, BUILD.md and our Go/Python sources; MD5 from RFC 1321, JSON parser from RFC 8259; no other patcher or installer page opened (docs/INSTALLER.md)",
+   "note": "puts the browser installer into a release folder (release.js with the patch JSONs embedded)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/installer/test_installer_js.py",
+   "lines": 143,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08: JavaScript port of our clean-room patcher tools/bicatpatch/go, written from docs/rewrite/patcher/SPEC.md, BUILD.md and our Go/Python sources; MD5 from RFC 1321, JSON parser from RFC 8259; no other patcher or installer page opened (docs/INSTALLER.md)",
+   "note": "unit tests of installer/bicatpatch.js under node (shared tables with tests/bicatpatch)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/installer/e2e_browser.py",
+   "lines": 140,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-08: JavaScript port of our clean-room patcher tools/bicatpatch/go, written from docs/rewrite/patcher/SPEC.md, BUILD.md and our Go/Python sources; MD5 from RFC 1321, JSON parser from RFC 8259; no other patcher or installer page opened (docs/INSTALLER.md)",
+   "note": "headless Chromium end-to-end test of the installer page (output MD5 = release output.md5)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "installer/bootcheck.js",
+   "lines": 112,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-18: written for the billytech.org install page from docs/rewrite/patcher/SPEC.md, docs/rewrite/bootkey/DESIGN.md and the unpublished incident analysis; uses only installer/bicatpatch.js (docs/SITE_INSTALLER.md)",
+   "note": "boot-loop check of a built firmware file (flash F1-F7, RAM gate record R1, A/B boot key K1); browser and node",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "installer/patch-worker.js",
+   "lines": 31,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-18: written for the billytech.org install page from docs/rewrite/patcher/SPEC.md, docs/rewrite/bootkey/DESIGN.md and the unpublished incident analysis; uses only installer/bicatpatch.js (docs/SITE_INSTALLER.md)",
+   "note": "Web Worker of the billytech.org install page: bicatpatch.js + bootcheck.js off the page thread",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mksite_ic705.py",
+   "lines": 255,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-18: written for the billytech.org install page from docs/rewrite/patcher/SPEC.md, docs/rewrite/bootkey/DESIGN.md and the unpublished incident analysis; uses only installer/bicatpatch.js (docs/SITE_INSTALLER.md)",
+   "note": "puts a PRJ release on billytech.org: firmware choices, boot-loop gate (bootcheck + random-RAM emulator gate), card catalogue",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/installer/test_bootcheck.py",
+   "lines": 139,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-18: written for the billytech.org install page from docs/rewrite/patcher/SPEC.md, docs/rewrite/bootkey/DESIGN.md and the unpublished incident analysis; uses only installer/bicatpatch.js (docs/SITE_INSTALLER.md)",
+   "note": "negative/positive tests of installer/bootcheck.js (13 cases)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/make_image_own.py",
+   "lines": 131,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own release pipeline 2026-12-06, docs/rewrite/patcher/PIPELINE.md (on tools/bicatpatch; reproduces release patches 20261203b/c and 20261204a byte for byte; no reference import)",
+   "note": "B-ICAT test image + .dat on bicatpatch; drop-in for bicat/make_image.py (same hooks, from our own make_image.py); boot key on by default since 2026-12-08, --no-bootkey (docs/rewrite/bootkey/DESIGN.md)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkpatch_own.py",
+   "lines": 141,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own release pipeline 2026-12-06, docs/rewrite/patcher/PIPELINE.md (on tools/bicatpatch; reproduces release patches 20261203b/c and 20261204a byte for byte; no reference import)",
+   "note": "release patch JSON on bicatpatch; drop-in for tools/mkpatch.py; checks with the Python and the Go patcher; boot key on by default since 2026-12-08, --no-bootkey (docs/rewrite/bootkey/DESIGN.md)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bootkey/bootkey.S",
+   "lines": 203,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own clean-room work 2026-12-06, docs/rewrite/bootkey/CLEANROOM_LOG.md (written from our disassembly of the stock 705E140 loader, the RZ/A1H hardware manual and the IC-705 service manual; no AB17, BI1BIF or bring-your-own-firmware material opened)",
+   "note": "boot key: 560 bytes in free bootstrap flash 0x18008000 + 2 loader words; frozen (bootkey.py CODE_HEX, PATCHED_MD5)",
+   "linked_into": [
+    "bootstrap block (default; not with --no-bootkey)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bootkey/bootkey.ld",
+   "lines": 9,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own clean-room work 2026-12-06, docs/rewrite/bootkey/CLEANROOM_LOG.md (written from our disassembly of the stock 705E140 loader, the RZ/A1H hardware manual and the IC-705 service manual; no AB17, BI1BIF or bring-your-own-firmware material opened)",
+   "note": "links bootkey.S at 0x18008000",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bootkey/bootkey.py",
+   "lines": 177,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own clean-room work 2026-12-06, docs/rewrite/bootkey/CLEANROOM_LOG.md (written from our disassembly of the stock 705E140 loader, the RZ/A1H hardware manual and the IC-705 service manual; no AB17, BI1BIF or bring-your-own-firmware material opened)",
+   "note": "frozen code bytes (ours), hook sites with the two stock words they replace, MD5s; patch_bootstrap / factory_dat",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/bootkey/build.sh",
+   "lines": 13,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own clean-room work 2026-12-06, docs/rewrite/bootkey/CLEANROOM_LOG.md (written from our disassembly of the stock 705E140 loader, the RZ/A1H hardware manual and the IC-705 service manual; no AB17, BI1BIF or bring-your-own-firmware material opened)",
+   "note": "assemble + refuse unless equal to the frozen bytes",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/bootkey/test_bootkey.py",
+   "lines": 121,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own clean-room work 2026-12-06, docs/rewrite/bootkey/CLEANROOM_LOG.md (written from our disassembly of the stock 705E140 loader, the RZ/A1H hardware manual and the IC-705 service manual; no AB17, BI1BIF or bring-your-own-firmware material opened)",
+   "note": "8 tests; 4 need the official .dat",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/backup.c",
+   "lines": 106,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/backup/backup.c",
+   "lines": 386,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [
+    "BACKUP"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/backup/build.sh",
+   "lines": 18,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/backup/test/sha_host.c",
+   "lines": 16,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/backup/test/test_sha256.py",
+   "lines": 19,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/backup/test/test_static.py",
+   "lines": 45,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/backup/test/emu_check.py",
+   "lines": 121,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/backup/test/test_path.py",
+   "lines": 31,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/sha256.h",
+   "lines": 92,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own implementation from NIST FIPS 180-4 (no library code); host test against hashlib",
+   "note": "",
+   "linked_into": [
+    "BACKUP"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/verify_backup.py",
+   "lines": 259,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-06 (docs/rewrite/backup/DESIGN.md); facts from own 705E140 disassembly; Curium-3391 backup firmware (MIT) read for facts only, no code used",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/voxdec.c",
+   "lines": 32,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "written in-project 2026-12-06 (docs/incident/HARDENING.md, docs/rewrite/bootkey, docs/rewrite/backup, docs/CARD_FULL.md)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/voxtx.c",
+   "lines": 42,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "written in-project 2026-12-06 (docs/incident/HARDENING.md, docs/rewrite/bootkey, docs/rewrite/backup, docs/CARD_FULL.md)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/bicat_ready.h",
+   "lines": 12,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "written in-project 2026-12-06 (docs/incident/HARDENING.md, docs/rewrite/bootkey, docs/rewrite/backup, docs/CARD_FULL.md)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/build.sh",
+   "lines": 17,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/test/golden.py",
+   "lines": 69,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/test/loop.py",
+   "lines": 64,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/conv7.h",
+   "lines": 101,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/fsk4_rx.h",
+   "lines": 506,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/fsk4_tx.h",
+   "lines": 119,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/jt4_msg.h",
+   "lines": 264,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/mfsk.h",
+   "lines": 371,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/mt.h",
+   "lines": 82,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/olivia.h",
+   "lines": 329,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_c2dec.h",
+   "lines": 213,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_c2dsp.h",
+   "lines": 83,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_c2enc.h",
+   "lines": 306,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_fdv1600.h",
+   "lines": 442,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/pi4_msg.h",
+   "lines": 66,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/q65_codec.h",
+   "lines": 204,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/q65_rx.h",
+   "lines": 612,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/vcode.h",
+   "lines": 70,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/freedv2/build.sh",
+   "lines": 18,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/freedv2/freedv2.c",
+   "lines": 229,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt4pi4/build.sh",
+   "lines": 24,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt4pi4/digi4.c",
+   "lines": 468,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt4pi4/digi4_modes.h",
+   "lines": 34,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt4pi4/test/digi4rx.c",
+   "lines": 56,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt4pi4/test/digi4tx.c",
+   "lines": 65,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt4pi4/test/run_rx.sh",
+   "lines": 14,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt4pi4/test/run_tx.sh",
+   "lines": 35,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/test/crc_search.py",
+   "lines": 45,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/test/derive_code.py",
+   "lines": 32,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/test/q65dec.c",
+   "lines": 49,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/test/q65load.py",
+   "lines": 22,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/test/q65mc.c",
+   "lines": 72,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/test/q65tx.c",
+   "lines": 32,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/q65/test/run_dec.py",
+   "lines": 17,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/js8_ldpc_tab.h",
+   "lines": 363,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/js8.md",
+   "note": "",
+   "linked_into": [
+    "JS8"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/js8_proto.h",
+   "lines": 361,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/js8.md",
+   "note": "",
+   "linked_into": [
+    "JS8"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/js8_rx.h",
+   "lines": 581,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/js8.md",
+   "note": "",
+   "linked_into": [
+    "JS8"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/fwport.py",
+   "lines": 260,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own, 2026-12-08: E140 -> J140 address port by masked byte-pattern match (docs/J140.md)",
+   "note": "reads the user's official .dat files; writes addresses only"
+  },
+  {
+   "path": "apps/common/autoslot.h",
+   "lines": 132,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code (2026-12-09 user slots): protocol rules from ftx_pack.h / jt4_msg.h / js8_proto.h (QEX 2020 Table 7, JT65 message packing); JS8 CQ names only through js8_proto.h",
+   "note": "",
+   "linked_into": [
+    "AUTOSET"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/bb2core.h",
+   "lines": 174,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code (B-BIT 2.2 pure logic: call / RST recognition, QSO helpers), header says \"Own code\"",
+   "note": "",
+   "linked_into": [
+    "BBIT2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/bbrpt.h",
+   "lines": 130,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code (B-BIT 2.4 measured RST / SNR from the waterfall), header says \"Own code\"",
+   "note": "",
+   "linked_into": [
+    "BBIT2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/bbscr.h",
+   "lines": 339,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code (B-BIT 2.3 QSO scripts, BBITSCR.TXT), header says \"Own code\"",
+   "note": "",
+   "linked_into": [
+    "BBIT2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/test/t_pskoff.c",
+   "lines": 108,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test (2026-12-10): psk.h off tune, offset x SNR sweep",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/test/t_rttyafc.c",
+   "lines": 97,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test (2026-12-10): rtty.h AFC on noise, neighbours, pull-in",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/bbit2/test/t_scr.c",
+   "lines": 214,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test (2026-12-11): bbscr.h scripts, anycall 0/1/2 (call-less contest exchange)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/jpeg_tab.h",
+   "lines": 47,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-08 (sstv24), SPDX MIT; written from ITU-T T.81 (docs/rewrite/sstv24.md)",
+   "note": "zigzag order (T.81 Figure A.6) and the Annex K.1 / K.3 example quantisation and Huffman tables: data from the public standard, source noted in the file",
+   "linked_into": [
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/jpeg_dec.h",
+   "lines": 306,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-08 (sstv24), SPDX MIT; baseline JPEG decoder from ITU-T T.81 / T.871",
+   "note": "clean room: no libjpeg / stb_image / other implementation opened",
+   "linked_into": [
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/jpeg_enc.h",
+   "lines": 216,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-08 (sstv24), SPDX MIT; baseline JPEG encoder from ITU-T T.81 / T.871",
+   "note": "clean room: no libjpeg / stb / other implementation opened",
+   "linked_into": [
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/imgscale.h",
+   "lines": 101,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-08 (sstv24), SPDX MIT; streaming crop / area scaler",
+   "note": "",
+   "linked_into": [
+    "SSTV"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_jpeg.c",
+   "lines": 43,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own host test (2026-12-08, sstv24): drives jpeg_dec.h / jpeg_enc.h / imgscale.h for jpeg_check.py",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/jpeg_check.py",
+   "lines": 133,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own host test (2026-12-08, sstv24): our JPEG code against Pillow",
+   "note": "Pillow (libjpeg) used only as an external black-box oracle at test time; none of its code in ours",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/compat.sh",
+   "lines": 20,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own host test (2026-12-08, sstv24): TX bit-compatibility with SSTV 0.4",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/compat_dump.c",
+   "lines": 19,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own host test (2026-12-08, sstv24): raw TX samples for compat.sh",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/golden.py",
+   "lines": 89,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own host test (2026-12-08, sstv24): 28 modes x SNR / stress through sstvhost",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/xref.py",
+   "lines": 88,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own host test (2026-12-08, sstv24): cross-check against the sstv Python package",
+   "note": "the MIT sstv 0.2.0 package is imported at test time as a black-box oracle; none of its code in ours",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sstv/test/emu_sstv24.py",
+   "lines": 98,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own emulator driver (2026-12-08, sstv24): docs/EMU_FARM.md farm, SSTV RX / TX / pictures",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_ofdm700.h",
+   "lines": 512,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "FreeDV 700D / 700E OFDM modem (TX, RX); structure measured from golden data",
+   "linked_into": [
+    "FREEDV (apps/freedv2)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_ldpc_ra.h",
+   "lines": 136,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "the two repeat-accumulate LDPC codes (tables measured) + min-sum decoder",
+   "linked_into": [
+    "FREEDV (apps/freedv2)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_c2_700c.h",
+   "lines": 415,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "Codec 2 700C decoder + encoder; VQ values NOT in the file (FDV700C.BIN)",
+   "linked_into": [
+    "FREEDV (apps/freedv2)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/own_rtext700.h",
+   "lines": 110,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "FreeDV reliable-text block (measured from probes)",
+   "linked_into": [
+    "FREEDV (apps/freedv2)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_fdv700.c",
+   "lines": 145,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "host test",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/run_fdv700.py",
+   "lines": 90,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "host test runner",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_c700.c",
+   "lines": 80,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "host test",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/run_c700.py",
+   "lines": 27,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
+   "note": "host test runner",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/fkhost.c",
+   "lines": 495,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "written 2026-12-09 (FRANKEN2 2.1, docs/rewrite/franken.md)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/fkhost.sh",
+   "lines": 7,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "written 2026-12-09 (FRANKEN2 2.1, docs/rewrite/franken.md)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/launch/test/lhost.c",
+   "lines": 143,
+   "kind": "test",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "written 2026-12-22 (launcher fixes from the manual screenshots, branch work/appfix)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/launch/test/lhost.sh",
+   "lines": 7,
+   "kind": "test",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "written 2026-12-22 (launcher fixes from the manual screenshots, branch work/appfix)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/net.c",
+   "lines": 180,
+   "kind": "source",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own code 2026-12-20: B-ICAT network service (icap_net_*) for apps, written for the BillyBEAST APRS-IS feed from docs/superpowers/specs/2026-12-19-beast-aprs-is-igate-design.md part 1 and bicat/research/FIRMWARE_API.md 3.7 (facts about Icom's SimpleLink entry points only)",
+   "note": "TCP client sockets for apps on Icom's own SimpleLink host driver; host test tests/net/test_net.c",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "installer/beastmaps.js",
+   "lines": 322,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-19: written for the billytech.org BEAST map maker from apps/beast/tools/mkmaps.py, bmap3.py, mkelev.py, mkrpt.py and the readers in apps/beast/beast.c (docs/SITE_MAPS.md); deflate by pako (MIT AND Zlib), passed in, not copied",
+   "note": "BillyBEAST map packs in the browser / node: tile formats, elevation, repeater file, line of sight",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "installer/beastmaps-worker.js",
+   "lines": 116,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-19: Web Worker for the billytech.org BEAST map maker (docs/SITE_MAPS.md); fetches public tiles (USGS The National Map, AWS Terrain Tiles) and encodes them with installer/beastmaps.js",
+   "note": "tile fetch and decode lane for beastmaps.js",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/cfgschema.py",
+   "lines": 714,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "the settings schema: every key of the 15 card settings files",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/cfgwrite.py",
+   "lines": 192,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "settings file writer and keep-my-settings, twin of the site's cfgwrite.ts",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/test_schema.py",
+   "lines": 813,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "drift test: schema vs the C sources",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/sweep_schema.py",
+   "lines": 29,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "test of the drift test: every schema value changed in turn",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/test_cfgwrite.py",
+   "lines": 378,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "writer: format, sizes, keep my settings, round trips through host builds of the readers",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/test_cardtools.py",
+   "lines": 113,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "mkcard.py / mksite_ic705.py use the writer and the schema",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/test_twin.py",
+   "lines": 208,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "cfgwrite.ts vs cfgwrite.py byte for byte",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/twin.mjs",
+   "lines": 28,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "node side of test_twin.py",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/profiles.py",
+   "lines": 63,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "test profiles (N0TEST, DMR ID 9990001, passcode 12345)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/host/bicat_read.c",
+   "lines": 35,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "bicat/runtime/cfg.c on the PC",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/host/frnk_read.c",
+   "lines": 36,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "apps/franken2 cfg_load on the PC",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/host/as_read.c",
+   "lines": 46,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "apps/common/autoseq.h as_cfg_load on the PC",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/host/beast_read.c",
+   "lines": 15,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "apps/beast/beastcfg.h bc_kv on the PC",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/installer/t_wizard_logic.mjs",
+   "lines": 105,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "the site wizard's pure rules (logic.ts, setup.ts) under node",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beastcfg.h",
+   "lines": 74,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "BEAST.CFG text rules: key reader, save, beacon clamp, ssid=",
+   "linked_into": [
+    "BEAST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/test/t_cfgsave.c",
+   "lines": 64,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander (no notice in file)",
+   "upstream": "",
+   "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
+   "note": "host test of beastcfg.h",
+   "linked_into": [],
+   "public_blocker": false
+  }
+ ],
+ "data": [
+  {
+   "path": "apps/beast/BEASTDEV.TXT",
+   "kind": "data",
+   "origin": "third_party",
+   "licence": "CC-BY-SA-2.0",
+   "holder": "Heikki Hannikainen OH7LZB / aprs.fi (aprsorg/aprs-deviceid)",
+   "upstream": "aprsorg/aprs-deviceid tocalls.yaml, via tools/gen_beastdev.py",
+   "evidence": "gen_beastdev.py: \"tocalls.yaml (APRS device identification, OH7LZB / aprs.fi, CC BY-SA 2.0)\"",
+   "note": "redistributable with attribution + share-alike; it is the community device registry, so it can never become own data: keep it as attributed data or let BEAST show raw tocalls",
+   "linked_into": [
+    "BEAST (card file)"
+   ],
+   "public_blocker": true,
+   "lines": null
+  },
+  {
+   "path": "apps/cwlab/CWNN.BIN",
+   "kind": "data",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander",
+   "upstream": "own training (apps/cwlab/nn/train.py on synthetic CW)",
+   "evidence": "nn/export.py blob",
+   "note": "read by CWDX.APP for its default NN engine, but NOT in PROFILES['public']",
+   "linked_into": [
+    "CWDX (card file, cwlab/owner profiles)"
+   ],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "bicat/gfx/font.h (font_8x16 / font_12x24)",
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design 2026-12-05 (clean-room rewrite, docs/rewrite/font.md): glyphs hand-drawn as text art in bicat/gfx/font_src/, generated by tools/mkfont_own.py; no bitmap from DejaVu / Vera or any other font",
+   "note": "own bitmap font; replaced the DejaVu Sans Mono Bold rendering on 2026-12-05",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false,
+   "lines": null
+  }
+ ]
+}

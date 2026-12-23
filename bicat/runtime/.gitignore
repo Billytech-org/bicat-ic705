@@ -1,0 +1,10 @@
+*.o
+*.elf
+*.bin
+ram_rule.txt
+ramtest.txt
+cardfull.txt
+J140/
+bicat_fw.ld
+E141/
+J141/

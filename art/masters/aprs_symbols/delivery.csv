@@ -1,0 +1,183 @@
+id,file,width,height,background,notes
+aprs_p_21,aprs_p_21.png,96,96,transparent,"Police, Sheriff"
+aprs_p_23,aprs_p_23.png,96,96,transparent,DIGI (white center)
+aprs_p_24,aprs_p_24.png,96,96,transparent,XYZ LOWER CASE SYMBOL TABLE
+aprs_p_25,aprs_p_25.png,96,96,transparent,DX CLUSTER
+aprs_p_26,aprs_p_26.png,96,96,transparent,HF Gateway
+aprs_p_27,aprs_p_27.png,96,96,transparent,Small Aircraft; north-facing / course rotation
+aprs_p_28,aprs_p_28.png,96,96,transparent,Mobile Satellite Station
+aprs_p_29,aprs_p_29.png,96,96,transparent,Wheelchair
+aprs_p_2a,aprs_p_2a.png,96,96,transparent,Snowmobile
+aprs_p_2b,aprs_p_2b.png,96,96,transparent,Red Cross (generic first aid)
+aprs_p_2c,aprs_p_2c.png,96,96,transparent,Boy Scouts (generic)
+aprs_p_2d,aprs_p_2d.png,96,96,transparent,House QTH VHF
+aprs_p_2e,aprs_p_2e.png,96,96,transparent,X
+aprs_p_2f,aprs_p_2f.png,96,96,transparent,Red Dot
+aprs_p_30,aprs_p_30.png,96,96,transparent,Number circle (obsolete)
+aprs_p_3a,aprs_p_3a.png,96,96,transparent,Fire
+aprs_p_3b,aprs_p_3b.png,96,96,transparent,Campground
+aprs_p_3c,aprs_p_3c.png,96,96,transparent,Motorcycle; north-facing / course rotation
+aprs_p_3d,aprs_p_3d.png,96,96,transparent,Railroad Engine; north-facing / course rotation
+aprs_p_3e,aprs_p_3e.png,96,96,transparent,Car; north-facing / course rotation
+aprs_p_3f,aprs_p_3f.png,96,96,transparent,File Server
+aprs_p_40,aprs_p_40.png,96,96,transparent,HC Future predict dot
+aprs_p_41,aprs_p_41.png,96,96,transparent,Aid Station
+aprs_p_42,aprs_p_42.png,96,96,transparent,BBS or PBBS
+aprs_p_43,aprs_p_43.png,96,96,transparent,Canoe
+aprs_p_45,aprs_p_45.png,96,96,transparent,Eyeball
+aprs_p_46,aprs_p_46.png,96,96,transparent,Farm Vehicle
+aprs_p_47,aprs_p_47.png,96,96,transparent,Grid Square 6 digit
+aprs_p_48,aprs_p_48.png,96,96,transparent,Hotel
+aprs_p_49,aprs_p_49.png,96,96,transparent,TCP/IP station
+aprs_p_4b,aprs_p_4b.png,96,96,transparent,School
+aprs_p_4c,aprs_p_4c.png,96,96,transparent,PC user
+aprs_p_4d,aprs_p_4d.png,96,96,transparent,MacAPRS
+aprs_p_4e,aprs_p_4e.png,96,96,transparent,NTS Station
+aprs_p_4f,aprs_p_4f.png,96,96,transparent,Balloon
+aprs_p_50,aprs_p_50.png,96,96,transparent,Police
+aprs_p_52,aprs_p_52.png,96,96,transparent,Recreational Vehicle
+aprs_p_53,aprs_p_53.png,96,96,transparent,Shuttle
+aprs_p_54,aprs_p_54.png,96,96,transparent,SSTV
+aprs_p_55,aprs_p_55.png,96,96,transparent,Bus; north-facing / course rotation
+aprs_p_56,aprs_p_56.png,96,96,transparent,ATV
+aprs_p_57,aprs_p_57.png,96,96,transparent,National WX Service Site
+aprs_p_58,aprs_p_58.png,96,96,transparent,Helicopter; north-facing / course rotation
+aprs_p_59,aprs_p_59.png,96,96,transparent,Yacht; north-facing / course rotation
+aprs_p_5a,aprs_p_5a.png,96,96,transparent,WinAPRS
+aprs_p_5b,aprs_p_5b.png,96,96,transparent,Human
+aprs_p_5c,aprs_p_5c.png,96,96,transparent,DF station triangle
+aprs_p_5d,aprs_p_5d.png,96,96,transparent,Mail/Post Office
+aprs_p_5e,aprs_p_5e.png,96,96,transparent,Large Aircraft; north-facing / course rotation
+aprs_p_5f,aprs_p_5f.png,96,96,transparent,Weather Station
+aprs_p_60,aprs_p_60.png,96,96,transparent,Dish Antenna
+aprs_p_61,aprs_p_61.png,96,96,transparent,Ambulance; north-facing / course rotation
+aprs_p_62,aprs_p_62.png,96,96,transparent,Bike; north-facing / course rotation
+aprs_p_63,aprs_p_63.png,96,96,transparent,Incident Command Post
+aprs_p_64,aprs_p_64.png,96,96,transparent,Fire Department
+aprs_p_65,aprs_p_65.png,96,96,transparent,Horse
+aprs_p_66,aprs_p_66.png,96,96,transparent,Fire Truck; north-facing / course rotation
+aprs_p_67,aprs_p_67.png,96,96,transparent,Glider
+aprs_p_68,aprs_p_68.png,96,96,transparent,Hospital
+aprs_p_69,aprs_p_69.png,96,96,transparent,IOTA
+aprs_p_6a,aprs_p_6a.png,96,96,transparent,Jeep; north-facing / course rotation
+aprs_p_6b,aprs_p_6b.png,96,96,transparent,Truck; north-facing / course rotation
+aprs_p_6c,aprs_p_6c.png,96,96,transparent,Laptop
+aprs_p_6d,aprs_p_6d.png,96,96,transparent,Mic-E Repeater
+aprs_p_6e,aprs_p_6e.png,96,96,transparent,Node
+aprs_p_6f,aprs_p_6f.png,96,96,transparent,EOC
+aprs_p_70,aprs_p_70.png,96,96,transparent,Rover dog
+aprs_p_71,aprs_p_71.png,96,96,transparent,Grid SQ
+aprs_p_72,aprs_p_72.png,96,96,transparent,Repeater
+aprs_p_73,aprs_p_73.png,96,96,transparent,Power Boat; north-facing / course rotation
+aprs_p_74,aprs_p_74.png,96,96,transparent,Truck Stop
+aprs_p_75,aprs_p_75.png,96,96,transparent,18 Wheeler; north-facing / course rotation
+aprs_p_76,aprs_p_76.png,96,96,transparent,Van; north-facing / course rotation
+aprs_p_77,aprs_p_77.png,96,96,transparent,Water Station
+aprs_p_78,aprs_p_78.png,96,96,transparent,xAPRS Unix
+aprs_p_79,aprs_p_79.png,96,96,transparent,Yagi QTH
+aprs_a_21,aprs_a_21.png,96,96,transparent,Emergency; overlay base
+aprs_a_23,aprs_a_23.png,96,96,transparent,Overlay Digi; overlay base
+aprs_a_24,aprs_a_24.png,96,96,transparent,XYZ Secondary Symbol Table; overlay base
+aprs_a_25,aprs_a_25.png,96,96,transparent,Power Plant; overlay base
+aprs_a_26,aprs_a_26.png,96,96,transparent,iGate; overlay base
+aprs_a_27,aprs_a_27.png,96,96,transparent,Crash Incident; overlay base
+aprs_a_28,aprs_a_28.png,96,96,transparent,Cloudy; overlay base
+aprs_a_29,aprs_a_29.png,96,96,transparent,Firenet Earth Observation; overlay base
+aprs_a_2b,aprs_a_2b.png,96,96,transparent,Church; overlay base
+aprs_a_2c,aprs_a_2c.png,96,96,transparent,Girl Scouts (generic); overlay base
+aprs_a_2d,aprs_a_2d.png,96,96,transparent,House; overlay base
+aprs_a_2e,aprs_a_2e.png,96,96,transparent,Ambiguous; overlay base; semantic mark may overlap centered overlay
+aprs_a_2f,aprs_a_2f.png,96,96,transparent,Waypoint Destination; overlay base
+aprs_a_30,aprs_a_30.png,96,96,transparent,Circle IRLP Echolink WIRES; overlay base
+aprs_a_38,aprs_a_38.png,96,96,transparent,802.11 Network Node; overlay base
+aprs_a_39,aprs_a_39.png,96,96,transparent,Gas Station; overlay base
+aprs_a_3b,aprs_a_3b.png,96,96,transparent,Park Picnic; overlay base
+aprs_a_3c,aprs_a_3c.png,96,96,transparent,Advisory WX Flag; overlay base
+aprs_a_3e,aprs_a_3e.png,96,96,transparent,Overlay Car; north-facing / course rotation; overlay base
+aprs_a_3f,aprs_a_3f.png,96,96,transparent,Info Kiosk; overlay base; semantic mark may overlap centered overlay
+aprs_a_40,aprs_a_40.png,96,96,transparent,Hurricane Tropical Storm; overlay base
+aprs_a_41,aprs_a_41.png,96,96,transparent,Overlay Box DTMF RFID XO; overlay base
+aprs_a_43,aprs_a_43.png,96,96,transparent,Coast Guard; overlay base
+aprs_a_44,aprs_a_44.png,96,96,transparent,Depots; overlay base
+aprs_a_45,aprs_a_45.png,96,96,transparent,Smoke; overlay base
+aprs_a_48,aprs_a_48.png,96,96,transparent,Haze Hazards; overlay base
+aprs_a_49,aprs_a_49.png,96,96,transparent,Rain Shower; overlay base
+aprs_a_4b,aprs_a_4b.png,96,96,transparent,Generic HT; overlay base
+aprs_a_4c,aprs_a_4c.png,96,96,transparent,Lighthouse; overlay base
+aprs_a_4d,aprs_a_4d.png,96,96,transparent,MARS; overlay base
+aprs_a_4e,aprs_a_4e.png,96,96,transparent,Navigation Buoy; overlay base
+aprs_a_4f,aprs_a_4f.png,96,96,transparent,Overlay Balloon; overlay base
+aprs_a_50,aprs_a_50.png,96,96,transparent,Parking; overlay base; semantic mark may overlap centered overlay
+aprs_a_51,aprs_a_51.png,96,96,transparent,Quake; overlay base
+aprs_a_52,aprs_a_52.png,96,96,transparent,Restaurant; overlay base
+aprs_a_53,aprs_a_53.png,96,96,transparent,Satellite Pacsat; overlay base
+aprs_a_54,aprs_a_54.png,96,96,transparent,Thunderstorm; overlay base
+aprs_a_55,aprs_a_55.png,96,96,transparent,Sunny; overlay base
+aprs_a_56,aprs_a_56.png,96,96,transparent,VORTAC Nav Aid; overlay base
+aprs_a_57,aprs_a_57.png,96,96,transparent,NWS site; overlay base
+aprs_a_58,aprs_a_58.png,96,96,transparent,Pharmacy; overlay base; semantic mark may overlap centered overlay
+aprs_a_59,aprs_a_59.png,96,96,transparent,Radios and Devices; overlay base
+aprs_a_5b,aprs_a_5b.png,96,96,transparent,Wall Cloud Humans; overlay base
+aprs_a_5c,aprs_a_5c.png,96,96,transparent,GPS; overlay base
+aprs_a_5e,aprs_a_5e.png,96,96,transparent,Other Aircraft; north-facing / course rotation; overlay base
+aprs_a_5f,aprs_a_5f.png,96,96,transparent,WX site green digi; overlay base
+aprs_a_60,aprs_a_60.png,96,96,transparent,Rain; overlay base
+aprs_a_61,aprs_a_61.png,96,96,transparent,Amateur Radio Services; overlay base
+aprs_a_63,aprs_a_63.png,96,96,transparent,Civil Defense Triangle; overlay base; semantic mark may overlap centered overlay
+aprs_a_64,aprs_a_64.png,96,96,transparent,DX Spot; overlay base
+aprs_a_65,aprs_a_65.png,96,96,transparent,Sleet; overlay base
+aprs_a_66,aprs_a_66.png,96,96,transparent,Funnel Cloud; overlay base
+aprs_a_67,aprs_a_67.png,96,96,transparent,Gale Flags; overlay base
+aprs_a_68,aprs_a_68.png,96,96,transparent,Store Hamfest; overlay base
+aprs_a_69,aprs_a_69.png,96,96,transparent,Point of Interest; overlay base
+aprs_a_6a,aprs_a_6a.png,96,96,transparent,Work Zone; overlay base
+aprs_a_6b,aprs_a_6b.png,96,96,transparent,Special Vehicle; overlay base
+aprs_a_6c,aprs_a_6c.png,96,96,transparent,Areas; overlay base
+aprs_a_6d,aprs_a_6d.png,96,96,transparent,Value Sign; overlay base; semantic mark may overlap centered overlay
+aprs_a_6e,aprs_a_6e.png,96,96,transparent,Overlay Triangle; overlay base
+aprs_a_6f,aprs_a_6f.png,96,96,transparent,Small Circle; overlay base
+aprs_a_72,aprs_a_72.png,96,96,transparent,Restrooms; overlay base
+aprs_a_73,aprs_a_73.png,96,96,transparent,Overlay Ship; north-facing / course rotation; overlay base
+aprs_a_74,aprs_a_74.png,96,96,transparent,Tornado; overlay base
+aprs_a_75,aprs_a_75.png,96,96,transparent,Overlay Truck; overlay base
+aprs_a_76,aprs_a_76.png,96,96,transparent,Overlay Van; overlay base
+aprs_a_77,aprs_a_77.png,96,96,transparent,Flooding; overlay base
+aprs_a_78,aprs_a_78.png,96,96,transparent,Wreck Obstruction; overlay base; semantic mark may overlap centered overlay
+aprs_a_79,aprs_a_79.png,96,96,transparent,Skywarn; overlay base; semantic mark may overlap centered overlay
+aprs_a_7a,aprs_a_7a.png,96,96,transparent,Shelter; overlay base
+aprs_ov_0,aprs_ov_0.png,96,96,transparent,Centered white character; 6 px dark external outline; slashed zero
+aprs_ov_1,aprs_ov_1.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_2,aprs_ov_2.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_3,aprs_ov_3.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_4,aprs_ov_4.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_5,aprs_ov_5.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_6,aprs_ov_6.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_7,aprs_ov_7.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_8,aprs_ov_8.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_9,aprs_ov_9.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_A,aprs_ov_A.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_B,aprs_ov_B.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_C,aprs_ov_C.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_D,aprs_ov_D.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_E,aprs_ov_E.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_F,aprs_ov_F.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_G,aprs_ov_G.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_H,aprs_ov_H.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_I,aprs_ov_I.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_J,aprs_ov_J.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_K,aprs_ov_K.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_L,aprs_ov_L.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_M,aprs_ov_M.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_N,aprs_ov_N.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_O,aprs_ov_O.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_P,aprs_ov_P.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_Q,aprs_ov_Q.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_R,aprs_ov_R.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_S,aprs_ov_S.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_T,aprs_ov_T.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_U,aprs_ov_U.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_V,aprs_ov_V.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_W,aprs_ov_W.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_X,aprs_ov_X.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_Y,aprs_ov_Y.png,96,96,transparent,Centered white character; 6 px dark external outline
+aprs_ov_Z,aprs_ov_Z.png,96,96,transparent,Centered white character; 6 px dark external outline

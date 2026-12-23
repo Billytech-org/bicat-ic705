@@ -1,0 +1,1131 @@
+{
+ "schema": 1,
+ "kind": "patcher",
+ "generated": "2026-12-05",
+ "spec": "docs/rewrite/patcher/SPEC.md",
+ "reference": "current patcher of the SD builder (third-party MIT command-line patcher), unmodified, driven by a spec-side adapter in the order of checks of SPEC.md section 9; accepted cases also confirmed with the reference's own command line",
+ "official": {
+  "file": "705E140.dat",
+  "md5": "2c9c1d7f3fc80ef173e01d841cd1248a",
+  "size": 12279020
+ },
+ "container": {
+  "constants": {
+   "S": "0x64",
+   "K": "0x19",
+   "V": "0x9b",
+   "D": "0x9c0064",
+   "domain_len": "0x9c0000",
+   "trailer_len": 2055288,
+   "header_field_0x38": "0x9c0000",
+   "load_address": "0x20005000",
+   "packed_offset": "0x10008",
+   "slot_end": "0x262000",
+   "bootstrap_len": "0x10000",
+   "tag_offset": "0x4f00",
+   "stock_packed_len": 2071976,
+   "stock_image_len": 3558876
+  },
+  "intermediates": {
+   "in_container_size": 12279020,
+   "in_container_md5": "2c9c1d7f3fc80ef173e01d841cd1248a",
+   "in_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+   "in_domain_md5": "99ec59e23905c4972152389f4617a208",
+   "in_digest": "99ec59e23905c4972152389f4617a208",
+   "in_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+   "in_body_md5": "c6659a5c2a3949b81512ef3f7a995e31",
+   "in_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+   "in_packed_len": 2071976,
+   "in_image_len": 3558876,
+   "in_packed_md5": "1a1948f01f8e0706f9f92370f58cb16b",
+   "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+   "tail_md5": "5be546a5620f65856b19c70d75838a10"
+  }
+ },
+ "classes": {
+  "BAD_PATCH": "patch file unreadable, not JSON, or a member missing / of the wrong type / malformed hex",
+  "INPUT_MD5": "input file MD5 differs from patch input.md5",
+  "CONTAINER": "container structure does not verify (digest, scrambler anchor, stream header, sizes)",
+  "MAIN_MD5": "decoded official main image MD5 differs from patch input.main_md5",
+  "OP_RANGE": "an op writes outside the image, or copies from outside the official image",
+  "PATCHED_MAIN_MD5": "patched main image MD5 differs from patch output.main_md5",
+  "BOOTSTRAP_MD5": "decoded bootstrap MD5 differs from bootstrap.input_md5",
+  "PATCHED_BOOTSTRAP_MD5": "patched bootstrap MD5 differs from bootstrap.output_md5",
+  "BOOTSTRAP_INVALID": "patched bootstrap breaks the slot tag or the vector table, or has the wrong size",
+  "SLOT_OVERFLOW": "packed main image (header + stream) larger than the main slot",
+  "OUTPUT_MD5": "rebuilt container MD5 differs from patch output.md5 (nothing written)"
+ },
+ "vectors": [
+  {
+   "id": "rel-20261128a",
+   "level": "core",
+   "what": "release patch 20261128a on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261128a.json",
+    "md5": "2a67097971f8458b6ddf874ee49c83bd"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "2255cbe1d99118c95b6f53cb3c6885b8",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "4bc3a1a280b273cad8c8c9a7f4537a4d",
+     "patched_main_len": 3622272,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "63134c0613415bc187a82a53c4bea0d8",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2075891,
+     "out_packed_md5": "3ab696366128de14af95ff82a6fc5b8f",
+     "out_domain_md5": "0179f20dd85ab8a5136d488378740cd0",
+     "out_digest": "0179f20dd85ab8a5136d488378740cd0",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "2255cbe1d99118c95b6f53cb3c6885b8",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261128b",
+   "level": "core",
+   "what": "release patch 20261128b on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261128b.json",
+    "md5": "df33832b6a5e3e69c81331496ba51975"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "9cdd6b2ad7af6ce9f3000f1fd7553193",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "0c24707ea8c39b5a94c9c8874461fea8",
+     "patched_main_len": 3623892,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "817b5d0b470188e1f83aeb4f625dd437",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2077028,
+     "out_packed_md5": "76da006660ba04238a98b792b92a60a3",
+     "out_domain_md5": "467bc19eda77118486e023406d9a8bfa",
+     "out_digest": "467bc19eda77118486e023406d9a8bfa",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "9cdd6b2ad7af6ce9f3000f1fd7553193",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261129a",
+   "level": "core",
+   "what": "release patch 20261129a on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261129a.json",
+    "md5": "bcd5275b2f32a1c5c7a4cdd7177d086b"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "f1030827ea6979f5dc171d7e140a42ac",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "a56bac3b4d5d5324e5ddaeaacd78ef3b",
+     "patched_main_len": 3624068,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "106e171c4c22926db4ea9bec0cbea735",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2077154,
+     "out_packed_md5": "a14cb2d622df784b2f79890a1ab87a6e",
+     "out_domain_md5": "96d1f168d86f6abac5970f1ba1393b83",
+     "out_digest": "96d1f168d86f6abac5970f1ba1393b83",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "f1030827ea6979f5dc171d7e140a42ac",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261129b",
+   "level": "core",
+   "what": "release patch 20261129b on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261129b.json",
+    "md5": "69af4daab689729ebe4b1def601c3243"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "461e6853f9bc20822e790a5354d2751c",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "cf5662fdf58efd8bf8812b3ec6b5c96d",
+     "patched_main_len": 3629208,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "24b90de33315994cfbb462cebba77058",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2080902,
+     "out_packed_md5": "beb1c91359acb695b1c1f045566a1687",
+     "out_domain_md5": "cfb0e8631a8bd655938f234160e636b6",
+     "out_digest": "cfb0e8631a8bd655938f234160e636b6",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "461e6853f9bc20822e790a5354d2751c",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261129c",
+   "level": "core",
+   "what": "release patch 20261129c on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261129c.json",
+    "md5": "1068e9ab7f49068a95a78f389c0634c1"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "e74ebb3d695cef828a8a7cf0715f3cd7",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "3c5f80373a2b60da35d73281d56937b1",
+     "patched_main_len": 3630084,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "fb094f3c6157fd25ce68787bfc42eda3",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2081430,
+     "out_packed_md5": "bf7b2c3ca448f13f5eaf61843cc42f67",
+     "out_domain_md5": "b3dc6288783cf63f90472e63777d19e4",
+     "out_digest": "b3dc6288783cf63f90472e63777d19e4",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "e74ebb3d695cef828a8a7cf0715f3cd7",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261202a",
+   "level": "core",
+   "what": "release patch 20261202a on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261202a.json",
+    "md5": "e9009faa90efbf67de7b26573b99a9e5"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "5b473d63036d4ee41084c651c09e6eae",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "03251fab28d4fc1d49a378260d67eb73",
+     "patched_main_len": 3639216,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "dc3df2c449be15080286d6d85706fe67",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2088320,
+     "out_packed_md5": "27a017d45921aaa4c63b63ce12000800",
+     "out_domain_md5": "54a8d80aa75f7f0228c46705de7167e1",
+     "out_digest": "54a8d80aa75f7f0228c46705de7167e1",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "5b473d63036d4ee41084c651c09e6eae",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261203a",
+   "level": "core",
+   "what": "release patch 20261203a on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261203a.json",
+    "md5": "c6d7713d50ec3b458bf679654782e6b0"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "a3c629f439826d15a2b5a344f960e6cd",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "70279f000f01105a8e70dbed97899bed",
+     "patched_main_len": 3639268,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "47162cbdc10f900dc7d8291bc1642919",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2088368,
+     "out_packed_md5": "07e77b5731e65b6e1e0553cde38536fd",
+     "out_domain_md5": "61bd01869d3069a2cacbdff1b172c183",
+     "out_digest": "61bd01869d3069a2cacbdff1b172c183",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "a3c629f439826d15a2b5a344f960e6cd",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261203b",
+   "level": "core",
+   "what": "release patch 20261203b on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261203b.json",
+    "md5": "0652c6af2e3afc50f84ad36b6e889156"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "66985e9924373b8544f517b8d89baa1c",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "7618bdb83775905a179c36549b012386",
+     "patched_main_len": 3638924,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "6e4d6741ae533db2f46ff2a6978359ba",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2088856,
+     "out_packed_md5": "aad80432fe069c2bc295a34347203035",
+     "out_domain_md5": "4897b1dd6a78b47c72b998fc3f0e1c9b",
+     "out_digest": "4897b1dd6a78b47c72b998fc3f0e1c9b",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "66985e9924373b8544f517b8d89baa1c",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261203c",
+   "level": "core",
+   "what": "release patch 20261203c on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261203c.json",
+    "md5": "bff001829796732d5c3f86d696d154d6"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "e537b0231fc02f24faa77c22edb936a3",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "cb78f9b83e040f08dc3fd570e40c5f8b",
+     "patched_main_len": 3638952,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "cebc7236509a23041659a12cde0fa446",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2088900,
+     "out_packed_md5": "a0314ea4ee58aa415301e06e5c5d5475",
+     "out_domain_md5": "789167bfde35e4275653a45fe1d020c4",
+     "out_digest": "789167bfde35e4275653a45fe1d020c4",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "e537b0231fc02f24faa77c22edb936a3",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "rel-20261204a",
+   "level": "core",
+   "what": "release patch 20261204a on the official file",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "5d617c6b5ab2b60e463a06aa7a92f98b",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "25273c8cdede0d3a99187737723c95b9",
+     "patched_main_len": 3638952,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "60b3fc80ef7553c2053173e9d2ac1e5b",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2088885,
+     "out_packed_md5": "f69b71952bc956b4f550c5966ef41c87",
+     "out_domain_md5": "5c0798f10830f4cd8af1a2ff1b1daf43",
+     "out_digest": "5c0798f10830f4cd8af1a2ff1b1daf43",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "5d617c6b5ab2b60e463a06aa7a92f98b",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "identity",
+   "level": "core",
+   "what": "no ops: the official main image re-compressed and re-sealed (tests the encoder alone)",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "inline": {
+     "name": "identity",
+     "description": "no change: the official main image, re-compressed and re-sealed",
+     "load_address": 536891392,
+     "image_size": 3558876,
+     "input": {
+      "file": "705E140.dat",
+      "md5": "2c9c1d7f3fc80ef173e01d841cd1248a",
+      "main_md5": "62fbe39f29bcf0b3cc341b861912047d"
+     },
+     "output": {
+      "md5": "3fa7ef7ba63479555e7bf4f7121fcb87",
+      "main_md5": "62fbe39f29bcf0b3cc341b861912047d"
+     },
+     "ops": []
+    }
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "3fa7ef7ba63479555e7bf4f7121fcb87",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "patched_main_len": 3558876,
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "5a66498506188b415ab62e709d1b8877",
+     "out_bootstrap_md5": "9f97d0004c205a5d5bb247578098e153",
+     "out_packed_len": 2033048,
+     "out_packed_md5": "6ecc176013fd8c7aee0384c4ab3e2d85",
+     "out_domain_md5": "153eba9550e4ad37ec2b1950ae01ef76",
+     "out_digest": "153eba9550e4ad37ec2b1950ae01ef76",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "3fa7ef7ba63479555e7bf4f7121fcb87",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "sq6emm-v14",
+   "level": "compat",
+   "what": "SQ6EMM's 705E140 20261119v14: copy_from ops and a bootstrap section",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261119v14.json",
+    "md5": "1514b74b8357ab9da99beee693cf4657"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "70af0dea75a3b6cc3c555cbe35d21c36",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "290c76af32ecc54c23aa0b9a0aa797a3",
+     "patched_main_len": 3648512,
+     "patched_bootstrap_md5": "6194af1bd0dd5d554b6526cf36b2088d",
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "45c4286c325a0c5a7637a589b5e9874b",
+     "out_bootstrap_md5": "6194af1bd0dd5d554b6526cf36b2088d",
+     "out_packed_len": 2073379,
+     "out_packed_md5": "cc00e7bf5a17ad571dcd57ac6f272642",
+     "out_domain_md5": "a26d3e1021422c65f07744ac1911a654",
+     "out_digest": "a26d3e1021422c65f07744ac1911a654",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "70af0dea75a3b6cc3c555cbe35d21c36",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "sq6emm-v1",
+   "level": "compat",
+   "what": "SQ6EMM's 705E140 20261113v1: copy_from ops in the main and the bootstrap section",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261113v1.json",
+    "md5": "de511f2d8f409aec8562593cc48d3af2"
+   },
+   "expect": {
+    "result": "ok",
+    "output_md5": "1a4577ca926089198bcdf63155ac7410",
+    "output_size": 12279020,
+    "intermediates": {
+     "main_md5": "62fbe39f29bcf0b3cc341b861912047d",
+     "tail_md5": "5be546a5620f65856b19c70d75838a10",
+     "patched_main_md5": "9b6e3ece0b92845de10f6a17dab9a41f",
+     "patched_main_len": 3629056,
+     "patched_bootstrap_md5": "6194af1bd0dd5d554b6526cf36b2088d",
+     "out_header_md5": "c3728da99c3e0caeab2a6510c60469b9",
+     "out_body_md5": "5c04528840a59138f53669e5363df147",
+     "out_bootstrap_md5": "6194af1bd0dd5d554b6526cf36b2088d",
+     "out_packed_len": 2058080,
+     "out_packed_md5": "db70a12a9936516d09034d740b1c5cd8",
+     "out_domain_md5": "a615857d504fbcce6fb56de6b044a7bc",
+     "out_digest": "a615857d504fbcce6fb56de6b044a7bc",
+     "out_trailer_md5": "77b2baf1c7f327ab8169687ffdef13e2",
+     "output_md5": "1a4577ca926089198bcdf63155ac7410",
+     "output_size": 12279020
+    },
+    "reference_cli": "icom_patch.py accepted, same MD5"
+   }
+  },
+  {
+   "id": "in-truncated",
+   "level": "core",
+   "what": "official file minus its last 4096 bytes",
+   "input": {
+    "base": "official",
+    "truncate": 12274924
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7"
+   },
+   "input_md5": "031cd8b9f597bf68bf9abef9423a7854",
+   "expect": {
+    "result": "refused",
+    "class": "INPUT_MD5"
+   }
+  },
+  {
+   "id": "in-byte",
+   "level": "core",
+   "what": "one bit flipped inside the protected domain (file offset 0x100000)",
+   "input": {
+    "base": "official",
+    "xor": [
+     [
+      1048576,
+      1
+     ]
+    ]
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7"
+   },
+   "input_md5": "3804593ad32b5a09b390e19776f7f149",
+   "expect": {
+    "result": "refused",
+    "class": "INPUT_MD5"
+   }
+  },
+  {
+   "id": "in-appended",
+   "level": "core",
+   "what": "one zero byte appended",
+   "input": {
+    "base": "official",
+    "append_hex": "00"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7"
+   },
+   "input_md5": "a07782bf961b9e91d8840ef115fa9ca2",
+   "expect": {
+    "result": "refused",
+    "class": "INPUT_MD5"
+   }
+  },
+  {
+   "id": "in-empty",
+   "level": "core",
+   "what": "empty file",
+   "input": {
+    "empty": true
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7"
+   },
+   "input_md5": "d41d8cd98f00b204e9800998ecf8427e",
+   "expect": {
+    "result": "refused",
+    "class": "INPUT_MD5"
+   }
+  },
+  {
+   "id": "gate-domain-byte",
+   "level": "core",
+   "what": "bit flip in the domain, input MD5 gate bypassed: digest no longer verifies",
+   "input": {
+    "base": "official",
+    "xor": [
+     [
+      1048576,
+      1
+     ]
+    ]
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "input_md5_from_input": true
+   },
+   "input_md5": "3804593ad32b5a09b390e19776f7f149",
+   "expect": {
+    "result": "refused",
+    "class": "CONTAINER"
+   }
+  },
+  {
+   "id": "gate-digest-byte",
+   "level": "core",
+   "what": "bit flip in the stored digest, gate bypassed",
+   "input": {
+    "base": "official",
+    "xor": [
+     [
+      10223716,
+      128
+     ]
+    ]
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "input_md5_from_input": true
+   },
+   "input_md5": "4a3792e2b853e2b05713871744af3ca7",
+   "expect": {
+    "result": "refused",
+    "class": "CONTAINER"
+   }
+  },
+  {
+   "id": "gate-bootstrap-byte",
+   "level": "core",
+   "what": "bit flip in the bootstrap part of the domain (file offset 0x2000), gate bypassed",
+   "input": {
+    "base": "official",
+    "xor": [
+     [
+      8192,
+      1
+     ]
+    ]
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "input_md5_from_input": true
+   },
+   "input_md5": "992f27d1d7fb0ced13ad1797b421d900",
+   "expect": {
+    "result": "refused",
+    "class": "CONTAINER"
+   }
+  },
+  {
+   "id": "gate-truncated-domain",
+   "level": "core",
+   "what": "file cut to 0x800000 bytes (inside the domain), gate bypassed",
+   "input": {
+    "base": "official",
+    "truncate": 8388608
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "input_md5_from_input": true
+   },
+   "input_md5": "b2aff3bd120a884bd88995bd07f311a7",
+   "expect": {
+    "result": "refused",
+    "class": "CONTAINER"
+   }
+  },
+  {
+   "id": "gate-trailer-byte",
+   "level": "core",
+   "what": "bit flip in the trailer (after the digest), gate bypassed: carried into the output",
+   "input": {
+    "base": "official",
+    "xor": [
+     [
+      10227828,
+      1
+     ]
+    ]
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "input_md5_from_input": true
+   },
+   "input_md5": "86c04e6378721cccd5f67a73ffb9a1c5",
+   "expect": {
+    "result": "refused",
+    "class": "OUTPUT_MD5"
+   }
+  },
+  {
+   "id": "gate-header-byte",
+   "level": "core",
+   "what": "bit flip in the clear header (file offset 0x10), gate bypassed",
+   "input": {
+    "base": "official",
+    "xor": [
+     [
+      16,
+      1
+     ]
+    ]
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "input_md5_from_input": true
+   },
+   "input_md5": "fd9b9270a4503a567fe7b480ee2b0dc2",
+   "expect": {
+    "result": "refused",
+    "class": [
+     "OUTPUT_MD5",
+     "CONTAINER"
+    ],
+    "reference_class": "OUTPUT_MD5"
+   }
+  },
+  {
+   "id": "gate-truncated-trailer",
+   "level": "core",
+   "what": "file cut 1000 bytes after the digest, gate bypassed",
+   "input": {
+    "base": "official",
+    "truncate": 10224732
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "input_md5_from_input": true
+   },
+   "input_md5": "0201ffac41dbba0d07a517a64544f7e3",
+   "expect": {
+    "result": "refused",
+    "class": [
+     "OUTPUT_MD5",
+     "CONTAINER"
+    ],
+    "reference_class": "OUTPUT_MD5"
+   }
+  },
+  {
+   "id": "patch-main-md5",
+   "level": "core",
+   "what": "patch made for another original main image (input.main_md5 differs)",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "set": {
+     "input.main_md5": "00000000000000000000000000000000"
+    }
+   },
+   "expect": {
+    "result": "refused",
+    "class": "MAIN_MD5"
+   }
+  },
+  {
+   "id": "patch-op-byte",
+   "level": "core",
+   "what": "one bit of an op's bytes changed: patched image is not the tested one",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "flip_op": [
+     "main",
+     0
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "PATCHED_MAIN_MD5"
+   }
+  },
+  {
+   "id": "patch-output-main-md5",
+   "level": "core",
+   "what": "output.main_md5 differs",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "set": {
+     "output.main_md5": "00000000000000000000000000000000"
+    }
+   },
+   "expect": {
+    "result": "refused",
+    "class": "PATCHED_MAIN_MD5"
+   }
+  },
+  {
+   "id": "patch-output-md5",
+   "level": "core",
+   "what": "output.md5 differs (all other checks pass)",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "set": {
+     "output.md5": "00000000000000000000000000000000"
+    }
+   },
+   "expect": {
+    "result": "refused",
+    "class": "OUTPUT_MD5"
+   }
+  },
+  {
+   "id": "patch-op-past-end",
+   "level": "core",
+   "what": "op running one byte past image_size",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "append_ops": [
+     [
+      "main",
+      {
+       "at": "0x2037d6a7",
+       "hex": "0000"
+      }
+     ]
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "OP_RANGE"
+   }
+  },
+  {
+   "id": "patch-op-below-base",
+   "level": "core",
+   "what": "op below load_address",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "append_ops": [
+     [
+      "main",
+      {
+       "at": "0x20004ffc",
+       "hex": "00000000"
+      }
+     ]
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "OP_RANGE"
+   }
+  },
+  {
+   "id": "patch-slot-overflow",
+   "level": "core",
+   "what": "1,000,000 incompressible bytes written at +0x100000; image MD5 consistent; the packed image no longer fits the main slot",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "append_seeded_op": {
+     "section": "main",
+     "at": "0x20105000",
+     "len": 1000000,
+     "seed": "bicat-patcher-slot-overflow"
+    },
+    "set": {
+     "output.main_md5": "10109d137d18dc19dd5656c99eda0aea"
+    }
+   },
+   "expect": {
+    "result": "refused",
+    "class": "SLOT_OVERFLOW"
+   }
+  },
+  {
+   "id": "patch-missing-ops",
+   "level": "core",
+   "what": "no \"ops\" member",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "unset": [
+     "ops"
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "BAD_PATCH"
+   }
+  },
+  {
+   "id": "patch-odd-hex",
+   "level": "core",
+   "what": "an op with an odd number of hex digits",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "odd_hex_op": [
+     "main",
+     0
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "BAD_PATCH"
+   }
+  },
+  {
+   "id": "patch-not-json",
+   "level": "core",
+   "what": "patch file is not JSON",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "raw_text": "this is not a patch\n"
+   },
+   "expect": {
+    "result": "refused",
+    "class": "BAD_PATCH"
+   }
+  },
+  {
+   "id": "patch-no-input-md5",
+   "level": "core",
+   "what": "no input.md5",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "file": "release/patches/705E140_bicat_20261204a.json",
+    "md5": "21e3cf7a22f01a602ab73a193c0d39c7",
+    "unset": [
+     "input.md5"
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "BAD_PATCH"
+   }
+  },
+  {
+   "id": "copy-outside",
+   "level": "compat",
+   "what": "copy_from reaching past the end of the official image",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261119v14.json",
+    "md5": "1514b74b8357ab9da99beee693cf4657",
+    "append_ops": [
+     [
+      "main",
+      {
+       "at": "0x20005000",
+       "copy_from": "0x20369dda",
+       "len": 4
+      }
+     ]
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "OP_RANGE"
+   }
+  },
+  {
+   "id": "boot-input-md5",
+   "level": "compat",
+   "what": "bootstrap.input_md5 differs",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261119v14.json",
+    "md5": "1514b74b8357ab9da99beee693cf4657",
+    "set": {
+     "bootstrap.input_md5": "00000000000000000000000000000000"
+    }
+   },
+   "expect": {
+    "result": "refused",
+    "class": "BOOTSTRAP_MD5"
+   }
+  },
+  {
+   "id": "boot-op-byte",
+   "level": "compat",
+   "what": "one bit of a bootstrap op changed",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261119v14.json",
+    "md5": "1514b74b8357ab9da99beee693cf4657",
+    "flip_op": [
+     "bootstrap",
+     0
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "PATCHED_BOOTSTRAP_MD5"
+   }
+  },
+  {
+   "id": "boot-op-range",
+   "level": "compat",
+   "what": "bootstrap op past 0x10000",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261119v14.json",
+    "md5": "1514b74b8357ab9da99beee693cf4657",
+    "append_ops": [
+     [
+      "bootstrap",
+      {
+       "at": "0xffff",
+       "hex": "0000"
+      }
+     ]
+    ]
+   },
+   "expect": {
+    "result": "refused",
+    "class": "OP_RANGE"
+   }
+  },
+  {
+   "id": "boot-tag",
+   "level": "compat",
+   "what": "bootstrap op changing the slot tag at 0x4f00 (bootstrap MD5s consistent)",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261119v14.json",
+    "md5": "1514b74b8357ab9da99beee693cf4657",
+    "append_ops": [
+     [
+      "bootstrap",
+      {
+       "at": "0x4f00",
+       "hex": "00"
+      }
+     ]
+    ],
+    "set": {
+     "bootstrap.output_md5": "ed9381cd4c9c559eeae7e4f0c2d39df4"
+    }
+   },
+   "expect": {
+    "result": "refused",
+    "class": "BOOTSTRAP_INVALID"
+   }
+  },
+  {
+   "id": "boot-vectors",
+   "level": "compat",
+   "what": "bootstrap op breaking the ARM vector table at 0 (bootstrap MD5s consistent)",
+   "input": {
+    "base": "official"
+   },
+   "patch": {
+    "sq6emm": "705E140_20261119v14.json",
+    "md5": "1514b74b8357ab9da99beee693cf4657",
+    "append_ops": [
+     [
+      "bootstrap",
+      {
+       "at": "0x0",
+       "hex": "00"
+      }
+     ]
+    ],
+    "set": {
+     "bootstrap.output_md5": "b387f1b12252790e52c910b4811672a5"
+    }
+   },
+   "expect": {
+    "result": "refused",
+    "class": "BOOTSTRAP_INVALID"
+   }
+  }
+ ]
+}

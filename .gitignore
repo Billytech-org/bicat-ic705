@@ -1,0 +1,17 @@
+build/
+bicat/build/
+*.o
+*.elf
+*.APP
+*.MOD
+*.OVL
+*.MAP
+*.NAV
+*.PAK
+*.dat
+*.bin
+!apps/cwlab/CWNN.BIN
+__pycache__/
+apps/beast/maps/
+apps/beast/maps_nav/
+node_modules/

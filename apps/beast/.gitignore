@@ -1,0 +1,17 @@
+test/beast_atest
+test/t_fix
+test/beast_decode
+test/t_tx
+test/t_dcd
+test/tx_test.wav
+build/
+maps/
+nav/navch
+nav/navq
+maps_nav/
+nav/navs
+nav/navroads
+SYMBILLY.PAK
+SYMAPRS.PAK
+SYMAPRS.TXT
+test/symgen

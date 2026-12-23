@@ -1,0 +1,454 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-BICAT-Proprietary  (c) 2026 Billy G. Alexander -->
+<!-- B-ICAT browser installer: patches the user's own official Icom file in this browser. Design: docs/INSTALLER.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-ICAT installer</title>
+<meta name="description" content="Make the B-ICAT firmware file for your Icom IC-705 from your own official Icom file, in your browser. Nothing is uploaded.">
+<style>
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --code: #f6f8fa; --link: #0969da;
+  --ok: #1a7f37; --bad: #cf222e; --warn-bg: #fff8c5; --warn-line: #d4a72c; --stop-bg: #ffebe9; --stop-line: #ff8182;
+  --note-bg: #ddf4ff; --note-line: #54aeff; --btn: #1f883d; --btn-fg: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --code: #151b23; --link: #4493f8;
+    --ok: #3fb950; --bad: #f85149; --warn-bg: #2e2a1a; --warn-line: #9e6a03; --stop-bg: #2d1416; --stop-line: #da3633;
+    --note-bg: #121d2f; --note-line: #1f6feb; --btn: #238636; --btn-fg: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --code: #151b23; --link: #4493f8;
+  --ok: #3fb950; --bad: #f85149; --warn-bg: #2e2a1a; --warn-line: #9e6a03; --stop-bg: #2d1416; --stop-line: #da3633;
+  --note-bg: #121d2f; --note-line: #1f6feb; --btn: #238636; --btn-fg: #ffffff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 2em; margin: 0.2em 0 0.4em; padding-bottom: 0.3em; border-bottom: 1px solid var(--line); }
+h2 { font-size: 1.5em; margin: 1.6em 0 0.6em; padding-bottom: 0.3em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.15em; margin: 1.3em 0 0.5em; }
+a { color: var(--link); }
+code, pre { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 0.875em; }
+code { background: var(--code); padding: 0.15em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); padding: 12px 16px; border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 0.8em 0; display: block; overflow-x: auto; max-width: 100%; }
+th, td { border: 1px solid var(--line); padding: 6px 12px; text-align: left; vertical-align: top; }
+th { background: var(--code); }
+.box { border-left: 4px solid; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 1em 0; }
+.box p:first-child { margin-top: 0; } .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.stop { background: var(--stop-bg); border-color: var(--stop-line); }
+.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+.note { background: var(--note-bg); border-color: var(--note-line); }
+.muted { color: var(--muted); }
+#bundleinfo, #patchinfo, #verdict, #done p { overflow-wrap: anywhere; }
+#drop { border: 2px dashed var(--line); border-radius: 8px; padding: 20px; text-align: center; margin: 1em 0; }
+#drop.over { border-color: var(--link); background: var(--note-bg); }
+#drop input { max-width: 100%; }
+#steps { list-style: none; padding: 0; margin: 1em 0; }
+#steps li { padding: 3px 0; }
+#steps li::before { content: "\25CB"; display: inline-block; width: 1.6em; color: var(--muted); }
+#steps li.run::before { content: "\25D4"; color: var(--link); }
+#steps li.ok::before { content: "\2714"; color: var(--ok); }
+#steps li.fail::before { content: "\2716"; color: var(--bad); }
+#steps .det { color: var(--muted); font-size: 0.9em; overflow-wrap: anywhere; }
+progress { width: 100%; height: 10px; }
+.btn { display: inline-block; background: var(--btn); color: var(--btn-fg); padding: 10px 18px; border-radius: 6px;
+  text-decoration: none; font-weight: 600; border: 0; cursor: pointer; font-size: 1em; }
+.btn.secondary { background: var(--code); color: var(--fg); border: 1px solid var(--line); }
+.hidden { display: none !important; }
+details { margin: 0.8em 0; } summary { cursor: pointer; }
+footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9em; }
+</style>
+</head>
+<body>
+<main>
+<h1>B-ICAT for the Icom IC-705: browser installer</h1>
+<p>Release <b id="relname">(none loaded)</b>. This page makes the B-ICAT firmware file for your IC-705 from
+<b>your own copy</b> of Icom's official firmware file, here in your browser. Nothing is uploaded: the page has no
+server, and it works offline once it is open. You then install the file with Icom's normal SD-card firmware update.</p>
+
+<div id="hold" class="box stop hidden">
+<p><b>HOLD, do not install on a radio yet.</b> The first install of a B-ICAT build on a real IC-705 (December 2026)
+ended with a black screen; it is being investigated. This notice goes away when a release has been installed and run
+on real hardware. You can still make the file and check it.</p>
+</div>
+
+<div id="norelease" class="box warn hidden">
+<p><b>No release is loaded.</b> This is the page template. Open the copy inside a release folder
+(<code>releases/&lt;release&gt;/installer/index.html</code>), or pick a B-ICAT patch file under
+"Use another patch file" below.</p>
+</div>
+
+<p>Two ways lead to the same file, byte for byte (the same MD5 check is built into both):</p>
+<table>
+<tr><th>Way</th><th>What you run</th><th>Good for</th></tr>
+<tr><td><b>This page</b></td><td>a web browser (Chrome, Edge, Firefox, Safari), any computer</td><td>no download, no install, nothing to trust but the page</td></tr>
+<tr><td><b>SD-card writer / command line</b></td><td><code>BICAT_SDWriter.exe</code> (Windows, writes the whole card; being finished), or <code>bicatpatch</code> in <code>releases/&lt;release&gt;/tools/</code></td><td>preparing the whole card in one go; scripting</td></tr>
+</table>
+
+<h2 id="backup">1. Back up first</h2>
+<ul>
+<li><b>B-ICAT already on the radio:</b> run <b>BACKUP</b> (MENU &gt; HOMEBREW &gt; UTILITIES &gt; BACKUP, card with
+at least 17 MiB free, DC power or a charged battery). Wait for <b>GOOD BACKUP</b> and copy the folder
+<code>\IC-705\BACKUP\&lt;date&gt;_&lt;unit&gt;\</code> to your computer. It holds the whole firmware flash and the
+settings EEPROM. BACKUP only reads; it changes nothing on the radio.</li>
+<li><b>First install (no B-ICAT yet):</b> BACKUP is not available before B-ICAT is installed. The only full backup is
+a read of the flash chip with a clip and a programmer: see the clip guide, <i>IC-705 Recovery Bench Guide</i>
+(IC704 clip path). If you skip it, you rely on the radio's second firmware slot (section 6).</li>
+<li><b>Always:</b> say <b>YES</b> when Icom's updater offers to back up the settings to the SD card.</li>
+</ul>
+
+<h2 id="get">2. Get Icom's official firmware file</h2>
+<p>Download the official IC-705 firmware for your radio from Icom, <b>1.40 or 1.41</b>, and unzip it. Do not change
+the file. Your radio's firmware type and version are shown in MENU &gt; SET &gt; Others &gt; Information.</p>
+<table id="fwtable">
+<tr><th>Radio</th><th>Official file from Icom</th><th>This release</th></tr>
+<tr><td>IC-705, US/EU ("E" firmware)</td><td><code>705E141.dat</code> (Icom firmware 1.41)</td><td id="sup-E141">-</td></tr>
+<tr><td>IC-705, US/EU ("E" firmware)</td><td><code>705E140.dat</code> (Icom firmware 1.40)</td><td id="sup-E140">-</td></tr>
+<tr><td>IC-705, Japan ("J" firmware)</td><td><code>705J141.dat</code> (Icom Japan firmware 1.41, icom.co.jp)</td><td id="sup-J141">-</td></tr>
+<tr><td>IC-705, Japan ("J" firmware)</td><td><code>705J140.dat</code> (Icom Japan firmware 1.40, icom.co.jp)</td><td id="sup-J140">-</td></tr>
+</table>
+<p class="muted">Patch the file of the version you want to run; both are the same B-ICAT. If your radio runs an
+older version, install Icom's 1.41 first (with Icom's file and Icom's steps, section 5), then come back.</p>
+
+<h2 id="make">3. Make the B-ICAT firmware file</h2>
+<div id="drop">
+<p><b>Pick your official file</b> (<code>705E141.dat</code>, <code>705E140.dat</code>, <code>705J141.dat</code> or
+<code>705J140.dat</code>), or drop it here.</p>
+<input type="file" id="pick" accept=".dat,application/octet-stream">
+</div>
+<div id="verdict" class="hidden"></div>
+<div id="work" class="hidden">
+<ul id="steps">
+<li data-step="input">Is it the official file? <span class="det"></span></li>
+<li data-step="container">Check the file's structure and checksum <span class="det"></span></li>
+<li data-step="decode">Unpack Icom's firmware image <span class="det"></span></li>
+<li data-step="compress">Add B-ICAT and pack the image <span class="det"></span></li>
+<li data-step="rebuild">Does it fit the radio's firmware slot? Rebuild the file <span class="det"></span></li>
+<li data-step="verify">Is the result exactly the tested file? <span class="det"></span></li>
+</ul>
+<progress id="bar" max="1" value="0"></progress>
+</div>
+<div id="done" class="hidden">
+<p><a class="btn" id="save" href="#" download>Save the B-ICAT firmware file</a></p>
+<p>File name: <code id="outname"></code> &middot; <span id="outsize"></span> bytes &middot; MD5 <code id="outmd5"></code>
+(equal to the MD5 the release was tested with).</p>
+</div>
+<div id="bootnote" class="box warn hidden"></div>
+<details>
+<summary>Use another patch file (testers)</summary>
+<p>Pick a B-ICAT patch file (<code>705E140_bicat_&lt;release&gt;.json</code>) to use instead of the release's own.
+The same checks apply.</p>
+<input type="file" id="pickpatch" accept=".json,application/json">
+<p id="patchinfo" class="muted"></p>
+</details>
+
+<h2 id="card">4. The SD card: apps and the firmware file</h2>
+<p id="bundleline">Download the app bundle: <a id="bundle" href="#">(not in this release)</a>
+<span id="bundleinfo" class="muted"></span></p>
+<ol>
+<li>Use a card formatted in the radio (MENU &gt; SET &gt; SD Card &gt; Format), or a FAT32 card that already has
+the <code>IC-705</code> folder.</li>
+<li>Unzip the bundle to the <b>root</b> of the card. It makes <code>IC-705\Apps\</code>; keep that folder name.</li>
+<li>Copy the B-ICAT firmware file from step 3 into <code>IC-705\</code> (not into <code>Apps</code>). Keep only one
+<code>.dat</code> file there, so you pick the right one in the updater.</li>
+</ol>
+<pre><code>SD card (root)
+└── IC-705\
+    ├── <span id="treename">705EBICT.dat</span>          the B-ICAT firmware file (only for the update)
+    └── Apps\
+        ├── LAUNCH.APP, FT8.APP, ... BACKUP.APP   the apps, with their .BIC icons
+        ├── BICAT.CFG             settings (safe defaults: tx=0)
+        └── LOGS\</code></pre>
+
+<h2 id="update">5. Install with Icom's SD-card firmware update</h2>
+<div class="box warn">
+<p><b>Power.</b> Run the radio on a 13.8 V DC supply <b>and</b> with a charged battery pack in it. No USB power, no
+power bank. Leave the card in, do not touch the radio or the cables until it has restarted.</p>
+</div>
+<ol>
+<li>Check MENU &gt; SET &gt; Others &gt; Information: the radio's type (E or J) must be the one of the file you
+patched.</li>
+<li>Put the card in the radio. MENU &gt; SET &gt; SD Card &gt; <b>Firmware Update</b>.</li>
+<li>Read Icom's two warning pages and confirm with <b>YES</b>.</li>
+<li>"Make a backup on the SD Card first?": <b>YES</b>, and wait for it to finish.</li>
+<li>Pick the B-ICAT file in the list (<span class="muted">any <code>.dat</code> in <code>\IC-705\</code> is listed</span>).
+"Start updating?": <b>YES</b>.</li>
+<li>The radio shows "Checking the file" (it checks the file's own checksum), then "Updating MAIN CPU firmware".
+Wait.</li>
+<li>The radio restarts into B-ICAT: the B-ICAT strip on the screen, and a HOMEBREW item in the menu
+(MENU &gt; HOMEBREW opens the apps).</li>
+</ol>
+<p>Icom's updater writes the new firmware into the slot that is <b>not</b> running, then points the radio at it. The
+firmware you had before stays in the other slot (section 6).</p>
+
+<h3 id="bootblock">The boot block: a one-time write</h3>
+<p id="bootblock-none">This release does <b>not</b> change the radio's boot block (bootstrap): the update writes only
+the firmware slot and the slot marker. A power cut during the update leaves the old firmware bootable.</p>
+<div id="bootblock-yes" class="box stop hidden">
+<p><b>This release carries the B-ICAT boot key, so the first install rewrites the radio's boot block.</b> The boot
+block exists once in the radio. At the very start of "Updating MAIN CPU firmware", Icom's updater erases and rewrites
+it: about a quarter of a second to just over one second. <b>If power is lost in that moment, the radio has no boot
+code</b> (black screen, no LED) and only a flash programmer on the clip brings it back.</p>
+<ul>
+<li>Use the power set-up above (DC supply and a charged battery). Start the update and keep hands off.</li>
+<li>It happens once: later B-ICAT releases carry the same boot block, so the updater leaves it alone.</li>
+<li>Installing Icom's own official file (e.g. <code>705E141.dat</code>) again writes Icom's boot block back (one more such write, and the
+boot key is gone).</li>
+</ul>
+</div>
+
+<h2 id="bootkey">6. The other slot and the boot key</h2>
+<p>The IC-705 has two firmware slots. After the install, B-ICAT runs from one, and the firmware you had before
+(normally Icom's 1.40 or 1.41) is still in the other.</p>
+<p><b>Boot key</b> (hold POWER at a cold power-on): remove DC <b>and</b> the battery. Hold <b>POWER</b>, connect DC
+(or put the battery in) and keep holding. After about <b>2.5 s</b> the Power LED blinks fast: release POWER. The radio
+boots the <b>other</b> slot, for this one start. If the other slot does not look bootable, the LED blinks slowly and
+the radio starts as usual. Without the key, the next start uses the marked slot again.</p>
+<p id="bootkey-status" class="muted">Which releases have it: the boot key is part of the boot block (section 5). A
+release without it cannot switch slots by key; go back as in section 7.</p>
+
+<h2 id="factory">7. Going back to Icom's firmware</h2>
+<ol>
+<li><b>One start of the old firmware:</b> the boot key (section 6), if your release has it.</li>
+<li><b>Back for good:</b> put Icom's official file (<code>705E141.dat</code>, <code>705J141.dat</code>, ...) in
+<code>\IC-705\</code> instead of the B-ICAT file and run the same Firmware Update (section 5). Icom's firmware is
+still in the other slot, so the updater only switches the radio back to it. The apps on the card stay; without
+B-ICAT they are not used. If your release has the boot key, this also writes Icom's boot block back: the
+one-time write of section 5 again, so use the same power set-up.</li>
+<li><b>The radio does not start at all:</b> follow the clip guide (<i>IC-705 Recovery Bench Guide</i>). With a flash
+backup (section 1) the radio can be put back exactly as it was.</li>
+</ol>
+
+<h2 id="checks">What the page checks</h2>
+<table>
+<tr><th>Check</th><th>If it fails</th></tr>
+<tr><td>Your file's MD5 equals that of Icom's official file the release was made for</td><td>nothing is made: download the file from Icom again</td></tr>
+<tr><td>The file's structure: length, the checksum inside it, Icom's boot code and slot tag, the packed firmware image</td><td>the file is damaged</td></tr>
+<tr><td>The firmware image inside it is Icom's 1.40 or 1.41 the patch was made for (MD5)</td><td>not the firmware the release was made for</td></tr>
+<tr><td>Every B-ICAT change lands inside the image; the changed image has the tested MD5</td><td>the patch in this page is damaged</td></tr>
+<tr><td>The packed image fits the radio's firmware slot</td><td>the release is faulty: do not use it</td></tr>
+<tr><td>The finished file's MD5 equals the MD5 of the file tested for the release</td><td>nothing is offered to save</td></tr>
+</table>
+<p>The patcher in this page is B-ICAT's own (the same rules and checks as the <code>bicatpatch</code> command line,
+checked against the same test vectors). Command line equivalent:</p>
+<pre><code>bicatpatch apply 705E140.dat <span id="cliname">705E140_bicat_&lt;release&gt;.json</span> 705EBICT.dat</code></pre>
+
+<h2 id="tx">Transmitting</h2>
+<p>Apps transmit only when <code>tx=1</code> is set in <code>IC-705\Apps\BICAT.CFG</code> (off by default). You are
+responsible for operating within your licence. Test with a dummy load first.</p>
+
+<footer>
+<p>B-ICAT, own-code line. Manuals: <a href="https://billytech.org/ham/icom/ic705/">billytech.org/ham/icom/ic705</a>.
+Contact: billy@billytech.org. Icom and IC-705 are trademarks of Icom Inc.; B-ICAT is not made or supported
+by Icom. No Icom firmware is on this page: it works only on the file you bring.</p>
+</footer>
+</main>
+
+<script src="bicatpatch.js"></script>
+<script src="release.js"></script>
+<script>
+'use strict';
+(function () {
+  const BP = window.BicatPatch;
+  const R = window.BICAT_RELEASE || null;
+  const $ = (id) => document.getElementById(id);
+  const show = (el, on) => el.classList.toggle('hidden', !on);
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let patches = [];          // parsed release patches (input.md5 picks one)
+  let override = null;       // a patch file the user picked
+  let lastUrl = null;
+  let busy = false;
+  let current = null;       // the patch being applied
+
+  const REGION = { E: { file: '705E141.dat', radio: 'US/EU' }, J: { file: '705J141.dat', radio: 'Japan' } };
+  const regionOfPatch = (p) => (/^705([A-Z])/.exec(p.inputFile || '') || [])[1] || '';
+  const fwOfPatch = (p) => (/^705([A-Z]1\d\d)/.exec(p.inputFile || '') || [])[1] || '';      // 'E141'
+  const verOfPatch = (p) => { const f = fwOfPatch(p); return f ? '1.' + f.slice(2) : ''; };   // '1.41'
+  const ICOM_VER = { '4.52': '1.40', '4.61': '1.41' };                                     // header -> Icom version
+  const outName = (p) => (p.inputFile && /^705[A-Z]/.test(p.inputFile) ? p.inputFile.slice(0, 4) : '705E') + 'BICT.dat';
+
+  // ---------------------------------------------------------------- release data
+  function loadRelease() {
+    if (!R) { show($('norelease'), true); return; }
+    $('relname').textContent = R.release;
+    show($('hold'), R.hold !== false);
+    for (const t of R.patches) {
+      try { patches.push(BP.parsePatch(new TextEncoder().encode(t))); }
+      catch (e) { console.error('release patch does not parse', e); }
+    }
+    for (const fw of ['E140', 'E141', 'J140', 'J141']) {
+      const p = patches.find(q => fwOfPatch(q) === fw);
+      $('sup-' + fw).innerHTML = p ? '<b>supported</b>' : 'not in this release';
+    }
+    if (patches.length) $('cliname').textContent = patches[0].name + '.json';
+    if (R.bundle) {
+      const a = $('bundle');
+      a.href = R.bundle.href; a.textContent = R.bundle.file; a.setAttribute('download', R.bundle.file);
+      $('bundleinfo').textContent = ` (${R.bundle.size.toLocaleString('en')} bytes, SHA-256 ${R.bundle.sha256})`;
+    }
+    const withBoot = patches.some(p => p.bootstrap);
+    show($('bootblock-yes'), withBoot);
+    show($('bootblock-none'), !withBoot);
+    $('bootkey-status').textContent = withBoot
+      ? 'This release carries the boot key (section 5, "The boot block").'
+      : 'This release does not carry the boot key yet: holding POWER does nothing special. Go back as in section 7.';
+  }
+
+  // ---------------------------------------------------------------- messages (plain English)
+  function verdict(kind, html) {
+    const v = $('verdict');
+    v.className = 'box ' + kind;
+    v.innerHTML = html;
+    show(v, true);
+  }
+  function messageFor(e, p) {
+    const f = p && p.inputFile ? p.inputFile : 'the official file';
+    switch (e.cls) {
+      case 'INPUT_MD5': return `This is not the official Icom ${esc(f)}: download it from Icom.`;
+      case 'CONTAINER': return `This file is damaged: its own structure or checksum does not verify. Download ${esc(f)} from Icom again.`;
+      case 'MAIN_MD5': return `The firmware inside this file is not the Icom ${esc(p && verOfPatch(p) || '')} this release was made for. Download ${esc(f)} from Icom again.`;
+      case 'BAD_PATCH': return 'The B-ICAT patch file cannot be read: it is damaged or not a B-ICAT patch.';
+      case 'OP_RANGE': case 'PATCHED_MAIN_MD5': case 'BOOTSTRAP_MD5': case 'PATCHED_BOOTSTRAP_MD5':
+        return 'The B-ICAT patch does not fit this firmware: the patch is damaged or made for another file. Nothing was made.';
+      case 'BOOTSTRAP_INVALID': return 'The patch would change the radio\'s boot block in a way that is not allowed. Nothing was made. Do not use this patch.';
+      case 'SLOT_OVERFLOW': return 'The patched firmware does not fit the radio\'s firmware slot. This release is faulty: do not use it, and please report it.';
+      case 'OUTPUT_MD5': return 'The finished file is not byte for byte the file tested for this release, so it is not offered. Try another browser, and please report it.';
+      default: return 'Something went wrong: ' + esc(e.message || e);
+    }
+  }
+
+  // ---------------------------------------------------------------- the run
+  const STEPS = ['input', 'container', 'decode', 'compress', 'rebuild', 'verify'];
+  function stepEl(s) { return document.querySelector(`#steps li[data-step="${s}"]`); }
+  function resetSteps() {
+    for (const s of STEPS) { const li = stepEl(s); li.className = ''; li.querySelector('.det').textContent = ''; }
+    $('bar').value = 0;
+  }
+  function setStep(s, cls, det) {
+    const li = stepEl(s); li.className = cls;
+    if (det !== undefined) li.querySelector('.det').textContent = det;
+  }
+
+  async function handleFile(file) {
+    if (busy) return;
+    busy = true;
+    current = null;
+    show($('done'), false); show($('verdict'), false); show($('bootnote'), false); show($('work'), false);
+    try {
+      const data = new Uint8Array(await file.arrayBuffer());
+      const list = override ? [override] : patches;
+      if (!list.length) { verdict('stop', 'No B-ICAT patch is loaded. Open the installer inside a release folder.'); return; }
+      const id = BP.identify(data, list);
+      if (id.kind !== 'match') { verdict('stop', explainNoMatch(id, file.name, list, data)); return; }
+      const p = id.patch;
+      current = p;
+      verdict('note', `<b>Recognised:</b> the official Icom <code>${esc(p.inputFile || file.name)}</code> ${esc(verOfPatch(p))}
+        (MD5 <code>${id.md5}</code>). Making the B-ICAT file with <code>${esc(p.name || 'the patch')}</code>&hellip;`);
+      show($('work'), true); resetSteps();
+      setStep('input', 'ok', 'MD5 ' + id.md5);
+      let cur = null;
+      const t0 = performance.now();
+      const res = await BP.runAsync(p, data, (ev) => {
+        if (ev.step === 'input') return;
+        if (ev.step !== cur) {
+          if (cur) setStep(cur, 'ok');
+          cur = ev.step; setStep(cur, 'run');
+        }
+        const i = STEPS.indexOf(ev.step);
+        $('bar').value = ev.step === 'compress' ? (0.3 + 0.6 * ev.frac) : Math.min(1, i / STEPS.length);
+        if (ev.step === 'compress') stepEl('compress').querySelector('.det').textContent = Math.round(100 * ev.frac) + ' %';
+      }).catch((e) => { if (cur) setStep(cur, 'fail'); throw e; });
+      const r = res.report;
+      setStep('container', 'ok', `checksum ${r.in_digest}`);
+      setStep('decode', 'ok', `${r.in_image_len.toLocaleString('en')} bytes, MD5 ${r.main_md5}`);
+      setStep('compress', 'ok', `${r.patched_main_len.toLocaleString('en')} bytes, MD5 ${r.patched_main_md5}`);
+      setStep('rebuild', 'ok', `packed ${r.out_packed_len.toLocaleString('en')} of ${(BP.constants.SLOT_LEN - 8).toLocaleString('en')} bytes`);
+      setStep('verify', 'ok', 'MD5 ' + r.output_md5);
+      $('bar').value = 1;
+      if (lastUrl) URL.revokeObjectURL(lastUrl);
+      lastUrl = URL.createObjectURL(new Blob([res.output], { type: 'application/octet-stream' }));
+      const name = outName(p);
+      const a = $('save'); a.href = lastUrl; a.setAttribute('download', name);
+      $('outname').textContent = name; $('treename').textContent = name;
+      $('outsize').textContent = res.output.length.toLocaleString('en');
+      $('outmd5').textContent = r.output_md5;
+      show($('done'), true);
+      verdict('note', `<b>Done</b> in ${((performance.now() - t0) / 1000).toFixed(1)} s. Every check passed. Save the file
+        and copy it to the card (section 4).`);
+      if (p.bootstrap) {
+        $('bootnote').innerHTML = '<b>This file rewrites the radio\'s boot block once.</b> Read "The boot block" in section 5 before you install it.';
+        show($('bootnote'), true);
+      }
+      document.body.dataset.result = r.output_md5;              // for automated tests
+    } catch (e) {
+      if (e instanceof BP.Refusal) {
+        verdict('stop', `<b>Not made.</b> ${messageFor(e, current)}<br><span class="muted">(${esc(e.cls)}: ${esc(e.detail)})</span>`);
+        document.body.dataset.result = 'REFUSED ' + e.cls;
+      } else {
+        verdict('stop', `<b>Not made.</b> ${esc(e && e.message || e)}. If the browser ran out of memory, close other tabs or use a computer.`);
+        document.body.dataset.result = 'ERROR';
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  function explainNoMatch(id, name, list, data) {
+    const want = list.map(p => `<code>${esc(p.inputFile || '?')}</code> (MD5 <code>${p.inputMD5}</code>)`).join(' or ');
+    document.body.dataset.result = 'NOMATCH ' + id.kind;
+    if (id.kind === 'zip') return '<b>This is a zip file.</b> Unzip Icom\'s download first, then pick the <code>.dat</code> file inside it.';
+    if (id.kind === 'icom') {
+      const reg = REGION[id.region];
+      const ver = ICOM_VER[BP.headerVersion ? BP.headerVersion(data) : ''] || '';
+      const forRegion = list.filter(p => regionOfPatch(p) === id.region);
+      if (!forRegion.length && reg) {
+        return `<b>This is the IC-705 ${esc(reg.radio)} firmware (${esc(reg.file.slice(0, 4))}).</b> This release has no patch for it yet` +
+          ` (it has ${want}). Check for a newer release.`;
+      }
+      const vers = forRegion.map(verOfPatch).join(' or ');
+      const same = forRegion.find(p => verOfPatch(p) === ver);
+      if (ver && !same) {
+        return `<b>This is Icom's IC-705 ${esc(reg ? reg.radio : '')} firmware ${esc(ver)}.</b> This release is made for ` +
+          `${esc(vers)} (${want}). Download one of those from Icom.`;
+      }
+      const f = same ? same.inputFile : (forRegion[0] ? forRegion[0].inputFile : 'the official file');
+      return `<b>This is not the official Icom ${esc(f)}: download it from Icom.</b> It is an IC-705 firmware file,` +
+        ` but another version (this release supports ${esc(vers)}) or a changed copy. Its MD5 is <code>${id.md5}</code>;` +
+        ` the release needs ${want}.`;
+    }
+    return `<b>This is not an IC-705 firmware file</b> (<code>${esc(name)}</code>). Pick Icom's <code>705E141.dat</code>` +
+      ` or <code>705E140.dat</code> (US/EU radios), or <code>705J141.dat</code> / <code>705J140.dat</code> (Japan), from Icom's firmware download.`;
+  }
+
+  // ---------------------------------------------------------------- wiring
+  $('pick').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleFile(f); });
+  const drop = $('drop');
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault(); drop.classList.remove('over');
+    const f = e.dataTransfer.files[0]; if (f) handleFile(f);
+  });
+  $('pickpatch').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      override = BP.parsePatch(new Uint8Array(await f.arrayBuffer()));
+      $('patchinfo').textContent = `Using ${f.name}: ${override.name || '(no name)'}, for ${override.inputFile || 'the official file'} ` +
+        `(MD5 ${override.inputMD5}), result MD5 ${override.outputMD5}. Now pick the official file in step 3.`;
+    } catch (err) {
+      override = null;
+      $('patchinfo').textContent = `${f.name} is not a usable patch file: ${err.detail || err.message}`;
+    }
+  });
+  loadRelease();
+})();
+</script>
+</body>
+</html>

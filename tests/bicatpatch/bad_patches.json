@@ -1,0 +1,325 @@
+{
+ "comment": "Patch-file form checks (SPEC 8, 9 step 1). parses=false: BAD_PATCH. Shared by test_bicatpatch.py and the Go tests.",
+ "cases": [
+  {
+   "name": "valid",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": true
+  },
+  {
+   "name": "not json",
+   "text": "this is not a patch\n",
+   "parses": false
+  },
+  {
+   "name": "array",
+   "text": "[1,2]",
+   "parses": false
+  },
+  {
+   "name": "trailing data",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]} {}",
+   "parses": false
+  },
+  {
+   "name": "NaN constant",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": NaN, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "no ops",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "parses": false
+  },
+  {
+   "name": "ops not array",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": {}}",
+   "parses": false
+  },
+  {
+   "name": "empty ops",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": []}",
+   "parses": true
+  },
+  {
+   "name": "no input",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "no input.md5",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "no input.main_md5",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "no output.md5",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "no output.main_md5",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "md5 short",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "md5 not hex",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"gggggggggggggggggggggggggggggggg\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "md5 upper case ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": true
+  },
+  {
+   "name": "input.file not string",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": 5, \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "no input.file ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": true
+  },
+  {
+   "name": "name not string",
+   "text": "{\"name\": 1, \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "description not string",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"description\": null}",
+   "parses": false
+  },
+  {
+   "name": "load_address string",
+   "text": "{\"name\": \"t\", \"load_address\": \"0x20005000\", \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "load_address float",
+   "text": "{\"name\": \"t\", \"load_address\": 1.5, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "load_address bool",
+   "text": "{\"name\": \"t\", \"load_address\": true, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "load_address negative",
+   "text": "{\"name\": \"t\", \"load_address\": -1, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "load_address 33 bit",
+   "text": "{\"name\": \"t\", \"load_address\": 4294967296, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "no load_address ok",
+   "text": "{\"name\": \"t\", \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": true
+  },
+  {
+   "name": "image_size negative",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": -1, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "image_size above 16 MiB",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 16777217, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "image_size 16 MiB ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 16777216, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": true
+  },
+  {
+   "name": "no image_size ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": true
+  },
+  {
+   "name": "op not object",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, 5]}",
+   "parses": false
+  },
+  {
+   "name": "op no at",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"hex\": \"00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op at int",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": 5, \"hex\": \"00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op at empty",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"\", \"hex\": \"00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op at bare 0x",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x\", \"hex\": \"00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op at sign",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"-0x5\", \"hex\": \"00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op at space",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \" 0x5\", \"hex\": \"00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op at newline",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x5\\n\", \"hex\": \"00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op at 0X ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0X20005000\", \"hex\": \"00\"}]}",
+   "parses": true
+  },
+  {
+   "name": "op at no prefix ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"20005000\", \"hex\": \"00\"}]}",
+   "parses": true
+  },
+  {
+   "name": "op at huge ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0xffffffffffffffffffffffffffffffffffffffff\", \"hex\": \"00\"}]}",
+   "parses": true
+  },
+  {
+   "name": "op hex odd",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"hex\": \"000\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op hex not hex",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"hex\": \"zz\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op hex with 0x",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"hex\": \"0x00\"}]}",
+   "parses": false
+  },
+  {
+   "name": "op hex not string",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"hex\": 0}]}",
+   "parses": false
+  },
+  {
+   "name": "op hex empty ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"hex\": \"\"}]}",
+   "parses": true
+  },
+  {
+   "name": "op both hex and copy",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"hex\": \"00\", \"copy_from\": \"0x20005000\", \"len\": 1}]}",
+   "parses": false
+  },
+  {
+   "name": "op neither",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"len\": 1}]}",
+   "parses": false
+  },
+  {
+   "name": "copy no len",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"copy_from\": \"0x20005000\"}]}",
+   "parses": false
+  },
+  {
+   "name": "copy len negative",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"copy_from\": \"0x20005000\", \"len\": -1}]}",
+   "parses": false
+  },
+  {
+   "name": "copy len float",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"copy_from\": \"0x20005000\", \"len\": 1.0}]}",
+   "parses": false
+  },
+  {
+   "name": "copy from bad",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"copy_from\": \"x\", \"len\": 1}]}",
+   "parses": false
+  },
+  {
+   "name": "copy ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}, {\"at\": \"0x20005000\", \"copy_from\": \"0x20005010\", \"len\": 0}]}",
+   "parses": true
+  },
+  {
+   "name": "unknown members ignored",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"extra\": [1, {\"a\": null}]}",
+   "parses": true
+  },
+  {
+   "name": "bootstrap ok",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"bootstrap\": {\"input_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"output_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ops\": []}}",
+   "parses": true
+  },
+  {
+   "name": "bootstrap not object",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"bootstrap\": []}",
+   "parses": false
+  },
+  {
+   "name": "bootstrap no ops",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"bootstrap\": {\"input_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"output_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+   "parses": false
+  },
+  {
+   "name": "bootstrap no input_md5",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"bootstrap\": {\"output_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ops\": []}}",
+   "parses": false
+  },
+  {
+   "name": "bootstrap no output_md5",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"bootstrap\": {\"input_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ops\": []}}",
+   "parses": false
+  },
+  {
+   "name": "bootstrap image_size other parses",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"bootstrap\": {\"input_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"output_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ops\": [], \"image_size\": 32768}}",
+   "parses": true
+  },
+  {
+   "name": "bootstrap load_address string",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}], \"bootstrap\": {\"input_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"output_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ops\": [], \"load_address\": \"0\"}}",
+   "parses": false
+  },
+  {
+   "name": "image_size exponent",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 1e2, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "image_size fraction",
+   "text": "{\"name\": \"t\", \"load_address\": 536891392, \"image_size\": 100.0, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  },
+  {
+   "name": "duplicate key last wins",
+   "text": "{\"name\": \"t\", \"name\": 5, \"load_address\": 536891392, \"image_size\": 100, \"input\": {\"file\": \"705E140.dat\", \"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"output\": {\"md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"main_md5\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"ops\": [{\"at\": \"0x20005000\", \"hex\": \"00ff\"}]}",
+   "parses": false
+  }
+ ]
+}
