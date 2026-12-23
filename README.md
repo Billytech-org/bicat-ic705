@@ -11,8 +11,10 @@ serves, and the files of this repository's GitHub Release of the same name (see 
 
 ## Status
 
-Experimental, made by one person, developed in an emulator of the IC-705 and tested on one radio. The install page
-says which release has run on a real radio. Read the safety notes below before you install anything.
+**Beta, live code.** B-ICAT is operational on a real IC-705, with some minor bugs in the apps. Every B-ICAT firmware
+the install page offers has passed the random-RAM boot gate in the emulator, and every release carries the same A/B
+boot key (hold POWER at a cold power-on to start the other firmware slot for one boot). Read the safety notes below
+before you install anything, and report problems in this repository's Issues tab.
 
 ## Install
 
@@ -20,7 +22,7 @@ Use the setup wizard at https://billytech.org/ham/icom/ic705/install/. It patche
 file in your browser (nothing is uploaded) and writes the SD card. No Icom firmware is in this repository, in the
 Release or on the site.
 
-Manuals: The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223 and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `d544fab7a2363590...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `78cbda3b9e02cf5e...`.
+Manuals: The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223 and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `1e0f8ffe022a5340...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `e8b99c1e92908ef4...`.
 
 ## Build from source
 

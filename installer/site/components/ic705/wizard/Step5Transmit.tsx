@@ -7,7 +7,7 @@ import { stepOf } from './store';
 import Field from './Field';
 
 const WARN: Record<string, string> = {
-  'FRNK.CFG': 'FRANKEN-Verter transmit has not been measured on the air yet; it refuses until the call sign and DMR ID are your own.',
+  'FRNK.CFG': 'FRANKEN-Verter transmit is beta: test into a dummy load first. It refuses until the call sign and DMR ID are your own.',
   'BEAST.CFG': 'BillyBEAST beacons, answers queries, digipeats and gates to the air by itself when these are on.',
   'BBIT.CFG': 'B-BIT 2 repeats CQ, runs scripts and sends its ID by itself when these are on.',
 };

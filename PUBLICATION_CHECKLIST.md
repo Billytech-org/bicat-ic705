@@ -1,6 +1,6 @@
 # Publication checklist
 
-Prepared 2026-12-23 for release PRJ-20261223 from the development repository's main line at `86cd28f` (committed files
+Prepared 2026-12-23 for release PRJ-20261223 from the development repository's main line at `0b3b155` (committed files
 only, never a working tree), by `tools/mkrepo_public.py`. The public home is https://github.com/Billytech-org/bicat-ic705.
 
 ## Source and method
@@ -103,16 +103,16 @@ The GitHub Release `PRJ-20261223` carries these files, made by `tools/mkrelease_
 | `705J141_factorykey_PRJ-20261223.json` | `0f0fd01d8219fbda...` |
 | `BICAT-apps-705-PRJ-20261223.zip` | `70c13faba314f609...` |
 | `BICAT-defaults-705-PRJ-20261223.zip` | `5abf83669141c7a1...` |
-| `SHA256SUMS` | `3bf2d73a81dab264...` |
+| `SHA256SUMS` | `60808eb3884c8af2...` |
 | `bicatpatch.js` | `a9eab915a00f9cab...` |
 | `bootcheck.js` | `556addc336f76279...` |
 | `patch-worker.js` | `82a0e2c515ede9d7...` |
-| `release.json` | `d4ba36eed1712c93...` |
+| `release.json` | `a765c448813d2f70...` |
 | `settings.json` | `17c639821be4b094...` |
 
 ## Manuals
 
-The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223 and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `d544fab7a2363590...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `78cbda3b9e02cf5e...`.
+The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223 and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `1e0f8ffe022a5340...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `e8b99c1e92908ef4...`.
 
 Not machine-checkable and therefore not certified: pictures the OCR could not read. The scan lists every picture it
 read; the owner looked at the ones it listed for review.

@@ -39,11 +39,15 @@ export default function Installer() {
 
   return (
     <div className="space-y-8">
+      <div className="rounded-xl border border-amber-300/50 bg-amber-300/10 p-4 text-amber-100" data-testid="beta">
+        <b>Beta: live code.</b> B-ICAT is operational on a real IC-705, with some minor bugs in the apps
+        (known problems and reports: <a href="https://github.com/Billytech-org/bicat-ic705/issues">GitHub</a>). Every
+        B-ICAT firmware this page offers has passed the random-RAM boot gate, and every one carries the A/B boot key.
+        Back up first (step 0).
+      </div>
       {rel.hold && (
         <div className="rounded-xl border border-red-400/50 bg-red-500/10 p-4 text-red-200">
-          <b>Hold: not yet run on a real radio.</b> Release {rel.release} passes every check on this page and boots in
-          the IC-705 emulator, but no B-ICAT build has been run on a real IC-705 yet. Until this notice goes away, build
-          files to look at them, not to install them.
+          <b>Hold on release {rel.release}.</b> Build files to look at them, not to install them.
           <label className="mt-3 flex gap-2 items-start text-sm text-red-100">
             <input type="checkbox" checked={w.holdOK} onChange={e => w.setHoldOK(e.target.checked)} className="mt-1" />
             <span>I understand. I'm testing, and I have a full flash backup of my radio and a way to write it back.</span>
