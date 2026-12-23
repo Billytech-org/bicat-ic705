@@ -24,6 +24,7 @@ echo "W $O/pi4.raw OZ7IGY|OZ7IGY|JO55WM|800" >> "$O/pi4.in"
 "$O/digi4tx" pi4 < "$O/pi4.in" > "$O/pi4_tx.json"
 python3 "$G/check.py" jt4 --tx "$O/jt4_tx.json"
 python3 "$G/check.py" pi4 --tx "$O/pi4_tx.json"
+cc -O2 -Wall -Wno-unused-function -o "$O/t_pack_any" t_pack_any.c && "$O/t_pack_any" | tail -1
 python3 - "$G" "$O" <<'EOF'
 import sys, wave, struct
 g, o = sys.argv[1], sys.argv[2]

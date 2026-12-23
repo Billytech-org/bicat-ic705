@@ -80,6 +80,10 @@ export default function Install() {
             BillyBEAST's maps aren't part of the card build. Make them for your area with the{' '}
             <Link href="/ham/icom/ic705/maps/">map maker</Link>, which runs in your browser like this page.
           </p>
+          <p>
+            Every step with pictures, and what each app and setting does: the{' '}
+            <Link href="/ham/icom/ic705/manuals/">Quick Start Guide and the Operating Manual</Link> (PDF).
+          </p>
           <h2>The boot block: one write, once</h2>
           <p>
             Every build here carries the boot key, which lives in the radio's boot block. That block exists only once.

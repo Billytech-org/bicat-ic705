@@ -257,8 +257,8 @@ static int jt4_beacon_text(const char *call, const char *loc, char out[JT4_TXTLE
 static int jt4_pack_any(const char *msg, uint8_t d[9], int *std)
 {
     int r = jt4_pack_free(msg, d); *std = 0;
-    if (r != JT4_E_MSG) return r;
-    r = jt4_pack_std(msg, d); *std = r == 0;
-    return r;
+    if (r != JT4_E_MSG && r != JT4_E_LEN) return r;   /* a standard message may be longer than 13 characters */
+    int s = jt4_pack_std(msg, d); *std = s == 0;
+    return s == 0 ? 0 : r == JT4_E_LEN ? JT4_E_LEN : s;
 }
 #endif

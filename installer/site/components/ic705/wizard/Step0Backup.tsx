@@ -3,8 +3,9 @@
 import type { W, Backup } from './store';
 
 const ITEMS: [Backup, string, JSX.Element][] = [
-  ['bkapp', "BACKUP app: Icom's settings memory", <>With B-ICAT already on the radio: MENU › HOMEBREW › BACKUP. It copies
-    Icom's settings EEPROM (256 KiB) to <code>IC-705\Apps\BACKUP\</code>; copy that folder to your computer. It is a
+  ['bkapp', "BACKUP app: Icom's settings memory", <>With B-ICAT already on the radio: MENU › HOMEBREW › UTILITIES › BACKUP. It
+    copies the radio's flash (16 MiB) and Icom's settings EEPROM (256 KiB) to <code>IC-705\BACKUP\</code>; copy that
+    folder to your computer. It is a
     read-only copy for now: nothing restores it yet. On a first install there is no BACKUP app yet: skip this one.</>],
   ['icomset', "Icom's own settings backup", <>MENU › SET › SD Card › Save Setting, then copy the <code>IC-705\Setting</code>{' '}
     folder off the card. Icom's updater offers the same during the update: say YES there too.</>],

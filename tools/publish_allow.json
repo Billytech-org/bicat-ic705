@@ -13,9 +13,17 @@
   "M2FMC": "ACARS label", "M3FMC": "ACARS label", "M7D": "FreeDV mode macro", "M7E": "FreeDV mode macro",
   "MS3A": "Icom RS-MS3A app name", "PI4DEC": "PI4 decoder name", "Q1TEST": "ACARS label text", "Q2ETA": "ACARS label text",
   "Q65MC": "Q65 name", "S1VHF": "ACARS label text", "S2VHF": "ACARS label text", "S3LRU": "ACARS label text",
-  "TU5NN": "CW contest exchange (TU 5NN)", "V4BX": "ARM relocation type R_ARM_V4BX"
+  "TU5NN": "CW contest exchange (TU 5NN)", "V4BX": "ARM relocation type R_ARM_V4BX",
+  "L2C": "RZ/A1H level-2 cache controller (PL310) name", "I2S": "audio serial bus name (I2S)",
+  "W0C": "register access type: write 0 to clear (RZ/A1H USB)", "D0FIFO": "RZ/A1H USB FIFO port name",
+  "D1FIFO": "RZ/A1H USB FIFO port name", "CH4A": "MTU2 channel 4 A (emulator constant name)",
+  "N1SA": "RZ/A1H DMAC next-1 source address register", "N1DA": "RZ/A1H DMAC next-1 destination address register",
+  "N1TB": "RZ/A1H DMAC next-1 transfer byte register",
+  "B0S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B1S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B2S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B3S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B4S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B5S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B6S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B7S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B8S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B9S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B10S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B11S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B12S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)",
+  "B11TXS": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B12TXS": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)"
  },
  "credits": {
+  "JJ1BBY": "author of the public JJ1BBY/ic705-emulator, named where the emulator publication compares with it",
   "BI1BIF": "public IC-705 project credited by name", "DJ5HG": "standards author credited", "EA5JLJ": "CW decoder author credited",
   "F6CTE": "author credited", "G3PLX": "PSK31 / Feld-Hell author credited", "G4JNT": "WSPR / JT4 author credited",
   "G4KLX": "MMDVM author credited", "K9AN": "WSJT-X co-author (Steven Franke), in the FT4 test messages",
