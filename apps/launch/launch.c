@@ -26,7 +26,9 @@ static const struct cat CAT[] = {
     { "FT8.APP", "FT8", 'A', "RX+TX" }, { "FT4.APP", "FT4", 'A', "RX+TX" }, { "JS8.APP", "JS8", 'A', "RX+TX" }, { "Q65.APP", "Q65", 'A', "RX+TX" }, { "JT4.APP", "JT4", 'A', "RX+TX" }, { "PI4.APP", "PI4", 'A', "RX+TX" },
     { "WSPR.APP", "WSPR", 'A', "RX+TX" }, { "BBIT.APP", "B-BIT", 'A', "RX+TX" }, { "BBIT2.APP", "B-BIT 2", 'A', "RX+TX" }, { "CWDX.APP", "CWDX", 'A', "RX" },
     { "FRANKEN.APP", "FRANKEN", 'A', "RX+TX" }, { "HELL.APP", "HELL", 'A', "TX" }, { "NAVTEX.APP", "NAVTEX", 'A', "RX" }, { "WEFAX.APP", "WEFAX", 'A', "RX" }, { "FREEDV.APP", "FREEDV", 'A', "RX" }, { "POCSAG.APP", "POCSAG", 'A', "RX" }, { "SSTV.APP", "SSTV", 'A', "TX" },
-    { "BEAST.APP", "BEAST", 'A', "RX" }, { "NIXIE.APP", "NIXIE", 'A', "CLOCK" },
+    { "BEAST.APP", "BEAST", 'A', "RX" }, { "NIXIE.APP", "NIXIE", 'A', "CLOCK" }, { "SCOPE3D.APP", "SCOPE3D", 'A', "RX" },
+    { "DTMF.APP", "DTMF", 'A', "RX" }, { "POTA.APP", "POTA", 'A', "LOG" },          /* 2026-12-24: DTMF automation, POTA log */
+    { "MAIL.APP", "MAIL", 'A', "RX+TX" },          /* 2026-12-24: packet mailbox + Winlink telnet */
     { "SYSMON.APP", "SYSMON", 'U', "TOOL" }, { "AUDMON.APP", "AUDMON", 'U', "TOOL" }, { "BACKUP.APP", "BACKUP", 'U', "TOOL" },
     { "CWMF.APP", "CW MF", 'U', "LAB" }, { "CWFIT.APP", "CW FIT", 'U', "LAB" }, { "CWSKIM.APP", "CW SKIM", 'U', "LAB" },
     { "CWBAYES.APP", "CW BAYES", 'U', "LAB" }, { "CWNN.APP", "CW NN", 'U', "LAB" },
@@ -86,6 +88,15 @@ static void cfg_load(void)
     if (fd < 0) return;
     int n = icap_read(fd, b, sizeof b - 1); icap_close(fd);
     if (n > 0) { b[n] = 0; for (int i = 0; i + 9 < n; i++) if (b[i] == 's' && b[i + 1] == 'o' && b[i + 4] == '=') { sort_date = b[i + 5] == 'd'; break; } }
+}
+/* MAIL.APP keeps its unread count in LOGS\MAILNEW.TXT (one number): the MAIL tile shows it as a badge */
+static int mail_new;
+static void mail_new_load(void)
+{
+    char b[8]; int fd = icap_open("LOGS\\MAILNEW.TXT", ICAP_O_READ); mail_new = 0;
+    if (fd < 0) return;
+    int n = icap_read(fd, b, sizeof b - 1); icap_close(fd);
+    for (int i = 0; i < n && b[i] >= '0' && b[i] <= '9' && mail_new < 1000; i++) mail_new = mail_new * 10 + (b[i] - '0');
 }
 static void cfg_save(void)
 {
@@ -159,6 +170,10 @@ static void draw(void)
         gfx_fill(&S, x, y, TW, TH, C_TILE); gfx_fill(&S, x + 1, y + 1, TW - 2, TH / 2, C_TILE2);
         gfx_frame(&S, x, y, TW, TH, a < nb ? GFX_ARGB(0xff, 0x2f, 0x7d, 0xc4) : same(tn, prev) ? C_ACC : C_EDGE);
         if (!missing(a)) icon(x, y, tn, dn);
+        if (mail_new && a >= nb && same(tn, "MAIL.APP")) {                  /* unread mail                    */
+            char b[5]; int k = 0, v = mail_new > 99 ? 99 : mail_new; if (v >= 10) b[k++] = (char)('0' + v / 10); b[k++] = (char)('0' + v % 10); b[k] = 0;
+            int bw = gfx_text_w(b, GFX_FONT_S) + 8;
+            gfx_fill(&S, x + TW - bw - 2, y + 16, bw, 18, C_ACC); gfx_text(&S, x + TW - bw + 2, y + 17, b, GFX_FONT_S, C_BG); }
         char nm[11]; int k = 0; while (dn[k] && dn[k] != '.' && k < 10) { nm[k] = dn[k]; k++; } nm[k] = 0;
         int w = gfx_text_w(nm, GFX_FONT_S);
         gfx_text(&S, x + (TW - w) / 2, y + TH - 22, nm, GFX_FONT_S, missing(a) ? C_DIM : C_TXT);
@@ -653,7 +668,7 @@ int app_main(const struct icap_svc *svc)
         int via = bicat_probe(BICAT_F_UI, &u) == 0 ? (int)u.cur : 0;
         if ((via == BICAT_VIA_QUICK || via == BICAT_VIA_MODE) && !quick(via == BICAT_VIA_MODE)) { bicat_screen_close(); return 0; }
     }
-    cfg_load();
+    cfg_load(); mail_new_load();
     if (prev[0] && tab_of(prev) == 'U') tab = 1;
     load_list(); nb = nbi();
     for (int i = 0; i < napps; i++) if (same(apps[i].name, prev)) { page = (i + nb) / PER; break; }

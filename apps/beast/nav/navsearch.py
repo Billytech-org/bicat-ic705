@@ -17,7 +17,7 @@ SEARCH.NAV (little endian):
   poi grid   cells nx*ny+1 x u32 (start index), pois 16 B: u8 cat, u8 pad[3], i32 lat, lon, u32 text
 Key normalisation (navsearch.h does the same): upper case, anything but A-Z 0-9 = space, words through ABBR.
 Data: (c) OpenStreetMap contributors, ODbL; TIGER/Line (US Census Bureau, public domain). """
-import sys, os, re, struct, zipfile, io, math, glob, collections
+import sys, os, re, struct, zipfile, io, math, glob, collections, gc
 import osmium, shapefile
 
 ABBR = {'STREET': 'ST', 'AVENUE': 'AVE', 'ROAD': 'RD', 'DRIVE': 'DR', 'BOULEVARD': 'BLVD', 'LANE': 'LN', 'COURT': 'CT',
@@ -90,16 +90,23 @@ class Grid:                                       # nearest place
                     if d < bd: bd, best = d, p
         return best
 
-STFIPS = {'01': 'AL', '28': 'MS', '47': 'TN', '13': 'GA'}
+from navpack import STATES                    # every state: FIPS -> postal code (TIGER file names carry the FIPS)
+STFIPS = {f: p for f, p in STATES.values()}
+
+# only objects with one of these keys reach Python (poi_cat and the place test read nothing else): the node callback
+# for every node of the extract was 95% of this step (Mississippi 123 s -> 7 s, the same places and POIs)
+KEYS = ('place', 'amenity', 'shop', 'tourism', 'highway', 'aeroway')
+RNG = struct.Struct('<IIiiii')
 
 def main():
+    gc.disable()                                  # millions of small objects, no cycles: the collector only costs time
     out, tdir = sys.argv[1], sys.argv[2]; places, pois = [], []
     for a in sys.argv[3:]:
-        f, st = a.split(':'); h = OSM(st); h.apply_file(f, locations=True, idx='flex_mem')
+        f, st = a.split(':'); h = OSM(st); h.apply_file(f, locations=True, idx='flex_mem', filters=[osmium.filter.KeyFilter(*KEYS)])
         places += h.places; pois += h.pois; print(f'{os.path.basename(f)}: {len(h.places)} places, {len(h.pois)} pois', flush=True)
     near = Grid(places)
     # ---- TIGER: street sides grouped by (name, zip)
-    groups = collections.defaultdict(list)      # (key, name, zip, st) -> ranges
+    groups = collections.defaultdict(bytearray)  # (key, name, zip, st) -> ranges, packed (24 B each, not a tuple)
     for z in sorted(glob.glob(os.path.join(tdir, 'tl_*_addrfeat.zip'))):
         st = STFIPS.get(os.path.basename(z)[8:10], '');
         zz = zipfile.ZipFile(z); nm = zz.namelist(); b = lambda e: io.BytesIO(zz.read([n for n in nm if n.endswith(e)][0]))
@@ -115,19 +122,20 @@ def main():
                 if not (f.isdigit() and t.isdigit()): continue
                 par = rec[I['PARITY' + side]] in ('O', 'E')
                 zp = rec[I['ZIP' + side]] or ''
-                groups[(norm(name), name, zp, st)].append((int(f) | (0x80000000 if par else 0), int(t), la1, lo1, la2, lo2))
+                groups[(norm(name), name, zp, st)] += RNG.pack(int(f) | (0x80000000 if par else 0), int(t), la1, lo1, la2, lo2)
         print(os.path.basename(z), len(groups), flush=True)
     # ---- records
     text = bytearray(); recs = []; rng = bytearray(); nr = 0
     def T(s):
         o = len(text); text.extend(s.encode('utf-8', 'replace')[:60] + b'\0'); return o
     zips = collections.defaultdict(list)
-    for (key, name, zp, st), rr in groups.items():
+    for (key, name, zp, st), rb in groups.items():
+        rr = list(RNG.iter_unpack(rb))
         la = sum(r[2] + r[4] for r in rr) // (2 * len(rr)); lo = sum(r[3] + r[5] for r in rr) // (2 * len(rr))
         p = near.near(la, lo); town = f', {p[0]}' if p else ''
         rr.sort(key=lambda r: min(r[0] & 0x7fffffff, r[1]))
         recs.append((key, 3, 0, la, lo, T(f'{name}{town} {st} {zp}'.strip()), nr, len(rr)))
-        for r in rr: rng.extend(struct.pack('<IIiiii', *r)); nr += 1
+        for r in rr: rng.extend(RNG.pack(*r)); nr += 1
         if zp: zips[zp].append((la, lo, st))
     for zp, l in zips.items():
         la = sum(x[0] for x in l) // len(l); lo = sum(x[1] for x in l) // len(l); p = near.near(la, lo)

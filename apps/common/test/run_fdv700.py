@@ -4,7 +4,9 @@
   run_fdv700.py txm  WORKDIR      golden payloads -> our modem; check.py --tx for both modes (modem bit-exact)
   run_fdv700.py tx   WORKDIR      our 700C encoder + modem from speech_16s.wav; check.py --tx (payload needs the encoder exact)
   run_fdv700.py rx   WORKDIR [-D...]   our receiver on every golden input; check.py freedv700 scorecard
-  run_fdv700.py loop WORKDIR      our TX (speech) -> AWGN / offset -> our RX, payload agreement"""
+  run_fdv700.py loop WORKDIR      our TX (speech) -> AWGN / offset -> our RX, payload agreement
+  run_fdv700.py acq  WORKDIR      every lock on every golden input at the file's true frequency (+-3 Hz): no lock
+                                  on a pilot-ambiguity alias (1 / Tf = 6.25 Hz 700D, 12.5 Hz 700E; case 700E:snr_m02)"""
 import json, os, subprocess, sys
 from multiprocessing.pool import ThreadPool
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -57,6 +59,21 @@ if cmd == 'rx':
     res = ThreadPool(8).map(run, E)
     cj = os.path.join(W, 'rx.json'); json.dump({'app': 'freedv700', 'files': res}, open(cj, 'w'), indent=0)
     sys.exit(subprocess.call([sys.executable, CHK, 'freedv700', cj]))
+
+if cmd == 'acq':
+    E = json.load(open(os.path.join(G, 'expected.json')))['files']
+    def run(e):
+        return e, json.loads(subprocess.check_output([exe, 'rx', e['mode'][-1], os.path.join(G, e['file'])]))['acq']
+    bad, nl = [], 0
+    for e, acq in ThreadPool(8).map(run, E):
+        for t0, f in acq:   # true offset at the lock: the drift files run linearly from -drift/2 after the 0.37 s lead-in
+            nl += 1
+            want = e.get('offset_hz', 0) - e.get('drift_hz', 0) / 2 + e.get('drift_hz_per_s', 0) * max(0.0, t0 / 8000 - 0.37)
+            if abs(f - want) > 3.0: bad.append(f"{e['id']}: lock at sample {t0} on {f:+.2f} Hz, true {want:+.2f} Hz")
+    for b in bad: print('WRONG LOCK', b)
+    print(f'acq: {nl} locks on {len(E)} files, {len(bad)} off the true frequency by > 3 Hz')
+    print('RESULT:', 'PASS' if not bad else 'FAIL')
+    sys.exit(1 if bad else 0)
 
 if cmd == 'loop':
     import numpy as np, wave

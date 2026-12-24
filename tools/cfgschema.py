@@ -20,7 +20,7 @@ HEADER = '# {file} made by the billytech.org setup wizard {date}; see the manual
 
 def K(key, type, default, label, help, cls='ord', radio=None, src=None, min=None, max=None, maxlen=None, minlen=0,
       choices=None, blank=False, card=None, link=None, widget=None, refuse=None, fw=None, pattern=None, pattern_msg=None,
-      upper=False, dup=None, window=None):
+      upper=False, dup=None, window=None, secret=False):
     """one key. default: the code's value when the key is missing; card: what the wizard starts with (default: the
     same); blank: an empty value is allowed (help says what it means); link: (file, key) whose value this key always
     takes (not asked twice); refuse: values the code refuses although they look valid (placeholders); fw: the firmware
@@ -28,12 +28,14 @@ def K(key, type, default, label, help, cls='ord', radio=None, src=None, min=None
     expression (the same in Python and JavaScript) a non-empty value must match, pattern_msg the refusal; upper: the
     wizard upper-cases what is typed (call keys always); dup: which of two lines of this key counts, where its reader
     is not the file's (None: the file's dup); window: the bytes from the file's start its own reader reads, where that
-    is fewer than the file's (None: the whole file). step (set below for every key): the wizard step that asks it."""
+    is fewer than the file's (None: the whole file); secret: a password or passcode: the wizard never shows the value
+    once typed (summary and kept-settings lines show dots) and says that SETUP.JSON holds it. step (set below for every
+    key): the wizard step that asks it."""
     if type == 'bool': choices = [['0', 'Off'], ['1', 'On']]
     return dict(key=key, type=type, default=default, card=default if card is None else card, min=min, max=max,
                 maxlen=maxlen, minlen=minlen, choices=choices, label=label, help=help, cls=cls, radio=radio, src=src,
                 blank=blank, link=link, widget=widget, refuse=refuse or [], fw=fw, pattern=pattern,
-                pattern_msg=pattern_msg, upper=upper, dup=dup, window=window, step=None)
+                pattern_msg=pattern_msg, upper=upper, dup=dup, window=window, secret=secret, step=None)
 
 
 def char_class(chars):
@@ -110,7 +112,7 @@ BICAT = [
 # ---------------------------------------------------------------- LAUNCH.CFG (apps/launch/launch.c cfg_load)
 LAUNCH = [
     C('sort', 'name', [['name', 'A - Z'], ['date', 'Newest first']], 'Launcher order', 'Order of the app tiles in '
-      'MENU › HOMEBREW.', radio='HOMEBREW launcher › title-bar button (A - Z / NEWEST)', src='apps/launch/launch.c:88'),
+      'MENU › HOMEBREW.', radio='HOMEBREW launcher › title-bar button (A - Z / NEWEST)', src='apps/launch/launch.c:90'),
 ]
 
 # ---------------------------------------------------------------- FRNK.CFG (FRANKEN 2: apps/franken2/franken2.c FLD / KEY, cfg_load)
@@ -118,60 +120,65 @@ R_F = 'FRANKEN › touch the title bar › SETUP › '
 FS = 'apps/franken2/franken2.c:'
 FRNK = [
     K('call', 'call', 'N0CALL', 'Call sign', 'Station call for DMR text, YSF and M17: the same as BICAT.CFG mycall. '
-      'N0CALL: transmit refused.', cls='id', radio=R_F + 'STATION', src=FS + '77', maxlen=10, blank=True,
+      'N0CALL: transmit refused.', cls='id', radio=R_F + 'STATION', src=FS + '78', maxlen=10, blank=True,
       link=['BICAT.CFG', 'mycall'], refuse=['N0CALL'], card=''),
     K('dmrid', 'digits', '1234567', 'DMR ID', 'Your DMR radio ID from RadioID.net (1 to 16776415). Empty or the '
-      'placeholder 1234567: DMR transmit refused.', cls='id', radio=R_F + 'DMR', src=FS + '77', maxlen=8, min=1,
+      'placeholder 1234567: DMR transmit refused.', cls='id', radio=R_F + 'DMR', src=FS + '78', maxlen=8, min=1,
       max=16776415, blank=True, card='', refuse=['1234567'], **ID_NUM),
     K('tg', 'digits', '9', 'DMR talkgroup', 'Talkgroup DMR (and P25 / NXDN when theirs are empty) transmits to.',
-      radio=R_F + 'DMR', src=FS + '77', maxlen=8, min=0, max=16777215),
+      radio=R_F + 'DMR', src=FS + '78', maxlen=8, min=0, max=16777215),
     K('dmrcc', 'digits', '', 'DMR colour code', 'TX colour code 0 to 15. Empty: the one heard (else 1).', radio=R_F + 'DMR',
-      src=FS + '77', maxlen=2, min=0, max=15, blank=True),
+      src=FS + '78', maxlen=2, min=0, max=15, blank=True),
     C('slot', '2', [['1', 'TS1'], ['2', 'TS2']], 'DMR slot', 'Time slot when no FRNKCH.CSV row or heard slot says '
-      'otherwise.', radio=R_F + 'DMR', src=FS + '77'),
+      'otherwise.', radio=R_F + 'DMR', src=FS + '78'),
     K('ysfcall', 'call', '', 'YSF call sign', 'Call sign YSF sends. Empty: the call sign above.', cls='id',
-      radio=R_F + 'YSF', src=FS + '77', maxlen=10, blank=True),
+      radio=R_F + 'YSF', src=FS + '78', maxlen=10, blank=True),
     K('dgid', 'digits', '', 'YSF DG-ID', 'TX DG-ID 0 to 99. Empty: the one heard (else 0).', radio=R_F + 'YSF',
-      src=FS + '77', maxlen=2, min=0, max=99, blank=True),
+      src=FS + '78', maxlen=2, min=0, max=99, blank=True),
     K('p25id', 'digits', '', 'P25 unit ID', 'Your P25 unit ID. Empty: the DMR ID.', cls='id', radio=R_F + 'P25',
-      src=FS + '77', maxlen=8, min=1, max=16777215, blank=True, **ID_NUM),
+      src=FS + '78', maxlen=8, min=1, max=16777215, blank=True, **ID_NUM),
     K('p25tg', 'digits', '', 'P25 talkgroup', 'P25 talkgroup 0 to 65535. Empty: the DMR talkgroup.', radio=R_F + 'P25',
-      src=FS + '77', maxlen=5, min=0, max=65535, blank=True),
+      src=FS + '78', maxlen=5, min=0, max=65535, blank=True),
     K('p25nac', 'hex', '', 'P25 NAC', 'Network access code, hex 000 to FFF. Empty: the one heard (else 293).',
-      radio=R_F + 'P25', src=FS + '78', maxlen=3, blank=True),
+      radio=R_F + 'P25', src=FS + '79', maxlen=3, blank=True),
     K('nxdnid', 'digits', '1', 'NXDN unit ID', 'Your NXDN unit ID, 1 to 65519 (65520 and up are reserved; transmit is '
-      'refused outside the range).', cls='id', radio=R_F + 'NXDN', src=FS + '78', maxlen=5, min=1, max=65519, **ID_NUM),
+      'refused outside the range).', cls='id', radio=R_F + 'NXDN', src=FS + '79', maxlen=5, min=1, max=65519, **ID_NUM),
     K('nxdntg', 'digits', '', 'NXDN talkgroup', 'NXDN talkgroup 0 to 65535. Empty: the DMR talkgroup.',
-      radio=R_F + 'NXDN', src=FS + '78', maxlen=5, min=0, max=65535, blank=True),
-    K('ran', 'digits', '1', 'NXDN RAN', 'Radio access number 0 to 63.', radio=R_F + 'NXDN', src=FS + '78', maxlen=2,
+      radio=R_F + 'NXDN', src=FS + '79', maxlen=5, min=0, max=65535, blank=True),
+    K('ran', 'digits', '1', 'NXDN RAN', 'Radio access number 0 to 63.', radio=R_F + 'NXDN', src=FS + '79', maxlen=2,
       min=0, max=63),
     K('can', 'digits', '', 'M17 CAN', 'Channel access number 0 to 15. Empty: the one heard (else 0).',
-      radio=R_F + 'M17', src=FS + '78', maxlen=2, min=0, max=15, blank=True),
-    B('voice', '1', 'Decode voice', 'Play the voice of the digital modes.', radio=R_F + 'VOICE', src=FS + '78'),
+      radio=R_F + 'M17', src=FS + '79', maxlen=2, min=0, max=15, blank=True),
+    B('voice', '1', 'Decode voice', 'Play the voice of the digital modes.', radio=R_F + 'VOICE', src=FS + '79'),
     B('voicetx', '0', 'PTT sends voice', 'The PTT transmits your voice in the TX mode below (needs Apps may transmit '
-      'and t2exec=1). Not yet measured on the air.', cls='auto', radio=R_F + 'VOICE', src=FS + '78'),
+      'and t2exec=1). Not yet measured on the air.', cls='auto', radio=R_F + 'VOICE', src=FS + '79'),
     C('txmode', '0', [['0', 'Auto (last heard)'], ['1', 'NXDN'], ['2', 'YSF'], ['3', 'P25'], ['4', 'DMR'], ['5', 'M17']],
       'TX mode', 'Mode the PTT transmits in. Auto: the FRNKCH.CSV row or the mode heard last.', cls='auto',
-      radio=R_F + 'VOICE', src=FS + '78'),
+      radio=R_F + 'VOICE', src=FS + '79'),
     C('mute', '1', [['0', 'Heard'], ['1', 'Muted'], ['2', 'Muted while voice']], 'Receiver hiss', 'What you hear of the '
-      'receiver between calls.', radio=R_F + 'VOICE', src=FS + '78'),
+      'receiver between calls.', radio=R_F + 'VOICE', src=FS + '79'),
     B('record', '0', 'Record calls', 'Kept in the file; FRANKEN 2 does not record yet.', radio=R_F + 'RECORDING',
-      src=FS + '78'),
-    B('log', '1', 'Heard list', 'Every call heard goes to LOG.CSV.', radio=R_F + 'RECORDING', src=FS + '78'),
+      src=FS + '79'),
+    B('log', '1', 'Heard list', 'Every call heard goes to LOG.CSV.', radio=R_F + 'RECORDING', src=FS + '79'),
     B('icomrec', '1', 'Pause Icom REC', "Pause Icom's QSO recorder while FRANKEN runs.", radio=R_F + 'RECORDING',
-      src=FS + '78'),
+      src=FS + '79'),
     B('dstar', '1', 'D-STAR heard → DV', "When D-STAR is heard, hand the radio over to Icom's own DV mode.",
-      radio=R_F + 'D-STAR', src=FS + '78'),
+      radio=R_F + 'D-STAR', src=FS + '79'),
     I('modes', '31', 1, 31, 'Receivers', 'Bit mask of the receivers to run: 1 NXDN, 2 YSF, 4 P25, 8 DMR, 16 M17; 31 = '
       'all. 0 is refused: with 0 FRANKEN 2 runs no receiver at all (cfg_apply turns 0 into all, then sets the '
-      'receivers again from the raw 0; a bug in franken2.c).', src=FS + '102'),
-    B('txtest', '0', 'Test burst', 'A test transmission every 20 s. Dummy load only.', cls='auto', src=FS + '103'),
+      'receivers again from the raw 0; a bug in franken2.c).', src=FS + '109'),
+    B('txtest', '0', 'Test burst', 'A test transmission every 20 s. Dummy load only.', cls='auto', src=FS + '110'),
     B('bench', '0', 'Bench (placeholders)', 'Allows transmit with N0CALL / 1234567: dummy load and emulator only.',
-      cls='safe', src=FS + '104'),
+      cls='safe', src=FS + '111'),
     I('dmradj', '0', -720, 720, 'DMR timing (samples)', 'DMR repeater timing correction in 24 kHz samples (radio-day '
-      'value); the code has no limit, the wizard keeps it within one slot (30 ms).', cls='safe', src=FS + '105'),
-    I('txlevel', '100', 25, 200, 'TX deviation (%)', 'Transmit deviation, 25 to 200 %.', cls='safe', src=FS + '106'),
-    B('txinv', '0', 'Invert TX', 'Invert the transmitted 4FSK.', cls='safe', src=FS + '107'),
+      'value); the code has no limit, the wizard keeps it within one slot (30 ms).', cls='safe', src=FS + '112'),
+    I('txlevel', '100', 25, 200, 'TX deviation (%)', 'Transmit deviation, 25 to 200 %.', cls='safe', src=FS + '113'),
+    B('txinv', '0', 'Invert TX', 'Invert the transmitted 4FSK.', cls='safe', src=FS + '114'),
+    C('rxpol', '0', [['0', 'Auto (inferred)'], ['1', 'Normal'], ['2', 'Inverted']], 'RX polarity', 'Receive polarity of '
+      'DMR and M17 (radio-day value). Auto infers it from a DMR data burst or an M17 LSF, so a call joined after its '
+      'header is not heard until its terminator; Normal / Inverted pin it, and such a call is heard from its next '
+      'superframe. The wrong one hears nothing of DMR and M17 (no IDs, noise in the speaker): leave it on Auto until '
+      'your radio is measured.', src=FS + '115'),
 ]
 
 # ---------------------------------------------------------------- BEAST.CFG (apps/beast/beast.c SKEY, cfg_load, cfg_set, cfg_extra)
@@ -231,7 +238,7 @@ BEAST = [
       radio=R_B + ' › MORE › MORE (page 3)', src=BS + '254', maxlen=39),
     K('passcode', 'digits', '', 'APRS-IS passcode', 'Your own passcode for your call (up to 5 digits; this page never '
       'computes one). Empty: receive only.', cls='id', radio=R_B + ' › MORE › MORE (page 3)', src=BS + '254', maxlen=5,
-      blank=True),
+      blank=True, secret=True),
     I('isrange', '50', 5, 500, 'APRS-IS radius (km)', 'Filter radius around you, 5 to 500 km.',
       radio=R_B + ' › MORE › MORE (page 3)', src=BS + '254'),
     B('igate', '0', 'RF → IS gate', 'Gates packets heard on the air to APRS-IS (needs the passcode).',
@@ -480,23 +487,47 @@ CWDX = [
     B('spots', '1', 'CQ / TEST to SPOTS.TXT', 'Stations calling CQ / TEST go to SPOTS.TXT.', radio=R_CW, src=CW + '75'),
 ]
 
-# ---------------------------------------------------------------- NIXIE.CFG (apps/nixie/nixie.c cfg_load, the form F[])
+# ---------------------------------------------------------------- NIXIE.CFG (apps/nixie/nixie.c cfg_load, the form F[]; utcoff: nxcfg.h)
 NX, R_NX = 'apps/nixie/nixie.c:', 'NIXIE › hold the screen 0.7 s and release'
 NIXIE = [
     C('theme', '0', [['0', 'Classic neon'], ['1', 'Ice blue'], ['2', 'Phosphor'], ['3', 'Violet argon'], ['4', 'Red alert'],
-                     ['5', 'Custom (the colours below)']], 'Theme', 'Tube colours.', radio=R_NX, src=NX + '47'),
-    C('start', 'half', [['half', 'Half screen'], ['full', 'Full screen']], 'Start in', 'View at start.', radio=R_NX,
-      src=NX + '48'),
-    K('idle', 'digits', '0', 'Full after idle (s)', 'Goes full screen after N idle seconds. 0 = never.', radio=R_NX,
-      src=NX + '49', maxlen=5, min=0, max=99999),
+                     ['5', 'Custom (the colours below)']], 'Theme', 'Tube colours.', radio=R_NX, src=NX + '59'),
+    C('start', 'half', [['half', 'Half screen'], ['full', 'Full screen'], ['map', 'World map']], 'Start in',
+      'View at start. World map: the gray-line map with the stations heard (full screen).', radio=R_NX, src=NX + '60'),
+    K('idle', 'digits', '0', 'Full after idle (s)', 'Goes full screen after N idle seconds (the world map when it is '
+      'the start view). 0 = never.', radio=R_NX, src=NX + '61', maxlen=5, min=0, max=99999),
     C('shows', '0', [['0', 'HH:MM big'], ['1', 'HH:MM:SS']], 'Full screen shows', 'Big HH:MM or six tubes.', radio=R_NX,
-      src=NX + '50'),
-    C('h12', '0', [['0', '24 h'], ['1', '12 h']], 'Hours', '24 or 12 hour clock.', radio=R_NX, src=NX + '51'),
-] + [K(k, 'hex', d, l, 'RRGGBB colour of the custom theme (theme 5).', src=NX + '26', maxlen=6, minlen=6)
+      src=NX + '62'),
+    C('h12', '0', [['0', '24 h'], ['1', '12 h']], 'Hours', '24 or 12 hour clock.', radio=R_NX, src=NX + '63'),
+    C('maphours', '3', [['1', '1 h'], ['3', '3 h'], ['12', '12 h'], ['24', '24 h']], 'Map: stations of the last',
+      'The world map shows the stations heard in this many hours (read from the logs on the card).', radio=R_NX,
+      src=NX + '64'),
+    C('mapmodes', '0', [['0', 'All'], ['1', 'FT8 / FT4'], ['2', 'WSPR'], ['3', 'JS8'], ['4', 'APRS'], ['5', 'All but APRS']],
+      'Map: stations shown', 'Which stations the world map shows (APRS: BillyBEAST\'s position log).', radio=R_NX,
+      src=NX + '65'),
+    K('utcoff', 'text', '0', "Map: clock ahead of UTC (h)", "Hours the radio's clock is ahead of UTC: -5 for US "
+      "Eastern standard time, 5.5 for India, 0 when the clock is set to UTC. With a GPS fix the map takes UTC from the "
+      "GPS. Empty: 0.", radio=R_NX, src=NX + '66', maxlen=6, blank=True,
+      pattern='^(-?(0?[0-9]|1[01])(\\.(0|25|5|75))?|-12(\\.0)?|1[23](\\.(0|25|5|75))?|14(\\.0)?)$',
+      pattern_msg='hours from -12 to 14, quarter hours as .25, .5 or .75 (like -5 or 5.5)'),
+] + [K(k, 'hex', d, l, 'RRGGBB colour of the custom theme (theme 5).', src=NX + '38', maxlen=6, minlen=6)
      for k, d, l in (('custom_core', 'ffecc4', 'Custom: core'), ('custom_hot', 'ffb25c', 'Custom: hot'),
                      ('custom_neon', 'ff7a1e', 'Custom: neon'), ('custom_halo', 'ff6010', 'Custom: halo'),
                      ('custom_cathode', '4a3426', 'Custom: cathode'), ('custom_glass', '100c0a', 'Custom: glass'),
                      ('custom_bg', '111111', 'Custom: background'))]
+
+# ---------------------------------------------------------------- SCOPE3D.CFG (apps/scope3d/scope3d.c cfg_load, the settings strip)
+S3, R_S3 = 'apps/scope3d/scope3d.c:', 'SCOPE3D › hold the panel 0.7 s and release'
+SCOPE3D = [
+    C('mode', 'FT8', [['FT8', 'FT8'], ['FT4', 'FT4']], 'Calls from', 'Decoder whose call signs float over their signals.',
+      radio=R_S3, src=S3 + '66'),
+    C('tilt', '2', [['1', 'Low'], ['2', 'Middle'], ['3', 'High']], 'Tilt', 'View angle of the 3D stack (also a touch on '
+      'the left third).', radio='SCOPE3D › touch the left third', src=S3 + '67'),
+    C('depth', '40', [['20', '20 sweeps (2.6 s)'], ['40', '40 sweeps (5.1 s)'], ['60', '60 sweeps (7.7 s)']], 'Depth',
+      'Sweeps shown, 128 ms each (also a touch on the right third).', radio='SCOPE3D › touch the right third', src=S3 + '68'),
+    C('colours', '0', [['0', 'Ember'], ['1', 'Phosphor'], ['2', 'Ice']], 'Colours', 'Colour scheme of the stack.',
+      radio=R_S3, src=S3 + '69'),
+]
 
 # ---------------------------------------------------------------- SSTV.CFG (apps/sstv/sstv.c cfg_load; modes apps/common/sstv_rx.h)
 SSTV_MODES = ['Martin M1', 'Martin M2', 'Scottie S1', 'Scottie S2', 'Scottie DX', 'Robot 36', 'PD 90', 'PD 120', 'PD 180',
@@ -514,6 +545,51 @@ SSTV = [
 FREEDV = [
     C('mode', '1600', [['1600', '1600'], ['700D', '700D'], ['700E', '700E']], 'Mode', 'FreeDV mode at start.',
       radio='FreeDV › MODE button', src='apps/freedv2/freedv2.c:149'),
+]
+
+# ---------------------------------------------------------------- DTMF.CFG (apps/common/dtmf.h DT_CK, read by dt_rules_init)
+DT = 'apps/common/dtmf.h:'
+DTMF = [
+    I('tries', '3', 1, 9, 'Wrong PINs before the lock', 'After this many wrong PINs in a row DTMF.APP locks (every '
+      'command refused). The PIN itself is in DTMF.KEY, which the wizard never writes.', cls='safe', src=DT + '120'),
+    I('lockmin', '10', 1, 60, 'Lock (min)', 'Minutes the lock holds after the wrong PINs.', cls='safe', src=DT + '121'),
+    I('gap', '3', 1, 9, 'Gap between keys (s)', 'An entry with no key for this many seconds is dropped.',
+      src=DT + '122'),
+    I('again', '5', 0, 60, 'Same code again after (s)', 'The same code sent again within this many seconds is refused '
+      '(an accidental double send). 0 = never refused.', src=DT + '123'),
+    I('tmo', '5', 1, 30, 'Webhook timeout (s)', 'Seconds DTMF.APP waits for the webhook (http://, no TLS) to answer.',
+      src=DT + '124'),
+]
+# ---------------------------------------------------------------- MAIL.CFG / MAIL.KEY (apps/mail/mail.c CK[], cfg_load, cfg_clamp, key_present)
+ML, R_ML = 'apps/mail/mail.c:', 'MAIL › SETUP'
+MAIL = [
+    K('mailssid', 'text', '', 'Mail SSIDs', 'Which SSIDs of your call count as yours for mail heard on the channel, e.g. '
+      '"0 7 10" (0 to 15, spaces or commas). Empty: every SSID.', radio=R_ML, src=ML + '81', maxlen=23, blank=True, widget='ssidlist',
+      pattern='^([0-9]|1[0-5])?([ ,]+([0-9]|1[0-5]))*[ ,]*$', pattern_msg='SSIDs 0 to 15, separated by spaces or commas'),
+    K('bbs', 'text', '', 'Link: BBS or node', 'The station LINK connects to (CALL or CALL-SSID). Empty: type it on the '
+      'radio.', radio=R_ML, src=ML + '81', maxlen=9, blank=True, upper=True, widget='ax25call',
+      pattern='^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$', pattern_msg='a call of 1 to 6 letters and digits, -SSID 0 to 15'),
+    K('path', 'text', '', 'Link: via', 'Digipeaters on the way to the BBS, in order (N0DIG WIDE2-1). Empty: direct.',
+      radio=R_ML, src=ML + '81', maxlen=39, blank=True, upper=True, pattern='^[A-Z0-9 ,-]*$',
+      pattern_msg='calls (A-Z, 0-9, -SSID) separated by spaces or commas'),
+    I('t1', '6', 2, 30, 'T1 retry time (s)', 'Seconds MAIL waits for an answer before it asks again, 2 to 30. Slow '
+      'digipeater paths need more.', radio=R_ML, src=ML + '82'),
+    I('n2', '10', 1, 20, 'N2 retries', 'Tries before the link gives up, 1 to 20.', radio=R_ML, src=ML + '82'),
+    I('paclen', '128', 32, 256, 'Packet length', 'Bytes of text per frame, 32 to 256.', radio=R_ML, src=ML + '82'),
+    I('maxframe', '4', 1, 7, 'Frames per turn', 'Frames sent before waiting for the answer (k), 1 to 7.', radio=R_ML,
+      src=ML + '83'),
+    I('txdelay', '300', 100, 1000, 'TX delay (ms)', 'Flags before the first frame of a transmission, 100 to 1000 ms.',
+      radio=R_ML, src=ML + '83'),
+    K('wlhost', 'text', 'server.winlink.org', 'Winlink server', "The Winlink telnet server (the Winlink system's own "
+      'address is the default).', radio=R_ML, src=ML + '83', maxlen=39, pattern='^[A-Za-z0-9.-]+$',
+      pattern_msg='a host name: letters, digits, dots and hyphens'),
+    I('wlport', '8772', 1, 65535, 'Winlink port', 'TCP port of the Winlink telnet server.', radio=R_ML, src=ML + '84'),
+]
+MAILKEY = [
+    K('password', 'text', '', 'Winlink password', 'Your own Winlink account password (the one of your call sign). It '
+      'stays in MAIL.KEY on the card: the radio never shows or logs it, and this page shows it only while you type it. '
+      'Keep the card and SETUP.JSON to yourself. Empty: no Winlink.', cls='id', radio='not on the radio (MAIL.KEY only)',
+      src=ML + '125', maxlen=64, blank=True, secret=True),
 ]
 
 def _f32(x):
@@ -569,10 +645,19 @@ FILES = {
                      write='all', rules=[['lo', 'hi', 100]], keys=CWDX),
     'NIXIE.CFG': dict(title='NIXIE clock', reader='apps/nixie/nixie.c', limit=1023, dup='last', header=True,
                       apps=['nixie'], write='all', rules=[], keys=NIXIE),
+    'SCOPE3D.CFG': dict(title='SCOPE3D 3D scope', reader='apps/scope3d/scope3d.c', limit=255, dup='last', header=True,
+                        apps=['scope3d'], write='all', rules=[], keys=SCOPE3D, cr_eol=True),
     'SSTV.CFG': dict(title='SSTV', reader='apps/sstv/sstv.c', limit=127, dup='last', header=True, apps=['sstv'],
                      write='all', rules=[], keys=SSTV),
     'FREEDV.CFG': dict(title='FreeDV', reader='apps/freedv2/freedv2.c', limit=31, dup='first', header=False,
                        apps=['freedv'], write='all', rules=[], keys=FREEDV),
+    'DTMF.CFG': dict(title='DTMF automation', reader='apps/dtmf/dtmf.c', limit=255, dup='first', header=True,
+                     apps=['dtmf'], write='all', rules=[], keys=DTMF),
+    'MAIL.CFG': dict(title='MAIL', reader='apps/mail/mail.c', limit=511, dup='last', header=True, apps=['mail'],
+                     write='all', rules=[], keys=MAIL, cr_eol=True),
+    # the password apart from the settings, so MAIL.CFG can be shown or shared; no header line: the reader looks at 79 bytes
+    'MAIL.KEY': dict(title='MAIL password', reader='apps/mail/mail.c', limit=79, dup='first', header=False, apps=['mail'],
+                     write='all', rules=[], keys=MAILKEY),
 }
 EOL = '\r\n'
 TRANSMIT = ['tx', 'txmax', 'txgain', 't2exec']           # BICAT.CFG keys asked in step 5 (transmit and safety)
@@ -589,6 +674,12 @@ DATA_FILES = {
     'TXMEM.TXT': 'TX memories of HELL, SSTV and B-BIT 2: [Group] lines, then messages ({CALL} {LOC} {DX}; B-BIT 2 also {RST} {SNR}). Copied from the release.',
     'FRNKCH.CSV': "FRANKEN's channel plan (RX,Route,Dest,Name), made by tools/frankplan.py; not written by the wizard.",
     'DMRID.BIN': "FRANKEN's contacts (other people's DMR IDs), made by tools/mkdmrid.py; not written by the wizard.",
+    'DTMF.TXT': 'DTMF codes, one line each: code=21 name=Porch light on http=POST http://<server>:8123/api/webhook/porch_on '
+                '(http only, no TLS; optional body= and hours=7-23). Written by you on a PC; not written by the wizard.',
+    'DTMF.KEY': "DTMF.APP's PIN: 4 digits on line 1. Written by you on a PC, never by the wizard; never shown or logged. "
+                'Without it DTMF.APP refuses every command.',
+    'NXDNID.BIN': "FRANKEN's NXDN contacts (RadioID's NXDN registry, a separate 16-bit one), made by tools/mkdmrid.py; not written by the wizard.",
+    'FRNKCC.BIN': "FRANKEN's country table (DMR ID MCCs, ITU call sign series; no RadioID data), made by tools/mkfrankcc.py; copied from the release.",
 }
 
 _CALL = re.compile(r'^[A-Z0-9/]*$')

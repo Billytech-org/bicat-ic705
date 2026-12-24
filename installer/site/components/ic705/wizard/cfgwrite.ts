@@ -5,7 +5,7 @@ export type Choice = [string, string];
 export type SchemaKey = {
   key: string; type: string; default: string; card: string; min: number | null; max: number | null;
   maxlen: number | null; minlen: number; choices: Choice[] | null; label: string; help: string; cls: string;
-  radio: string | null; src: string | null; blank: boolean; link: [string, string] | null; widget: string | null;
+  radio: string | null; src: string | null; blank: boolean; link: [string, string] | null; widget: string | null; secret?: boolean;
   refuse: string[]; fw: string[] | null; pattern: string | null; pattern_msg: string | null; upper: boolean;
   dup: string | null; step: number;      // step: the wizard step that asks it (3 identity, 5 transmit, 6 the rest, 0 never)
   window: number | null;                 // the bytes from the file's start its own reader reads (null: the whole file)

@@ -14,16 +14,16 @@
 #include "../common/about.h"
 #include "../common/dv_rx.h"
 #include "../common/voxown_mod.h"
+#include "../common/dv_country.h"
 static int voice_state, voc_mode_reset[7];       /* voice: 0 none, 1 playing, 2 codec not installed            */
 
-#define VERSION "2.2"
+#define VERSION "2.3"
 void *memcpy(void *d, const void *s, __SIZE_TYPE__ n) { uint8_t *a = d; const uint8_t *b = s; while (n--) *a++ = *b++; return d; }
 void *memset(void *d, int c, __SIZE_TYPE__ n) { uint8_t *a = d; while (n--) *a++ = (uint8_t)c; return d; }
 
 static struct dv_rx RX;
 static struct view V;
 static struct frank_ui UI;
-static int16_t EYE[240];
 
 /* ---------------------------------------------------------------- strings */
 static char *ps(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
@@ -40,6 +40,7 @@ static char c_call[11] = "N0CALL", c_dmrid[9] = "1234567", c_tg[9] = "9", c_dmrc
             c_slot[2] = "2", c_dgid[3], c_can[3], c_bench[2] = "0";
 static int dmradj;                                         /* FRNK.CFG dmradj=: 24 kHz samples (radio-day value) */
 static int txlevel = 100, txinv;                             /* FRNK.CFG txlevel= % / txinv=1 (radio day: SDR)   */
+static int rxpol;                                          /* FRNK.CFG rxpol= 0 infer, 1 normal, 2 (-1) inverted */
 static struct bicat_field FLD[] = {
     { "STATION", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Call sign", c_call, 10, BICAT_FK_TEXT, 0, 0 },
@@ -77,14 +78,20 @@ static struct bicat_field FLD[] = {
 static const char *const KEY[NFLD] = { 0, "call", 0, "dmrid", "tg", "dmrcc", "slot", 0, "ysfcall", "dgid", 0, "p25id", "p25tg",
     "p25nac", 0, "nxdnid", "nxdntg", "ran", 0, "can", 0, "voice", "voicetx", "txmode", "mute", 0, "record", "log", "icomrec", 0, "dstar" };
 
-static char CFG[1280]; static int cfg_n;
+/* FRNK.CFG into CFG[1280] (NUL-terminated); its length, 0 = none. The text lives on the caller's stack only while it is
+ * read or rewritten (2026-12-24: the 1,280-byte bss copy made room for the TH-D74 port, docs/MEMORY_MOVES.md). */
+static int cfg_read(char *CFG)
+{
+    int fd = icap_open("FRNK.CFG", ICAP_O_READ), n = 0;
+    if (fd >= 0) { n = icap_read(fd, CFG, 1279); icap_close(fd); if (n < 0) n = 0; }
+    CFG[n] = 0;
+    return n;
+}
 static void cfg_load(void)
 {
-    int fd = icap_open("FRNK.CFG", ICAP_O_READ); cfg_n = 0; c_bench[0] = '0'; dmradj = 0; txlevel = 100; txinv = 0;
-    if (fd < 0) return;
-    int n = icap_read(fd, CFG, sizeof CFG - 1); icap_close(fd);
-    if (n <= 0) return;
-    cfg_n = n; CFG[n] = 0;
+    char CFG[1280];
+    c_bench[0] = '0'; dmradj = 0; txlevel = 100; txinv = 0; rxpol = 0;
+    if (cfg_read(CFG) <= 0) return;
     for (char *l = CFG; *l; ) {
         char *e = l; while (*e && *e != '\n') e++;
         char k[16], v[16]; int i = 0, j = 0; char *p = l;
@@ -105,12 +112,14 @@ static void cfg_load(void)
         if (seq(k, "dmradj")) dmradj = v[0] == '-' ? -(int)atou(v + 1) : (int)atou(v);
         if (seq(k, "txlevel")) { txlevel = (int)atou(v); if (txlevel < 25) txlevel = 25; if (txlevel > 200) txlevel = 200; }
         if (seq(k, "txinv")) txinv = v[0] == '1';
+        if (seq(k, "rxpol")) rxpol = v[0] == '1' ? 1 : v[0] == '2' ? -1 : 0;   /* the receiver's polarity (radio day) */
         l = *e ? e + 1 : e;
     }
 }
 static void cfg_save(void)                                 /* our keys rewritten, other lines kept as they were  */
 {
-    char out[2560], *o = out;                              /* on the stack (20 KB): only while saving        */
+    char CFG[1280], out[2560], *o = out;                   /* on the stack (20 KB): only while saving        */
+    int cfg_n = cfg_read(CFG);
     for (char *l = CFG; l < CFG + cfg_n && *l; ) {
         char *e = l; while (*e && *e != '\n') e++;
         int ours = 0;
@@ -131,23 +140,32 @@ static void cfg_apply(void)
     int mu = c_mute[0] - '0';
     bicat_spk_set_mute(mu == 1 ? BICAT_MUTE_ALWAYS : mu == 2 ? BICAT_MUTE_PLAYING : BICAT_MUTE_NEVER);
     bicat_icomrec_pause(c_icomrec[0] == '1');
+    dv_rx_set_pol(&RX, rxpol);                             /* DMR / M17 joined mid-call need it (dv_rx.h)       */
 }
 
 
 /* ---------------------------------------------------------------- contacts: DMRID.BIN (tools/mkdmrid.py layout,
  * docs/SIZE_AND_STORAGE.md 4-contacts): 512 B header "FRID" u32 version, count, nblocks, nchunks, data_off, index_off,
  * then the first ID of every 512 B index chunk; a chunk holds the first ID of 128 data blocks; a 1 KB block holds 42
- * records {u32 id, call[8], name[12]} sorted by ID. Little-endian. Two reads per lookup, 8 callers cached. */
-static uint32_t DH[128]; static int dmrid_ok = -1; static uint8_t DB[1024];
+ * records {u32 id, call[8], name[12]} sorted by ID. Little-endian. Two reads per lookup, 8 callers cached.
+ * NXDNID.BIN (nx = 1) is the same layout made from RadioID's NXDN registry (nxdn.csv): NXDN unit IDs are a separate,
+ * 16-bit registry, so NXDN 26205 and DMR 26205 are different people (TH-D74 FrankenVerter edff051, 2026-12-23). The
+ * cache key carries the registry in bit 31 (IDs are 24-bit); DH holds the header of the file read last (dh_for). */
+static uint32_t DH[128]; static int8_t id_ok[2] = { -1, -1 }; static int dh_for = -1; static uint8_t DB[1024];
 struct dcache { uint32_t id; char call[9], name[13]; } DC[8]; static int dc_next;
 static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
-static int dmrid_find(uint32_t id, char *call, char *name)
+static int dmrid_find(int nx, uint32_t id, char *call, char *name)
 {
-    for (int i = 0; i < 8; i++) if (DC[i].id == id && id) { ps(call, DC[i].call); ps(name, DC[i].name); return 1; }
-    if (dmrid_ok == 0) return 0;
-    int fd = icap_open("DMRID.BIN", ICAP_O_READ); if (fd < 0) { dmrid_ok = 0; return 0; }
+    uint32_t key = id | (uint32_t)nx << 31;
+    for (int i = 0; i < 8; i++) if (DC[i].id == key && id) { ps(call, DC[i].call); ps(name, DC[i].name); return 1; }
+    if (id_ok[nx] == 0) return 0;
+    int fd = icap_open(nx ? "NXDNID.BIN" : "DMRID.BIN", ICAP_O_READ); if (fd < 0) { id_ok[nx] = 0; return 0; }
     int found = 0;
-    if (dmrid_ok < 0) { if (icap_read(fd, DH, 512) != 512 || DH[0] != 0x44495246u) { icap_close(fd); dmrid_ok = 0; return 0; } dmrid_ok = 1; }
+    if (dh_for != nx) {
+        dh_for = -1;
+        if (icap_read(fd, DH, 512) != 512 || DH[0] != 0x44495246u) { icap_close(fd); id_ok[nx] = 0; return 0; }
+        id_ok[nx] = 1; dh_for = nx;
+    }
     uint32_t nblocks = DH[3], nchunks = DH[4], data_off = DH[5], index_off = DH[6];
     if (nchunks > 121) nchunks = 121;
     int c = -1; for (uint32_t i = 0; i < nchunks; i++) if (DH[7 + i] <= id) c = (int)i;
@@ -156,7 +174,7 @@ static int dmrid_find(uint32_t id, char *call, char *name)
         uint32_t blk = (uint32_t)c * 128u + (uint32_t)b;
         if (b >= 0 && blk < nblocks && bicat_f_seek(fd, data_off + 1024u * blk) == 0 && icap_read(fd, DB, 1024) == 1024)
             for (int r = 0; r < 42; r++) if (le32(DB + 24 * r) == id) {
-                struct dcache *d = &DC[dc_next]; dc_next = (dc_next + 1) & 7; d->id = id;
+                struct dcache *d = &DC[dc_next]; dc_next = (dc_next + 1) & 7; d->id = key;
                 for (int k = 0; k < 8; k++) { d->call[k] = (char)DB[24 * r + 4 + k]; } d->call[8] = 0;
                 for (int k = 0; k < 12; k++) { d->name[k] = (char)DB[24 * r + 12 + k]; } d->name[12] = 0;
                 ps(call, d->call); ps(name, d->name); found = 1; break;
@@ -164,6 +182,35 @@ static int dmrid_find(uint32_t id, char *call, char *name)
     }
     icap_close(fd);
     return found;
+}
+
+/* ---------------------------------------------------------------- the caller's country: FRNKCC.BIN (tools/mkfrankcc.py,
+ * apps/common/dv_country.h): DMR / P25 from the radio ID's MCC, YSF / M17 from the call sign's ITU prefix, NXDN from
+ * the call sign NXDNID.BIN gives (an NXDN ID has no MCC). The last answer is kept: the ID line comes with every LC. */
+static uint32_t cc_key = 1; static char cc_val[3];
+static int cc_rd(void *c, uint32_t off, uint8_t *b, int n) { int fd = *(int *)c; return bicat_f_seek(fd, off) == 0 ? icap_read(fd, b, n) : -1; }
+static void cc_for(int mode, int numeric, uint32_t src, const char *call, char *cc)
+{
+    char cs[9], nm[13];
+    cc[0] = 0;
+    if (mode == DV_MODE_DSTAR) return;
+    if (numeric) {
+        if (mode != DV_MODE_NXDN) call = 0;
+        else if (dmrid_find(1, src, cs, nm)) call = cs;
+        else return;
+    }
+    uint32_t k = (uint32_t)mode << 28 ^ (call ? 0 : src);
+    if (call) for (const char *q = call; *q; q++) k = k * 31u + (uint8_t)*q;
+    if (k != cc_key) {
+        cc_key = k; cc_val[0] = 0;
+        int fd = icap_open("FRNKCC.BIN", ICAP_O_READ);
+        if (fd >= 0) {
+            uint8_t h[4];
+            if (icap_read(fd, h, 4) == 4 && le32(h) == DVC_MAGIC) { if (call) dvc_call(call, 12, cc_val, cc_rd, &fd); else dvc_id(src, cc_val, cc_rd, &fd); }
+            icap_close(fd);
+        }
+    }
+    ps(cc, cc_val);
 }
 
 /* ---------------------------------------------------------------- channel plan: FRNKCH.CSV (tools/frankplan.py), the
@@ -255,7 +302,7 @@ static void plan_load(void)
 static const struct prow *plan_for(int mode) { for (int i = 0; i < npl; i++) if (PL[i].mode == mode) return &PL[i]; return 0; }
 
 /* ---------------------------------------------------------------- receiver events */
-static int last_mode, nframes, voxn; static uint32_t t_lock; static char L_src[12], L_dst[16], L_info[20], L_info2[8], L_name[13];
+static int last_mode, nframes, voxn; static uint32_t t_lock; static char L_src[12], L_dst[16], L_info[20], L_info2[8], L_name[13], L_cc[3];
 static int dstar_req;
 static const uint8_t FUI[7] = { FUI_NONE, FUI_DMR, FUI_P25, FUI_NXDN, FUI_YSF, FUI_M17, FUI_DSTAR };
 static const char *const MN[7] = { "", "DMR", "P25", "NXDN", "YSF", "M17", "D-STAR" };
@@ -274,7 +321,7 @@ static void info_line(const struct dv_frame *f)
 }
 /* what the air said about the current / last call, per mode: par = CC / NAC / RAN / DG-ID / CAN, slot (DMR through a
  * repeater), enc (encrypted: voice muted), mism (differs from the plan row: warned once per call) */
-static struct heard { uint16_t par; uint8_t slot, enc, known, mism, said; } H[7];
+static struct heard { uint16_t par; uint8_t slot, enc, known, mism, said; uint32_t hz; } H[7];   /* hz: at the call's first frame */
 /* audio clock (icap_ticks x 24 = 24 kHz ticks of the radio's 48 kHz audio clock) <-> receiver samples: clk_off is the
  * smallest (ticks x 24 - samples read) seen since the last overrun, so clk_off + a sample's 24 kHz index is the
  * clock time it reached us. bs_clk / bs_slot: the start and slot of the last repeater (base-station) DMR burst. */
@@ -283,7 +330,7 @@ static int rx_k(void) { return RX.fe.rate == 8000 ? 3 : 1; }
 static void heard_update(const struct dv_frame *f)
 {
     struct heard *h = &H[f->mode];
-    if (!RX.m[f->mode - 1].call_active) { h->slot = 0; h->enc = 0; h->known = f->mode == DV_MODE_YSF; h->mism = 0; h->said = 0; }   /* a new call */
+    if (!RX.m[f->mode - 1].call_active) { h->slot = 0; h->enc = 0; h->known = f->mode == DV_MODE_YSF; h->mism = 0; h->said = 0; h->hz = rf_hz; }   /* a new call */
     int has = 0; uint32_t par = 0;
     if (f->mode == DV_MODE_DMR && (f->has & DV_F_CC)) { has = 1; par = (uint32_t)f->cc; }
     if (f->mode == DV_MODE_P25 && (f->ftype == DV_FT_P25_LDU1 || f->ftype == DV_FT_P25_LDU2)) { has = 1; par = (uint32_t)f->nac; }
@@ -310,7 +357,7 @@ static void on_frame(void *ctx, const struct dv_frame *f)
 {
     (void)ctx;
     heard_update(f);
-    if (f->mode != last_mode || !RX.m[f->mode - 1].call_active) { if (f->mode != last_mode) { L_src[0] = L_dst[0] = L_name[0] = 0; } nframes = 0; t_lock = icap_ticks(); }
+    if (f->mode != last_mode || !RX.m[f->mode - 1].call_active) { if (f->mode != last_mode) { L_src[0] = L_dst[0] = L_name[0] = L_cc[0] = 0; } nframes = 0; t_lock = icap_ticks(); }
     if (!nframes) t_lock = icap_ticks();
     if (!RX.m[f->mode - 1].call_active) { voc_mode_reset[f->mode] = 0; voice_state = 0; }   /* new call: vocoder reset */
     last_mode = f->mode; nframes++;
@@ -330,14 +377,16 @@ static void on_id(void *ctx, const struct dv_idline *l)
     if (l->numeric) {
         p = pu(L_src, l->src); p = ps(L_dst, l->group ? "TG " : "ID "); pu(p, l->dst);
         char cs[9], nm[13];
-        if ((l->mode == DV_MODE_DMR || l->mode == DV_MODE_P25) && dmrid_find(l->src, cs, nm)) {
+        if (l->mode <= DV_MODE_NXDN && dmrid_find(l->mode == DV_MODE_NXDN, l->src, cs, nm)) {   /* DMR P25 NXDN */
             p = ps(t, MN[l->mode]); *p++ = ' '; p = pu(p, l->src); p = ps(p, " = "); p = ps(p, cs); *p++ = ' '; ps(p, nm);
             icap_decode_out(t);
             ps(L_src, cs); ps(L_name, nm);
         } else L_name[0] = 0;
     }
-    else { ps(L_src, l->src_call); ps(L_dst, l->dst_call); }
-    p = ps(t, MN[l->mode]); *p++ = ' '; p = ps(p, L_src); p = ps(p, " > "); ps(p, L_dst);
+    else { ps(L_src, l->src_call); ps(L_dst, l->dst_call[0] ? l->dst_call : "ALL"); }   /* dv_rx: no named dest */
+    cc_for(l->mode, l->numeric, l->src, l->src_call, L_cc);
+    p = ps(t, MN[l->mode]); *p++ = ' '; p = ps(p, L_src); p = ps(p, " > "); p = ps(p, L_dst);
+    if (L_cc[0]) { p = ps(p, " ("); p = ps(p, L_cc); ps(p, ")"); }
     icap_decode_out(t);
 }
 static void p2(char **p, uint32_t v) { *(*p)++ = (char)('0' + v / 10 % 10); *(*p)++ = (char)('0' + v % 10); }
@@ -352,18 +401,22 @@ static void on_call(void *ctx, const struct dv_callrec *c)
     } else *p++ = ',';
     *p++ = ','; p = ps(p, MN[c->mode]); *p++ = ',';
     if (c->numeric) { p = pu(p, c->src); *p++ = ','; if (c->mode != DV_MODE_M17) p = ps(p, c->group ? "TG " : "ID "); p = pu(p, c->dst); }
-    else { p = ps(p, c->src_call); *p++ = ','; p = ps(p, c->dst_call); }
+    else { p = ps(p, c->src_call); *p++ = ','; p = ps(p, c->dst_call[0] ? c->dst_call : "ALL"); }
     *p++ = ',';
-    if (c->numeric && (c->mode == DV_MODE_DMR || c->mode == DV_MODE_P25)) { char cs[9], nm[13]; if (dmrid_find(c->src, cs, nm)) p = ps(p, nm); }
+    if (c->numeric && c->mode <= DV_MODE_NXDN) { char cs[9], nm[13]; if (dmrid_find(c->mode == DV_MODE_NXDN, c->src, cs, nm)) p = ps(p, nm); }
     *p++ = ',';
     uint32_t ds = (uint32_t)(c->t1 - c->t0) / 2400u; p = pu(p, ds / 10u); *p++ = '.'; p = pu(p, ds % 10u); *p++ = ',';
     p = pu(p, (uint32_t)c->frames); *p++ = ',';
     uint32_t fer = (c->frames + c->bad) ? 1000u * (uint32_t)c->bad / (uint32_t)(c->frames + c->bad) : 0;
     p = pu(p, fer / 10u); *p++ = '.'; p = pu(p, fer % 10u); *p++ = ',';
-    /* mhz, route (the plan's / TH-D74's route string of what was heard: tools/frankplan.py --from-log), enc */
-    if (rf_hz) { p = pu(p, rf_hz / 1000000u); *p++ = '.'; uint32_t f5 = rf_hz % 1000000u / 10u; for (uint32_t d = 10000u; d; d /= 10u) *p++ = (char)('0' + f5 / d % 10u); }
-    *p++ = ','; const struct heard *h = &H[c->mode]; route_fmt(p, c->mode, h->slot, h->par); while (*p) p++;
+    /* mhz, route (the plan's / TH-D74's route string of what was heard: tools/frankplan.py --from-log), enc, cc */
+    /* the frequency of the call's first frame: the dial may have moved before the call closes (1.5 s after its last
+     * frame when no terminator is received), and LOG.CSV said the next channel (2026-12-24) */
+    const struct heard *h = &H[c->mode]; uint32_t hz = h->hz ? h->hz : rf_hz;
+    if (hz) { p = pu(p, hz / 1000000u); *p++ = '.'; uint32_t f5 = hz % 1000000u / 10u; for (uint32_t d = 10000u; d; d /= 10u) *p++ = (char)('0' + f5 / d % 10u); }
+    *p++ = ','; route_fmt(p, c->mode, h->slot, h->par); while (*p) p++;
     *p++ = ','; if (h->enc) p = ps(p, "ENC");
+    *p++ = ','; cc_for(c->mode, c->numeric, c->src, c->src_call, p); while (*p) p++;   /* country (FRNKCC.BIN) */
     *p++ = '\r'; *p++ = '\n';
     int fd = icap_open("LOG.CSV", ICAP_O_WRITE | BICAT_O_APPEND);
     if (fd < 0) { if (!warned++) icap_decode_out(fd == ICAP_E_FULL ? "heard list paused: SD card full" : "heard list: LOG.CSV not writable"); return; }
@@ -434,7 +487,8 @@ static void art_update(int mode)
 }
 
 /* ---------------------------------------------------------------- screen */
-static void ui_fill(void)
+/* EYE: the caller's 240 samples (draw()'s stack: UI.eye is read only inside bicat_ui_frank_draw; was bss to 2026-12-24) */
+static void ui_fill(int16_t *EYE)
 {
     struct dv_mrx *m = last_mode ? &RX.m[last_mode - 1] : 0;
     int locked = 0; for (int i = 0; i < 5; i++) locked |= RX.m[i].locked;
@@ -487,10 +541,15 @@ static void ui_fill(void)
 static void draw(void)
 {
     if (!V.open || !V.half) return;
-    ui_fill();
-    bicat_ui_frank_draw(&V.s, &UI, sizeof UI);
-    if (UI.src[0] && L_name[0])                             /* contact name (DMRID.BIN) beside the call sign:      */
-        gfx_text(&V.s, 16 + gfx_text_w(UI.src, GFX_FONT_L), 34, L_name, GFX_FONT_S, GFX_ARGB(0xff, 0xf0, 0xf0, 0xf0));
+    int16_t eye[240];
+    ui_fill(eye);
+    bicat_ui_frank_draw(&V.s, &UI, sizeof UI);              /* draws now and keeps nothing (bicat/runtime/svc.c) */
+    UI.eye = 0;                                             /* eye[] ends with this call                         */
+    if (UI.src[0] && (L_name[0] || L_cc[0])) {              /* contact name (DMRID.BIN / NXDNID.BIN) and country  */
+        char t[17], *p = ps(t, L_name);                     /* (FRNKCC.BIN) beside the call sign                   */
+        if (L_cc[0]) { if (L_name[0]) *p++ = ' '; ps(p, L_cc); }
+        gfx_text(&V.s, 16 + gfx_text_w(UI.src, GFX_FONT_L), 34, t, GFX_FONT_S, GFX_ARGB(0xff, 0xf0, 0xf0, 0xf0));
+    }
     view_present(&V);
 }
 

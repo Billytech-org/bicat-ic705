@@ -184,7 +184,7 @@ static int o7_tx_end(struct o7_tx *t, int16_t *out)
 /* ================================================================== receiver */
 #define O7_RB     4096                   /* raw input ring (int16)                                               */
 #define O7_DB     768                    /* 2 kHz complex ring (acquisition)                                     */
-#define O7_LPN    32                     /* decimation low-pass taps                                             */
+#define O7_LPN    48                     /* decimation low-pass taps (o7_lp below)                               */
 #define O7_NF     9                      /* acquisition frequency grid: -60 .. +60 Hz                            */
 #define O7_FSTEP  15.0f
 #define O7_TPL    40                     /* pilot template at 2 kHz (one symbol)                                 */
@@ -203,6 +203,9 @@ static int o7_tx_end(struct o7_tx *t, int16_t *out)
 #ifndef O7_TEXT_LEN
 #define O7_TEXT_LEN 48                   /* varicode text kept (last characters)                                 */
 #endif
+#ifndef O7_KNB
+#define O7_KNB    0.9f                   /* acquisition: try a +-1 / Tf neighbour within this many 1 / Tf of the coarse estimate */
+#endif
 #ifndef O7_FG
 #define O7_FG     0.3f                   /* frequency loop gain per frame                                        */
 #endif
@@ -212,11 +215,26 @@ static int o7_tx_end(struct o7_tx *t, int16_t *out)
 
 typedef void (*o7_packet_cb)(void *ctx, const uint8_t *payload, int flags);
 
+/* acquisition decimation low-pass at 8 kHz (complex baseband, then every 4th sample): Kaiser-windowed sinc, 48 taps,
+ * cut-off 985 Hz, beta 4, sum 1; designed by tools/c2own/design_o7_lp.py (--check compares this table). Measured
+ * (tests/filters t_fdv): 700E outermost carrier 714.3 Hz +0.05 dB, 785.7 Hz -0.15 dB; alias band >= 1214 Hz -46.4 dB.
+ * Replaced the 32-tap Hann sinc (cut-off 950 Hz: -1.95 dB at 785.7 Hz, alias -22.1 dB), 2026-12-24. */
+static const float o7_lp[O7_LPN] = {
+    -0.000745144906f, -0.00169400766f, -0.00185069302f, -0.000458199152f, 0.00227079447f, 0.00481665926f,
+    0.00499575352f, 0.00145534682f, -0.00485969661f, -0.0104506053f, -0.0108748879f, -0.00368149672f,
+    0.00903357845f, 0.0204210598f, 0.021932615f, 0.00857608765f, -0.0164365489f, -0.0407685563f,
+    -0.0472688749f, -0.0221508704f, 0.0368594527f, 0.116915233f, 0.193567172f, 0.240395829f,
+    0.240395829f, 0.193567172f, 0.116915233f, 0.0368594527f, -0.0221508704f, -0.0472688749f,
+    -0.0407685563f, -0.0164365489f, 0.00857608765f, 0.021932615f, 0.0204210598f, 0.00903357845f,
+    -0.00368149672f, -0.0108748879f, -0.0104506053f, -0.00485969661f, 0.00145534682f, 0.00499575352f,
+    0.00481665926f, 0.00227079447f, -0.000458199152f, -0.00185069302f, -0.00169400766f, -0.000745144906f
+};
+
 struct o7_rx {
     const struct o7_mode *m;
     int16_t raw[O7_RB]; uint32_t nraw;   /* input ring; nraw = samples received                                  */
     /* acquisition front end: mix 1500 Hz down, low-pass, decimate by 4 */
-    float lp[O7_LPN], xr[O7_LPN], xi[O7_LPN]; int xp;
+    float xr[O7_LPN], xi[O7_LPN]; int xp;
     float dr[O7_DB], di[O7_DB]; uint32_t nd, next_search;
     float tr[O7_NF][O7_TPL], ti[O7_NF][O7_TPL];   /* conj(pilot template) x e^{-j 2 pi f t} per grid frequency   */
     float met[2 * 320];
@@ -247,13 +265,6 @@ static void o7_rx_init(struct o7_rx *r, const struct o7_mode *m)
     uint8_t *p = (uint8_t *)r; for (unsigned i = 0; i < sizeof *r; i++) p[i] = 0;
     r->m = m; o7__mkdft(r);
     r->back = m->Ncp / 4;
-    /* decimation low-pass: Hann-windowed sinc, cut-off 950 Hz at 8 kHz */
-    float s = 0;
-    for (int n = 0; n < O7_LPN; n++) {
-        float t = (float)n - (float)(O7_LPN - 1) * 0.5f, x = OC_2PI * 950.0f / O7_FS * t;
-        r->lp[n] = oc_sin(x) / (OC_PI * t) * (0.5f - 0.5f * oc_cos(OC_2PI * ((float)n + 0.5f) / (float)O7_LPN)); s += r->lp[n];
-    }
-    for (int n = 0; n < O7_LPN; n++) r->lp[n] /= s;
     /* pilot row template at 2 kHz, mixed down by 1500 Hz: T(n) = sum_k p_k e^{j 2 pi (k / M)(4 n - Ncp)} e^{-j 2 pi 1500 4n / 8000} */
     for (int n = 0; n < O7_TPL; n++) {
         float ar = 0, ai = 0;
@@ -459,11 +470,15 @@ static void o7__search(struct o7_rx *r, o7_packet_cb cb, void *ctx)
     float fr_ = oc_atan2(c2i * c1r - c2r * c1i, c2r * c1r + c2i * c1i) / (OC_2PI * Tf);   /* modulo 1 / Tf          */
     float fbase = fr_;                                         /* the pilots repeat: the step is f Tf itself     */
     float kf = (fc - fbase) * Tf; int k0 = (int)(kf + (kf >= 0 ? 0.5f : -0.5f));
-    /* raw time of the frame start: decimated sample d = filter output after raw sample 4 d + 3, centred 15.5 earlier */
+    /* raw time of the frame start: decimated sample d = filter output after raw sample 4 d + 3, centred (O7_LPN - 1) / 2 earlier */
     uint32_t t0 = 4u * (base + (uint32_t)bt) + 3u - (uint32_t)((O7_LPN - 1) / 2);
-    /* try the frequency hypotheses around the estimate: a satisfied code word and the unique word decide */
+    /* try the frequency hypotheses around the estimate: a satisfied code word and the unique word decide. A neighbour
+     * (+-1 / Tf) only when the coarse estimate lies within O7_KNB / Tf of it: near threshold the short 700E code can
+     * converge to a wrong codeword on a far alias and pass the UW (700E snr_m02, run_fdv700.py acq) */
     static const int8_t ks[3] = { 0, -1, 1 };
     for (int h = 0; h < 3; h++) {
+        float dk = kf - (float)(k0 + ks[h]);
+        if (ks[h] && (dk < 0 ? -dk : dk) > O7_KNB) continue;
         r->t0 = t0; r->ph0 = 0; r->foff = fbase + (float)(k0 + ks[h]) / Tf;
         float fres, tdel;
         if (o7__demod(r, &fres, &tdel) == 0 && r->uw_err <= m->nuw / 3) {
@@ -519,7 +534,7 @@ static void o7_rx_feed(struct o7_rx *r, const int16_t *pcm, int n, o7_packet_cb 
         if (++r->xp >= O7_LPN) r->xp = 0;
         if ((t & 3u) == 3u) {
             float ar = 0, ai = 0; int p = r->xp;
-            for (int k = 0; k < O7_LPN; k++) { ar += r->lp[k] * r->xr[p]; ai += r->lp[k] * r->xi[p]; if (++p >= O7_LPN) p = 0; }
+            for (int k = 0; k < O7_LPN; k++) { ar += o7_lp[k] * r->xr[p]; ai += o7_lp[k] * r->xi[p]; if (++p >= O7_LPN) p = 0; }
             r->dr[r->nd % O7_DB] = ar; r->di[r->nd % O7_DB] = ai; r->nd++;
             if (!r->sync && r->nd >= r->next_search) { o7__search(r, cb, ctx); r->next_search = r->nd + (uint32_t)nf4; }
         }

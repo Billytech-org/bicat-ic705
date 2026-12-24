@@ -127,6 +127,18 @@ static inline void dv_tx_nxdn_voice(struct dv_tx *t, const uint8_t *v288, struct
     t->n++;
 }
 
+/* NXDN preamble (TS 1-A 4.4.3): "Preamble shall be appended at the start of transmission on an RDCH to facilitate an
+ * initial synchronization capture in receivers. The length of Preamble is defined as 24 bits, but a longer Preamble
+ * is also acceptable. A symbol pattern in this case shall repeatedly employ the pattern of '+3 +3 -3 -3'." Nothing
+ * sent one until the TH-D74 FrankenVerter added it (9ad6a4a, 2026-12-17; TS 1-B figure 4.1-7 asks for it at key-up).
+ * One frame time (80 ms, 192 symbols) before the first FSW: no sync word, no FEC and NOT scrambled (the scrambler
+ * starts after a frame's FSW, and there is none here). dv_dibit_level: +3 = bits 0 1, -3 = 1 1. */
+static inline void dv_tx_nxdn_pre(struct dv_txframe *f)
+{
+    f->mode = DV_MODE_NXDN; f->type = DV_TXF_HEADER; f->nbits = NXDN_FRAME_BITS; f->seq = 0;
+    for (int i = 0; i < NXDN_FRAME_BITS; i++) f->bits[i] = (uint8_t)((i & 1) | ((i & 7) >= 4));
+}
+
 /* The single non-superframe frame that announces the call (VCALL) and releases it (TX_REL). TS 1-A 4.3.2.2 /
  * figure 4.3-8: a voice call uses 4-frame superframes during the transmission and "non-superframe structure in a
  * single frame unit ... at the beginning and end". Table 5.2-2: "non-superframe SACCH, two FACCH1s" - the layer-3
@@ -231,7 +243,7 @@ static inline void dv_tx_m17_eot(struct dv_txframe *f)
  * the mode's dv_tx_*_begin. ---- */
 #define DV_HDR_DMR  3                    /* 3 voice LC headers (repeated headers are ordinary in DMR)          */
 #define DV_HDR_P25  2                    /* 2 HDU = 165 ms                                                     */
-#define DV_HDR_NXDN 2                    /* 2 VCALL announcements = 160 ms                                     */
+#define DV_HDR_NXDN 3                    /* preamble + 2 VCALL announcements = 240 ms                          */
 #define DV_HDR_YSF  2                    /* 2 headers = 200 ms                                                 */
 #define DV_HDR_M17  3                    /* preamble + 2 LSF = 120 ms                                          */
 #define DV_TRM_REP  2                    /* release frame twice                                                */
@@ -240,7 +252,7 @@ static __attribute__((noinline, unused)) int dv_tx_setup(struct dv_tx *t, int i,
     switch (t->mode) {
     case DV_MODE_DMR:  if (i >= DV_HDR_DMR) return 0; dv_tx_dmr_lc(t, 0, f); break;
     case DV_MODE_P25:  if (i >= DV_HDR_P25) return 0; dv_tx_p25_hdu(t, f); break;
-    case DV_MODE_NXDN: if (i >= DV_HDR_NXDN) return 0; dv_tx_nxdn_msg(t, NXDN_MT_VCALL, f); break;
+    case DV_MODE_NXDN: if (i >= DV_HDR_NXDN) return 0; if (i == 0) dv_tx_nxdn_pre(f); else dv_tx_nxdn_msg(t, NXDN_MT_VCALL, f); break;
     case DV_MODE_YSF:  if (i >= DV_HDR_YSF) return 0; dv_tx_ysf_hdr(t, 0, f); break;
     case DV_MODE_M17:  if (i >= DV_HDR_M17) return 0; if (i == 0) dv_tx_m17_pre(f); else dv_tx_m17_lsf(t, f); break;
     default: return 0;

@@ -27,6 +27,7 @@ Files carrying the MIT identifier:
 - `apps/beast/nav/navroads.c`
 - `apps/beast/nav/navs.c`
 - `apps/beast/nav/navsearch.h`
+- `apps/beast/nav/navset.py`
 - `apps/beast/test/beast_atest.c`
 - `apps/beast/test/beast_decode.c`
 - `apps/common/about.h`
@@ -64,6 +65,20 @@ Files carrying the MIT identifier:
 - `apps/nixie/nixie.c`
 - `apps/nixie/nixie_draw.c`
 - `apps/nixie/nixie_draw.h`
+- `apps/nixie/nixie_map.c`
+- `apps/nixie/nixie_map.h`
+- `apps/nixie/nxcfg.h`
+- `apps/nixie/nxgeo.h`
+- `apps/nixie/nxlog.h`
+- `apps/nixie/nxmath.h`
+- `apps/nixie/nxsun.h`
+- `apps/nixie/test/map_preview.c`
+- `apps/nixie/test/ref_mask.py`
+- `apps/nixie/test/run.sh`
+- `apps/nixie/test/t_geo.c`
+- `apps/nixie/test/t_log.c`
+- `apps/nixie/test/t_map.c`
+- `apps/nixie/test/t_sun.c`
 - `apps/pocsag/pocsag.c`
 - `apps/sstv/sstv.c`
 - `apps/sysmon/sysmon_ram.h`
@@ -79,6 +94,9 @@ Files carrying the MIT identifier:
 - `bicat/runtime/strip.c`
 - `bicat/sdk/bicat.h`
 - `bicat/sdk/bicat_tasks.h`
+- `tests/cfgschema/host/nixie_utcoff.c`
+- `tests/installer/e2e_roadpacks.py`
+- `tools/mkworld.py`
 - `tools/radio_bench.py`
 
 ## What is not public, and why

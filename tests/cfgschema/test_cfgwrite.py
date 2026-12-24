@@ -9,7 +9,7 @@ Readers built from the unchanged C: BICAT.CFG (bicat/runtime/cfg.c, E140 and J14
 .CFG (apps/common/autoseq.h), FRNK.CFG (apps/franken2/franken2.c), BEAST.CFG (apps/beast/beastcfg.h, after the BEAST
 task). The other readers are static functions inside app files that need the radio (LAUNCH, WSPR, B-BIT 2, CWDX,
 NIXIE, SSTV, FreeDV, JT4 sub=): for them the test checks the line rules those readers rely on."""
-import copy, os, subprocess, sys, tempfile
+import re, copy, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -359,6 +359,13 @@ def test_roundtrip_beast():
         eq('BEAST.CFG values bc_kv reads (as cfg_load)', got, dict(W.lines(prof, 'BEAST.CFG')))
 
 
+def test_roundtrip_dtmf():
+    exe = build('dtmf_read', 'dtmf_read.c')
+    for prof in (P.TEST, P.EMPTY, P.worst(S)):
+        got = read_back(exe, 'DTMF.CFG', W.render(prof, 'DTMF.CFG'))
+        eq('DTMF.CFG values dt_rules_init keeps', got, {k['key']: W.value(prof, 'DTMF.CFG', k) for k in S.FILES['DTMF.CFG']['keys']})
+
+
 def test_line_rules_of_the_other_readers():
     """LAUNCH: 63 B, 'so?=' at a line start; WSPR: dbm= / txhz= at a line start; B-BIT 2: no '=' in the header;
     CWDX: values stop at a space (no value has one); NIXIE: '#' lines skipped; SSTV: 'mo??=' / 'sa??=' at a line
@@ -373,6 +380,24 @@ def test_line_rules_of_the_other_readers():
     j = W.render(P.TEST, 'JT4.CFG')
     eq('JT4 sub= within 511 B', j.find(b'\r\nsub=B\r\n') + 9 <= 511, True)
     eq('SSTV mode line', b'\r\nmode=Scottie S1\r\n' in W.render(P.TEST, 'SSTV.CFG'), True)
+
+
+def test_nixie_utcoff_pattern():
+    """NIXIE.CFG utcoff=: the schema's pattern takes exactly the values nixie.c's parser takes (apps/nixie/nxcfg.h,
+    built on the PC); the empty value (blank, means 0) is the one the parser refuses and the schema allows"""
+    import itertools
+    exe = build('nixie_utcoff', 'nixie_utcoff.c')
+    k = next(x for x in S.FILES['NIXIE.CFG']['keys'] if x['key'] == 'utcoff')
+    vals = {''.join(t) for n in range(1, 5) for t in itertools.product('-0123456789.', repeat=n)}
+    vals |= {f'{s}{h}{f}' for s in ('', '-') for h in ('0', '00', '05', '1', '9', '11', '12', '13', '14', '15', '99')
+             for f in ('', '.0', '.25', '.5', '.75', '.3', '.50', '.')}
+    vals = sorted(v for v in vals if len(v) <= k['maxlen'])
+    out = subprocess.run([exe, *vals], check=True, capture_output=True, text=True).stdout.split('\n')
+    took = {l.split('=', 1)[0] for l in out if '=1' in l}
+    bad = [v for v in vals if bool(re.fullmatch(k['pattern'], v)) != (v in took)]
+    eq('utcoff values the pattern and the parser disagree on', bad[:10], [])
+    eq('the parser takes "" as 0 by refusing it; the schema allows it blank', ('' in took, k['blank']), (False, True))
+    eq('a sample', [l for l in out if l.startswith(('-5=', '5.5=', '-12=', '14='))], ['-12=1 -720', '-5=1 -300', '14=1 840', '5.5=1 330'])
 
 
 def run(argv):

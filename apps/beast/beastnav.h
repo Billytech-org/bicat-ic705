@@ -11,6 +11,7 @@
 #define RT_EDGES 1024
 #define RT_STEPS 40
 #define RT_PL 160                                                  /* map line points cached */
+#define OSM_CREDIT "(c) OpenStreetMap contributors"              /* ODbL 4.3: shown wherever the card's road data is */
 static struct {
     int fd, fdb, ok, tried;                                       /* ROUTE.NAV: fd = node blocks (route search only), fdb = the rest */
     struct nav N;
@@ -337,6 +338,11 @@ static void rt_cline(int x0, int y0, int x1, int y1, gfx_px c)
     }
     gfx_line(&S, x0 + (int)(t0 * dx), y0 + (int)(t0 * dy), x0 + (int)(t1 * dx), y0 + (int)(t1 * dy), c);
 }
+static void osm_credit(void)                                       /* MAP: bottom right, above the guidance strip */
+{
+    int w = 8 * (int)(sizeof OSM_CREDIT - 1) + 8, y = MAP_Y + MAP_H - 16 - (RT.active ? 20 : 0);
+    gfx_fill(&S, W - w, y, w, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, W - w + 4, y, OSM_CREDIT, GFX_FONT_S, C_DIM);
+}
 static void rt_map_draw(void)                                      /* MAP tab: route line + guidance strip */
 {
     if (!RT.active || !RT.ok) return;
@@ -368,13 +374,14 @@ static void draw_route_nav(void)                                   /* NAV tab wh
     uint32_t rem_s = RT.len_m ? (uint32_t)((float)RT.time_ds / 10.0f * (float)left / (float)RT.len_m) : 0;
     p = ps(t, "left  "); p = p_dist(p, left); p = ps(p, "   "); if (rem_s >= 3600) { p = pu(p, rem_s / 3600); p = ps(p, " h "); } p = pu(p, rem_s / 60 % 60); p = ps(p, " min   ETA ");
     rt_eta(p, rem_s); row(r++, t, C_TXT);
-    for (int k = nx + 1; k < RT.ns && r < ROWS - 2; k++) {                    /* the steps after that */
+    for (int k = nx + 1; k < RT.ns && r < ROWS - 3; k++) {                    /* the steps after that (ROWS - 3: credit) */
         if (k == nx + 1) continue;
         struct nav_step *s = &RT.S[k]; scpy(nm, rt_name(s->name), sizeof nm);
         p = t; int32_t d = (int32_t)s->at_m - RT.pos_m; char ds[16]; p_dist(ds, d); int l = 0; while (ds[l]) l++; while (l++ < 9) *p++ = ' ';
         p = p_dist(p, d); p = ps(p, "  "); p = ps(p, nav_turn_name(s->turn)); if (nm[0]) { *p++ = ' '; pn(p, nm, 34); }
         row(r++, t, C_DIM);
     }
+    row(ROWS - 3, "road data " OSM_CREDIT ", ODbL", C_DIM);
     if (RT.off_cnt) row(ROWS - 2, "off the route", C_RED); else if (RT.msg[0]) row(ROWS - 2, RT.msg, C_DIM);
     button(0, 5, "GO TO ...", C_TXT); button(1, 5, "MAP", C_ACC); button(2, 5, voice_on ? "VOICE: ON" : "VOICE: OFF", voice_on ? C_GRN : C_DIM);
     button(3, 5, RT.sim ? "SIM: ON" : "SIM", RT.sim ? C_GRN : C_TXT); button(4, 5, "STOP", C_RED);

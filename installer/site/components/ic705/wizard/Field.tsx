@@ -38,6 +38,7 @@ export default function Field({ w, f, k, ro, note }: { w: W; f: string; k: Schem
   } else {
     control = (
       <input data-testid={id} {...aria} disabled={ro} value={v} list={k.widget === 'aprssym' ? 'aprs-symbols' : undefined}
+        type={k.secret ? 'password' : undefined} autoComplete={k.secret ? 'off' : undefined}
         inputMode={numeric ? 'numeric' : undefined}
         onChange={e => w.set(f, k.key, k.type === 'call' || k.upper ? e.target.value.toUpperCase() : e.target.value)} className={cls} />
     );

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-BICAT-Proprietary  (c) 2026 Billy G. Alexander
  * frnk_read.c - FRANKEN 2's own FRNK.CFG reader (apps/franken2/franken2.c cfg_load, unchanged) on the PC.
  *   frnk_read FILE      prints every value cfg_load() keeps, one "key=value" line each, in the FLD/KEY order,
- *                       then the file-only keys (modes txtest bench dmradj txlevel txinv)
+ *                       then the file-only keys (modes txtest bench dmradj txlevel txinv rxpol; rxpol as written:
+ *                       0, 1, 2 for cfg_load's 0, 1, -1)
  * The fake service table is the file part of apps/franken2/test/fkhost.c. */
 #define FK_HOST 1
 #define memcpy fk_memcpy
@@ -31,6 +32,6 @@ int main(int argc, char **argv)
     icap_use(&SV.icap);
     cfg_load();
     for (int f = 0; f < NFLD; f++) if (KEY[f]) printf("%s=%s\n", KEY[f], FLD[f].val);
-    printf("modes=%s\ntxtest=%s\nbench=%s\ndmradj=%d\ntxlevel=%d\ntxinv=%d\n", c_modes, c_txtest, c_bench, dmradj, txlevel, txinv);
+    printf("modes=%s\ntxtest=%s\nbench=%s\ndmradj=%d\ntxlevel=%d\ntxinv=%d\nrxpol=%d\n", c_modes, c_txtest, c_bench, dmradj, txlevel, txinv, rxpol < 0 ? 2 : rxpol);
     return 0;
 }

@@ -197,7 +197,7 @@ struct fdv_rx {
 static void fdv_rx_init(struct fdv_rx *r)
 {
     uint8_t *p = (uint8_t *)r; for (unsigned i = 0; i < sizeof *r; i++) p[i] = 0;
-    /* decimation low-pass: 64-tap windowed sinc, cut-off 950 Hz (passes +-840 Hz, stops >= 1160 Hz), Blackman */
+    /* decimation low-pass: 64-tap windowed sinc, cut-off 950 Hz, Blackman; measured (tests/filters t_fdv): signal edge 637.5 Hz -0.01 dB, -1 dB at 807 Hz, 840 Hz -1.66 dB, 1160 Hz -30.3 dB */
     float s = 0;
     for (int k = 0; k < FDV_LPT / 2; k++) {
         float t = (float)k + 0.5f, x = OC_2PI * 950.0f / FDV_FS * t;

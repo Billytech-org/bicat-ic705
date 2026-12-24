@@ -120,18 +120,19 @@ int main(int argc, char **argv)
         if (argc >= 6) { ldvq(argv[4]); c700_dec_init(&D, VQ); usedec = 1; spk = calloc(n + 8 * nf, 2); }
         o7_rx_init(&R, m); rt7_rx_init(&RT, &R.ld); R.text_cb = on_text;
         clock_t c0 = clock(); double snr = 0, foff = 0; int ns = 0, it = 0, nfr = 0, bad = 0;
-        int prev_sync = 0; char ev[4096]; int evn = 0; ev[0] = 0;
+        int prev_sync = 0; char ev[4096]; int evn = 0; ev[0] = 0; char aq[4096]; int aqn = 0; aq[0] = 0;
         for (int i = 0; i < n; i += 160) {
             int k = n - i < 160 ? n - i : 160, f0 = R.frames;
             o7_rx_feed(&R, x + i, k, on_pkt, 0);
             if (R.frames != f0) { it += R.iters; nfr++; bad += R.ldpc_bad != 0; }
             if (R.sync == 2) { snr += R.snr_db; foff += R.foff; ns++; }
+            if (R.sync == 2 && !prev_sync && aqn < 4000) aqn += sprintf(aq + aqn, "%s[%u, %.3f]", aqn ? ", " : "", R.t0, R.foff);   /* frame start, Hz at lock */
             if ((R.sync == 2) != prev_sync && evn < 4000) { evn += sprintf(ev + evn, "%s[%d, %d]", evn ? ", " : "", (int)R.nraw, R.sync == 2); prev_sync = R.sync == 2; }
         }
         double ms = (double)(clock() - c0) * 1000.0 / CLOCKS_PER_SEC;
         printf("{\"mode\": \"%s\", \"npackets\": %d, \"first_packet_s\": %s%.3f, \"snr_est\": %.2f, \"foff\": %.2f, \"sync_lost\": %d, "
-               "\"ldpc_iters_mean\": %.2f, \"ldpc_bad\": %d, \"cpu_ms\": %.1f, \"sync_events\": [%s], \"text\": \"",
-               m->name, npk, "", npk ? pkt_at[0] / 8000.0 : -1.0, ns ? snr / ns : 0, ns ? foff / ns : 0, R.sync_lost, nfr ? (double)it / nfr : 0, bad, ms, ev);
+               "\"ldpc_iters_mean\": %.2f, \"ldpc_bad\": %d, \"cpu_ms\": %.1f, \"sync_events\": [%s], \"acq\": [%s], \"text\": \"",
+               m->name, npk, "", npk ? pkt_at[0] / 8000.0 : -1.0, ns ? snr / ns : 0, ns ? foff / ns : 0, R.sync_lost, nfr ? (double)it / nfr : 0, bad, ms, ev, aq);
         for (char *t = R.text; *t; t++) { if (*t == '"' || *t == '\\') putchar('\\'); if ((unsigned char)*t < 32) { printf("\\u%04x", *t); continue; } putchar(*t); }
         printf("\", \"packets\": [");
         for (int i = 0; i < npk; i++) printf("%s\"%s\"", i ? ", " : "", pk[i]);

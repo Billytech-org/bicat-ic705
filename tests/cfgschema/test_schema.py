@@ -133,6 +133,9 @@ READERS = {'BICAT.CFG': ('bicat/runtime/cfg.c', 'int bicat_cfg_load(', 'for (cha
            'CWDX.CFG': ('apps/cwdx/cwdx.c', 'static int cfg_val(', 'for ('),
            'NIXIE.CFG': ('apps/nixie/nixie.c', 'static void cfg_load(void)', 'for ('),
            'SSTV.CFG': ('apps/sstv/sstv.c', 'static void cfg_load(void)', 'for ('),
+           'SCOPE3D.CFG': ('apps/scope3d/scope3d.c', 'static void cfg_load(void)', 'for ('),
+           'DTMF.CFG': ('apps/common/dtmf.h', 'DT_FN int dt_cfg_val(', 'for ('),
+           'MAIL.CFG': ('apps/mail/mail.c', 'static void cfg_load(void)', 'for (char *l = b;'),
            ('JT4.CFG', 'sub'): ('apps/jt4pi4/digi4.c', 'static void read_cfg(void)', 'for (')}
 for _f in ('FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG'):
     READERS[_f] = ('apps/common/autoseq.h', 'AS_FN int as_cfg_get(', 'for (')
@@ -344,7 +347,11 @@ def test_frnk_drift():
     eq('modes help names the 0 bug and does not offer 0 = all', ('franken2.c' in sch['modes']['help'], '0 = all' in sch['modes']['help']),
        (zero_off, False))
     eq('can range (& 15)', (sch['can']['min'], sch['can']['max']), (0, int(re.search(r'\(int\)atou\(c_can\) & (\d+)', c).group(1))))
-    eq('FRNK.CFG limit (CFG[1280])', S.FILES['FRNK.CFG']['limit'] + 1, int(re.search(r'static char CFG\[(\d+)\]', c).group(1)))
+    eq('FRNK.CFG limit (CFG[1280], on the stack of cfg_load / cfg_save since 2026-12-24)', S.FILES['FRNK.CFG']['limit'] + 1,
+       int(re.search(r'\bchar CFG\[(\d+)\]', c).group(1)))
+    eq('rxpol choices (cfg_load: 1 normal, 2 inverted, else infer)', [x[0] for x in sch['rxpol']['choices']],
+       ['0', '1', '2'] if "rxpol = v[0] == '1' ? 1 : v[0] == '2' ? -1 : 0" in load else [])
+    eq('rxpol default (cfg_load resets it)', sch['rxpol']['default'], re.search(r'txinv = \d+; rxpol = (\d+);', load).group(1))
 
 
 # ---------------------------------------------------------------- BEAST.CFG: beast.c SKEY, cfg_load, cfg_set, the C / ISC / SBC defaults
@@ -516,6 +523,8 @@ SCHEMA_ONLY = {
     ('FRNK.CFG', 'ran', 'max'): (63, 'an NXDN RAN is 6 bits'),
     ('BEAST.CFG', 'interval', 'max'): (86400, 'cfg_set has no upper bound; one beacon a day is the slowest that makes sense'),
     ('BEAST.CFG', 'home', 'maxlen'): (22, 'cfg_load2 reads 47; 22 holds -dd.dddddd,-ddd.dddddd with a spare'),
+    ('MAIL.KEY', 'password', 'maxlen'): (64, 'mail.c reads 79 bytes: password= + 64 + CR LF fit; Winlink passwords are shorter'),
+    ('MAIL.KEY', 'password', 'default'): ('', 'no file or an empty value: no Winlink (mail.c has no default password)'),
 }
 
 
@@ -821,9 +830,27 @@ def test_nixie_drift():
     v = dict(re.findall(r'v_(\w+)\[\d+\] = "(\w*)"', n))
     eq('defaults', [sch[k]['default'] for k in ('theme', 'idle', 'shows', 'h12')], [v['theme'], v['idle'], v['shows'], v['h12']])
     eq('start default ("0" = half)', sch['start']['default'], 'half' if v['start'] == '0' else 'full')
+    hours = c_strings(re.search(r'HOURS\[4\] = \{([^}]*)\}', n).group(1))
+    eq('maphours values (HOURS[], cfg_save writes HOURS[v_hours])', [c[0] for c in sch['maphours']['choices']], hours
+       if 'ps(p, HOURS[v_hours[0] - \'0\'])' in n else [])
+    eq('maphours default (v_hours index)', sch['maphours']['default'], hours[int(v['hours'])])
+    eq('maphours reader (h <= 1 / 3 / 12, else 24)', re.findall(r"h <= (\d+) \? '(\d)'", load), [(h, str(i)) for i, h in enumerate(hours[:3])])
+    form = dict(re.findall(r'\{ "[^"]+", v_(\w+), \d+, BICAT_FK_OPT, 0, "([^"]+)" \}', n))
+    eq('mapmodes values (num % N, N = the form\'s options)', [c[0] for c in sch['mapmodes']['choices']],
+       [str(i) for i in range(int(re.search(r'v_modes\[0\] = \(char\)\(\'0\' \+ num\(v\) % (\d+)\)', load).group(1)))])
+    eq('mapmodes labels (the form)', [c[1] for c in sch['mapmodes']['choices']], form['modes'].split('|'))
+    eq('maphours labels (the form)', [c[1] for c in sch['maphours']['choices']], form['hours'].split('|'))
+    eq('mapmodes default', sch['mapmodes']['default'], v['modes'])
+    eq('utcoff default', sch['utcoff']['default'], v['utcoff'])
+    eq('utcoff maxlen (the reader: k < N; the form field)', (sch['utcoff']['maxlen'], sch['utcoff']['maxlen']),
+       (int(re.search(r'v_utcoff\[k\] = v\[k\]', load) and re.search(r"v\[k\] != ' ' && k < (\d+)\)", load).group(1)),
+        int(re.search(r'v_utcoff, (\d+), BICAT_FK_TEXT', n).group(1))))
+    eq('utcoff buffer holds maxlen + NUL', int(re.search(r'v_utcoff\[(\d+)\]', n).group(1)), sch['utcoff']['maxlen'] + 1)
     eq('idle digits (k < 5)', sch['idle']['maxlen'], int(re.search(r'k < (\d+)\) \{ v_idle\[k\]', load).group(1)))
-    eq('start values (f or 1 = full; cfg_save writes full / half)', [c[0] for c in sch['start']['choices']],
-       ['half', 'full'] if 'v_start[0] == \'1\' ? "full" : "half"' in n else [])
+    eq('start values (m or 2 = map, f or 1 = full; cfg_save writes map / full / half)', [c[0] for c in sch['start']['choices']],
+       ['half', 'full', 'map'] if 'v_start[0] == \'2\' ? "map" : v_start[0] == \'1\' ? "full" : "half"' in n and
+       "*v == 'm' || *v == '2' ? '2' : *v == 'f' || *v == '1' ? '1' : '0'" in load else [])
+    eq('start labels (the form)', [c[1] for c in sch['start']['choices']], dict(re.findall(r'\{ "[^"]+", v_(\w+), \d+, BICAT_FK_OPT, 0, "([^"]+)" \}', n))['start'].split('|'))
     for k in ('shows', 'h12'):
         eq(f'{k} values (*v == \'1\')', [c[0] for c in sch[k]['choices']], ['0', '1'] if f"v_{k}[0] = *v == '1' ? '1' : '0'" in load else [])
     nd = int(re.search(r'k < (\d+)\) \{ v_idle\[k\]', load).group(1))
@@ -831,6 +858,30 @@ def test_nixie_drift():
     hx = int(re.search(r'static int hexv\(const char \*p, uint32_t \*o\)\s*\{\s*uint32_t v = 0; int n = 0;\s*for \(; n < (\d+);', n).group(1))
     for k in ckey: eq(f'{k} maxlen (hexv reads {hx} hex digits)', sch[k]['maxlen'], hx)
     eq('limit', S.FILES['NIXIE.CFG']['limit'], int(re.search(r'static char b\[(\d+)\];\s*int fd = icap_open\("NIXIE.CFG"', load).group(1)) - 1)
+
+
+# ---------------------------------------------------------------- SCOPE3D.CFG: scope3d.c cfg_load, s3d_draw.h tables
+def test_scope3d_drift():
+    c = src('apps/scope3d/scope3d.c'); dr = src('apps/scope3d/s3d_draw.h'); sch = keys('SCOPE3D.CFG')
+    load = between(c, 'static void cfg_load(void)', '\n}\n')
+    eq('SCOPE3D.CFG keys', list(sch), re.findall(r'seq\(l, "(\w+)"\)', load))
+    eq('mode values (seq(v, "FT4"): FT4, anything else FT8)', [x[0] for x in sch['mode']['choices']],
+       ['FT8', 'FT4'] if 'S->mode = seq(v, "FT4");' in load else [])
+    lo, hi = map(int, re.search(r'if \(t >= (\d+) && t <= (\d+)\) S->tilt = t - 1;', load).groups())
+    nt = int(re.search(r'#define H3D_NTILT\s+(\d+)', src('apps/common/horizon3d.h')).group(1))
+    eq('tilt values (1 .. H3D_NTILT)', [x[0] for x in sch['tilt']['choices']], [str(i) for i in range(lo, hi + 1)])
+    eq('tilt range = the renderer\'s tilts', hi - lo + 1, nt)
+    dep = [int(x) for x in re.search(r'S3D_DEPTHS\[3\] = \{([^}]*)\}', dr).group(1).split(',')]
+    eq('depth values (S3D_DEPTHS)', [x[0] for x in sch['depth']['choices']], [str(d) for d in dep])
+    names = c_strings(re.search(r'S3D_COLNAME\[S3D_NCOL\] = \{([^}]*)\}', dr).group(1))
+    eq('colours values (0 .. S3D_NCOL - 1)', [x[0] for x in sch['colours']['choices']], [str(i) for i in range(len(names))])
+    eq('colours names (S3D_COLNAME)', [x[1] for x in sch['colours']['choices']], names)
+    m = re.search(r'S->depth_i = (\d+); S->tilt = (\d+);', c)
+    eq('defaults (app_main: depth_i, tilt; mode 0 = FT8, col 0 from the zeroed heap)',
+       [sch[k]['default'] for k in ('mode', 'tilt', 'depth', 'colours')], ['FT8', str(int(m.group(2)) + 1), str(dep[int(m.group(1))]), '0'])
+    save = between(c, 'static int cfg_save(void)', '\n}\n')
+    eq('cfg_save writes every key', re.findall(r'"(?:\\r\\n)?(\w+)="', save), list(sch))
+    eq('limit', S.FILES['SCOPE3D.CFG']['limit'], int(re.search(r'static char b\[(\d+)\];\s*int fd = icap_open\("SCOPE3D.CFG"', load).group(1)) - 1)
 
 
 # ---------------------------------------------------------------- SSTV.CFG / FREEDV.CFG
@@ -851,6 +902,63 @@ def test_freedv_drift():
     eq('mode default (mode 0)', sch['mode']['default'], mn[0])
     eq('reader looks at byte 0 only: no header line', (S.FILES['FREEDV.CFG']['header'], "b[0] == 'm'" in f), (False, True))
     eq('limit', S.FILES['FREEDV.CFG']['limit'], int(re.search(r'char b\[(\d+)\]; int fd = icap_open\("FREEDV.CFG"', f).group(1)) - 1)
+
+# ---------------------------------------------------------------- DTMF.CFG: dtmf.h DT_CK (key, default, min, max), dtmf.c load
+def test_dtmf_drift():
+    h = src('apps/common/dtmf.h'); c = src('apps/dtmf/dtmf.c'); sch = keys('DTMF.CFG')
+    ck = re.findall(r'\{ "(\w+)", (\d+), (\d+), (\d+) \}', between(h, 'static const struct dt_ck DT_CK['))
+    eq('DTMF.CFG keys = DT_CK order', list(sch), [k for k, *_ in ck])
+    for k, d, lo, hi in ck:
+        eq(f'{k} default', sch[k]['default'], d)
+        eq(f'{k} range', (sch[k]['min'], sch[k]['max']), (int(lo), int(hi)))
+    init = body_of(h, 'DT_FN void dt_rules_init(')
+    found('dt_rules_init: a value outside min..max keeps the default', 'v >= DT_CK[i].min && v <= DT_CK[i].max ? (uint8_t)v : DT_CK[i].def' in init)
+    nd = int(found('dt_cfg_val digit count', re.search(r"while \(\*p >= '0' && \*p <= '9' && d < (\d+)\)", body_of(h, 'DT_FN int dt_cfg_val('))).group(1))
+    eq('values fit the digits dt_cfg_val reads', all(len(str(k['max'])) <= nd for k in sch.values()), True)
+    eq('uint8_t fields hold every max', all(k['max'] <= 255 for k in sch.values()), True)
+    m = found('load() reads DTMF.CFG into b[N] with read_file(.., sizeof b)', re.search(r'static char b\[(\d+)\]; int fd;[^\n]*\n\s*if \(read_file\("DTMF.CFG", b, sizeof b\)', c))
+    eq('limit (read_file reads sizeof b - 1)', S.FILES['DTMF.CFG']['limit'], int(m.group(1)) - 1)
+    eq('reader', S.FILES['DTMF.CFG']['reader'], 'apps/dtmf/dtmf.c' if 'dt_rules_init(&R, b)' in c else '?')
+# ---------------------------------------------------------------- MAIL.CFG / MAIL.KEY: mail.c CK[], the v_* buffers, cfg_clamp, key_present
+def test_mail_drift():
+    m = src('apps/mail/mail.c'); sch = keys('MAIL.CFG')
+    ck = re.findall(r'\{ "(\w+)", (v_\w+), sizeof \2 \}', between(m, 'static struct { const char *key; char *v; int n; } CK[] = {'))
+    eq('MAIL.CFG keys = CK[] order', list(sch), [k for k, _ in ck])
+    var = dict(ck)
+    decl = found('v_* buffers', re.search(r'static char (v_ssid\[.*?);\n', m, re.S)).group(1)
+    buf = {n: (int(z), d) for n, z, d in re.findall(r'(v_\w+)\[(\d+)\] = "([^"]*)"', decl)}
+    eq('every CK[] buffer declared', sorted(buf), sorted(var.values()))
+    clamp = body_of(m, 'static void cfg_clamp(void)')
+    loc = dict(re.findall(r'(\w+) = num\((v_\w+)\)', clamp))
+    rng = {loc[a]: (int(lo), int(hi), d) for a, lo, hi, v, d in re.findall(r'if \((\w+) < (\d+) \|\| \1 > (\d+)\) scpy\((v_\w+), "(\d+)", sizeof \4\);', clamp)}
+    form = {v: int(n) for v, n in re.findall(r'\{ "[^"]*", (v_\w+), (\d+), BICAT_FK_(?:TEXT|NUM), 0, 0 \}', between(m, 'static struct bicat_field F[] = {'))}
+    for key, k in sch.items():
+        v = var[key]; size, dflt = buf[v]
+        eq(f'{key} default ({v})', k['default'], dflt)
+        eq(f'{key} in the SETUP form with its buffer\'s length', form.get(v), size - 1)
+        if k['type'] == 'int':
+            lo, hi, back = found(f'{key} clamp in cfg_clamp', rng.get(v))
+            eq(f'{key} range (cfg_clamp)', (k['min'], k['max']), (lo, hi))
+            eq(f'{key}: out of range goes back to the default', back, dflt)
+            eq(f'{key}: the largest value fits {v}[{size}]', len(str(hi)) <= size - 1, True)
+        else: eq(f'{key} maxlen ({v}[{size}])', k['maxlen'], size - 1)
+    eq('mailssid checked by mrx_ssids (a bad list is cleared)', 'if (mrx_ssids(v_ssid, &mk) < 0) v_ssid[0] = 0;' in clamp, True)
+    eq('MAIL.CFG limit', S.FILES['MAIL.CFG']['limit'], read_limit(body_of(m, 'static void cfg_load(void)'), 'b', 'icap_read'))
+    # MAIL.KEY: key_present reads 79 bytes, looks for "password=" at a line start, stops at the first, never keeps it
+    kp = body_of(m, 'static int key_present(void)')
+    eq('MAIL.KEY keys', list(keys('MAIL.KEY')), re.findall(r'const char \*k = "(\w+)=";', kp))
+    eq('MAIL.KEY limit', S.FILES['MAIL.KEY']['limit'], read_limit(kp, 'b', 'icap_read'))
+    eq('MAIL.KEY: the first password= line counts (break)', S.FILES['MAIL.KEY']['dup'], 'first' if 'ok = 1; break;' in kp else 'last')
+    eq('MAIL.KEY: password= + the longest password + CR LF fit what is read', 9 + S.key('MAIL.KEY', 'password')['maxlen'] + 2 <= S.FILES['MAIL.KEY']['limit'], True)
+    eq('MAIL.KEY: no header line (the reader looks at the start)', S.FILES['MAIL.KEY']['header'], False)
+    eq('MAIL.KEY: the buffer is wiped', 'for (int i = 0; i < (int)sizeof b; i++) ((volatile char *)b)[i] = 0;' in kp, True)
+
+
+def test_secret_keys():
+    """secret keys (never shown by the wizard): the APRS-IS passcode and the Winlink password, nothing else"""
+    eq('secret keys', sorted((f, k['key']) for f in S.FILES for k in S.FILES[f]['keys'] if k['secret']),
+       [('BEAST.CFG', 'passcode'), ('MAIL.KEY', 'password')])
+
 
 def run(argv):
     tests = [(n, f) for n, f in globals().items() if n.startswith('test_') and callable(f)]

@@ -24,6 +24,10 @@
 #endif
 #define BM_MAXTAP 128         /* filter taps (12 kHz: prefilter up to ~10 bit times)                              */
 #define BM_MAXFRAME 340       /* AX.25: 7 x 10 addresses + 2 + 256 info + 2 FCS                                     */
+#ifndef BM_MINFRAME
+#define BM_MINFRAME 18        /* shortest frame passed on, FCS included: APRS (UI + PID) needs 18; MAIL.APP sets 17 for
+                                 the connected-mode S and U frames without digipeaters (SABM, UA, RR: 15 + FCS) */
+#endif
 
 static inline float bm_sin(float x)                         /* any x, ~2e-4 */
 {
@@ -203,7 +207,7 @@ static void bm_emit(struct bm_modem *m, struct bm_slicer *s, int idx)
 {
     struct bm_hdlc *h = &s->h;
     int n = h->len; int fixed = 0;
-    if (n < 18) return;
+    if (n < BM_MINFRAME) return;
     if ((bm_crc_reg(h->buf, n) ^ 0xf0b8) != 0) {
         uint8_t keep[BM_MAXFRAME]; for (int i = 0; i < n; i++) keep[i] = h->buf[i];
         int fl = m->fix == 2 ? bm_fix1(h->buf, n) : m->fix ? bm_fix_soft(h->buf, n, h->conf) : 0;

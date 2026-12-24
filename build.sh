@@ -23,7 +23,7 @@ case "$v" in
   *) echo "note: arm-none-eabi-gcc $v is not the release toolchain (Arm GNU Toolchain 13.3.rel1): the files may differ"
      echo "      from the release, and an app may not fit its window." ;;
 esac
-APPS="launch backup sysmon nixie ft8 ft4 wspr q65 jt4pi4 js8 bbit2 cwdx hell sstv wefax navtex pocsag acars freedv2 autoset franken2 beast"
+APPS="launch backup sysmon nixie scope3d dtmf pota mail ft8 ft4 wspr q65 jt4pi4 js8 bbit2 cwdx hell sstv wefax navtex pocsag acars freedv2 autoset franken2 beast"
 mkdir -p build
 one() {   # one build script, its log in build/
   log=build/$(echo "$1" | tr '/' '_').log

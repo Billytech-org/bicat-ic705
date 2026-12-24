@@ -28,7 +28,11 @@ FILES = {
     'IMBEE.MOD':   (A('vocoder', 'IMBEE.MOD'), 'voice TX: IMBE encoder (P25)'),
     'AMBE2.MOD':   (A('vocoder', 'AMBE2.MOD'), 'fallback: AMBE+2 combined codec'),
     'IMBE.MOD':    (A('vocoder', 'IMBE.MOD'), 'fallback: IMBE combined codec'),
-    'NIXIE.APP':   (A('nixie', 'NIXIE.APP'), 'app: nixie tube clock'),
+    'NIXIE.APP':   (A('nixie', 'NIXIE.APP'), 'app: nixie tube clock with the gray-line world map (MAP face)'),
+    'NIXWORLD.BIC': (A('nixie', 'NIXWORLD.BIC'), 'NIXIE MAP world map, 480 x 240 (tools/mkworld.py, Natural Earth 1:110m, public domain)'),
+    'SCOPE3D.APP': (A('scope3d', 'SCOPE3D.APP'), 'RX app: 3D band scope of the receive audio, FT8 / FT4 call signs over their signals (t2exec=1)'),
+    'DTMF.APP':    (A('dtmf', 'DTMF.APP'), 'RX app: DTMF automation (* PIN CODE # -> HTTP webhook; clear text on air: lights / pings only)'),
+    'POTA.APP':    (A('pota', 'POTA.APP'), 'app: Parks on the Air log (activator / hunter, ADIF per park and UTC day; full screen)'),
     'SSTV.APP':    (A('sstv', 'SSTV.APP'), 'SSTV: receive + send in 9 modes (Martin, Scottie, Robot 36, PD); cards SSTV1..5.BMP'),
     'HELL.APP':    (A('hell', 'HELL.APP'), 'TX app: Feld-Hellschreiber (TXMEM.TXT, keyboard)'),
     'NAVTEX.APP':  (A('navtex', 'NAVTEX.APP'), 'RX app: NAVTEX / SITOR-B maritime safety messages'),
@@ -77,23 +81,25 @@ FILES = {
     'FT8.APP':     (A('ft8', 'FT8.APP'), 'FT8 (own code, apps/ft8 on the own FT8/FT4 core): decoder panel + QSO automation (AUTOSET); owner switch 2026-12-08'),
     'JT4.APP':     (A('jt4pi4', 'JT4.APP'), 'JT4 A-G (own code, apps/jt4pi4): decoder panel + QSO automation (AUTOSET); owner switch 2026-12-08'),
     'PI4.APP':     (A('jt4pi4', 'PI4.APP'), 'PI4 beacon RX / TX (own code, apps/jt4pi4); owner switch 2026-12-10'),
+    'MAIL.APP':    (A('mail', 'MAIL.APP'), 'MAIL: packet BBS mailbox + Winlink over telnet (full screen; connect out needs tx=1)'),
     'WSPR.APP':    (A('wspr', 'WSPR.APP'), 'WSPR-2 RX + beacon (own code, apps/wspr; RX 16/16 + TX round trip, TX campaign 2026-12-11); owner switch 2026-12-11'),
 }
 PROFILES = {
     'minimal': ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD'],
-    'full':    ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD', 'AMBE2.MOD', 'IMBE.MOD', 'NIXIE.APP',
-                'AUDMON.APP', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'BBIT.APP', 'NAVTEX.APP', 'FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC', 'Q65.APP', 'FREEDV.APP'],
+    'full':    ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD', 'AMBE2.MOD', 'IMBE.MOD', 'NIXIE.APP', 'NIXWORLD.BIC',
+                'AUDMON.APP', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'BBIT.APP', 'NAVTEX.APP', 'FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC', 'Q65.APP', 'FREEDV.APP', 'SCOPE3D.APP',
+                'DTMF.APP', 'POTA.APP'],
 }
-PROFILES['digi'] = ['LAUNCH.APP', 'BBIT.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'NIXIE.APP', 'AUDMON.APP']
+PROFILES['digi'] = ['LAUNCH.APP', 'BBIT.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'NIXIE.APP', 'NIXWORLD.BIC', 'AUDMON.APP']
 PROFILES['cwlab'] = ['CWDX.APP', 'CWDXSET.APP', 'CWMF.APP', 'CWFIT.APP', 'CWSKIM.APP', 'CWBAYES.APP', 'CWNN.APP', 'CWNN.BIN']
 # public: what a public release carries (owner decisions 2026-12-04, docs/PUBLIC_RELEASE_PLAN.md): no FRANKEN / vocoder
 # modules (source only, the user builds them), no utilities except SYSMON (no AUDMON, no CW lab engines, no bench apps).
-PROFILES['public'] = ['LAUNCH.APP', 'NIXIE.APP', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP',
+PROFILES['public'] = ['LAUNCH.APP', 'NIXIE.APP', 'NIXWORLD.BIC', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP',
                       'SSTV.APP', 'HELL.APP', 'BBIT.APP', 'NAVTEX.APP', 'FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC',
-                      'Q65.APP', 'FREEDV.APP', 'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'CWDX.APP', 'CWDXSET.APP', 'CWNN.BIN']
+                      'Q65.APP', 'FREEDV.APP', 'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'CWDX.APP', 'CWDXSET.APP', 'CWNN.BIN', 'SCOPE3D.APP', 'DTMF.APP', 'POTA.APP']
 # owner: the owner's own radio - everything that works on it (full + BillyBEAST + the CW decoders), no bench tests
 PROFILES['owner'] = PROFILES['full'] + ['FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC', 'Q65.APP', 'FREEDV.APP', 'NAVTEX.APP',
-                                        'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT'] + PROFILES['cwlab']
+                                        'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT', 'MAIL.APP'] + PROFILES['cwlab']
 PROFILES['owner'] = list(dict.fromkeys(PROFILES['owner']))
 for _p in ('full', 'public', 'owner'):                     # BACKUP.APP: every card gets the backup tool (2026-12-06)
     PROFILES[_p].append('BACKUP.APP')
@@ -124,6 +130,15 @@ CQ CQ CQ DE {CALL} {CALL} {CALL} PSE K
 {DX} DE {CALL} UR 599 599 QTH {LOC} BK
 TNX QSO 73 DE {CALL} SK
 RYRYRYRY THE QUICK BROWN FOX 0123456789
+"""
+
+DTMF_STARTER = """# DTMF.APP codes: * PIN CODE # sent from a handheld calls that code's webhook over the radio's WLAN.
+# One line per code; delete the # in front of a line to use it. http:// only (no TLS); optional body= and hours=7-23.
+# DTMF goes over the air IN THE CLEAR: lights and status pings only - never locks, alarms or garage doors.
+# The PIN goes in DTMF.KEY (4 digits on line 1, written by you); without it every command is refused.
+#code=21 name=Porch light on http=POST http://<server>:8123/api/webhook/porch_on
+#code=20 name=Porch light off http=POST http://<server>:8123/api/webhook/porch_off
+#code=7 name=Status ping http=GET http://<server>:1880/ping hours=7-23
 """
 
 FRNK_STARTER = """# FRANKEN-Verter settings (also edited by the SETUP screen: touch the FRANKEN title bar)
@@ -159,7 +174,7 @@ def write_cfgs(apps, names, a):
     """the settings and data files of the card (BICAT.CFG, FRNK.CFG, JT4.CFG, TXMEM.TXT, BEAST.CFG); their MANIFEST rows"""
     prof, rows = card_profile(a), []
     try:
-        cfg = {f: cfgwrite.render(prof, f) for f in ('BICAT.CFG', 'BEAST.CFG')}
+        cfg = {f: cfgwrite.render(prof, f) for f in ('BICAT.CFG', 'BEAST.CFG', 'DTMF.CFG')}
     except cfgwrite.CfgError as e:
         sys.exit(f'mkcard: {e}')
     with open(os.path.join(apps, 'BICAT.CFG'), 'wb') as f: f.write(cfg['BICAT.CFG'])
@@ -178,6 +193,12 @@ def write_cfgs(apps, names, a):
         if not os.path.exists(os.path.join(apps, 'BEAST.CFG')):
             with open(os.path.join(apps, 'BEAST.CFG'), 'wb') as f: f.write(cfg['BEAST.CFG'])
         rows.append(('BEAST.CFG', 'BillyBEAST settings (every key; your call comes from BICAT.CFG mycall=)'))
+    if 'DTMF.APP' in names:                              # the rules (the wizard's start values) and the code list starter
+        if not os.path.exists(os.path.join(apps, 'DTMF.CFG')):
+            with open(os.path.join(apps, 'DTMF.CFG'), 'wb') as f: f.write(cfg['DTMF.CFG'])
+        if not os.path.exists(os.path.join(apps, 'DTMF.TXT')):
+            with open(os.path.join(apps, 'DTMF.TXT'), 'w', newline='\r\n') as f: f.write(DTMF_STARTER)
+        rows += [('DTMF.CFG', 'DTMF rules (wrong PINs, lock, gaps, timeout)'), ('DTMF.TXT', 'DTMF codes (starter: every example commented out; no DTMF.KEY = disabled)')]
     rows.append(('FRNK.CFG', 'FRANKEN settings' + (' (given)' if a.frnk else ' (starter: set call / IDs in SETUP)')))
     return rows
 

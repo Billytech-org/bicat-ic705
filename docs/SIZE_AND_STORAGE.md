@@ -133,6 +133,17 @@ window +464 B, +16 relocations, file +516 B. The save's 64 B map-line buffer
 and `bc_build`'s 96 B are on the stack during a SETTINGS save only. BEAST.APP runs from the card, not the flash: the
 site release's random-RAM gate records (B-ICAT runtime, release/site_gates.json) are unchanged by it.
 
+**2026-12-24: BEAST OpenStreetMap credit + search distance fix (road navigation delivery, work/beastnav)**: the MAP
+shows "(c) OpenStreetMap contributors" whenever it draws ROADS.MAP vectors or a route line, the NAV page a credit row
+while a road route is active (the steps list gives up one row), and the place search lists true distances (the city /
+town rank score no longer reaches the list). Packer: `image 96292 + bss 860 = 97152 of 98304 B, 1532 relocs ...
+NAV.OVL 5468 of 6144 B, build d76d7c2c`: window **97,152 of 98,304 B, 1,152 B free** (main 96,976: image +176 B,
+bss +0), 1,532 relocations (+2), BEAST.APP file 102,484 B (+184); `NAV.OVL` 5,468 B (-24). Heap and stack unchanged
+(no buffer moved). Road navigation files on the card, per pack (apps/beast/nav/navpack.py, OSM data 2026-12-23):
+AL 152.9 MB, MS 97.1 MB, TN 155.7 MB, GA 211.9 MB, SE4 (all four, routed together) 607.8 MB (zip 284.2 MB); a pack is
+`ROUTE.NAV` + `SEARCH.NAV` + `ROADS.MAP` + `VOICE.PAK` (1.9 MB) + `NAVDATA.TXT` in `\IC-705\Apps\`, one pack per
+card. Sizes, limits and delivery: docs/BEAST_NAV_DELIVERY.md.
+
 Card: one folder per region `\IC-705\Apps\MAPS\<ID>\` (v3 estimates per state "Detail": 2.2-3.4 GB maps; US base
 option A ~7 GB). Apps get 4 file handles in all: BEAST keeps one map file open at a time.
 
@@ -147,6 +158,17 @@ overlay 112.5 KB `0x20810000`, speaker ring 8 KB `0x2082c400`, task stack 8 KB `
 
 **B-ICAT API 11 (2026-11-26)**: 46.1 KB code + 0.3 KB data + 37.9 KB bss = **84.3 KB of 88 KB** (recording ring
 16 -> 8 KB and the demo eye buffer 2.4 -> 0.8 KB freed 9.6 KB; digi.c, screen.c, civ.c built -Os).
+
+**FRANKEN2 2.3 (2026-12-24, the TH-D74 port: DMR mid-call colour code, `rxpol=`, YSF destination check, NXDN
+preamble, the caller's country, NXDN contacts)**: image 44,720 + bss 52,824 = **97,544 of 98,304 B** (760 B left;
+2.2 had 472). With the M17 / P25 terminator fix and the call-start frequency for LOG.CSV (+32 B code, +24 B bss:
+a frequency per mode): **97,600 B** (704 B left). +1,712 B code (country lookup `apps/common/dv_country.h` and its FRNKCC.BIN reader, NXDNID.BIN through
+the DMRID.BIN reader, the NXDN preamble, the receiver changes); room from two bss buffers moving to the stack of the
+functions that use them: FRNK.CFG's text (1,280 B, `cfg_load` / `cfg_save`; worst path SETUP > SAVE ~5.2 KB of the
+20 KB stack, not nested with the receive chain) and the eye samples (480 B, `draw`). docs/MEMORY_MOVES.md. Card:
+`FRNKCC.BIN` 3,832 B (`tools/mkfrankcc.py`; on the release card), `NXDNID.BIN` (`tools/mkdmrid.py` over RadioID's
+nxdn.csv, user-made: about 0.5 MB for the 20,800 records of 2026-12-22). LOG.CSV lines +3 B (country). RAM: the
+country answer is 3 B and a 4-byte key; the table is never in RAM (one or two 2-byte reads per new caller).
 
 **FRANKEN2 2.2 (2026-12-13, call setup / release frames, YSF FICH, deviation per mode)**: image 43,008 + bss 54,528
 = **97,536 of 98,304 B** (768 B left); with the NXDN standard fixes and the FRNK.CFG length check (2026-12-16)
@@ -549,6 +571,15 @@ full-screen, and the full screen borrows the module region. Card: `FDV700C.BIN` 
 public: provenance.json, owner decision pending), `FREEDV.CFG` (mode, ~10 B). Emulator CPU (SYSMON, app task): see
 the journal B11.
 
+**2026-12-24, FREEDV.APP: 700D / 700E acquisition low-pass 32 -> 48 taps (branch work/fdvfilt; filter check
+docs/research/WIDE_SCOPE_10MHZ.md 4.3 item 3):** **window 84,048 / 98,304** (was 84,280 for 0.4.1): image 67,612
+(-232 B: the init loop that computed the 32-tap Hann sinc with sin / cos is gone; the 48 Kaiser coefficients are a
+192 B const table `o7_lp[]` in the image) + bss 16,436 (same). **App heap unchanged**: `struct o7_rx` stays 27,600 B
+(host) because the coefficient array `lp[32]` (128 B) left the state and the delay lines `xr` / `xi` grew 32 -> 48
+(+128 B). CPU: +64,000 MAC / s (16 taps x I / Q x 2 kHz), see the journal.
+The acquisition rule that follows (journal B13: the +-1 / Tf neighbours only near the coarse estimate) adds 24 B
+of code: **window 84,072 / 98,304** (image 67,636 + bss 16,436). No buffer moved.
+
 **2026-12-08 / 2026-12-11, UI style (API 32 after the merge with main; docs/UI_STYLES.md):** QUICK MENU button,
 mode-box hold, `uistyle=`, probe `BICAT_F_UI`, loader return rule: +~0.6 KB of code; paid for by building
 **overlay.c** (B-ICAT task, 20 Hz) and **input.c** (panel task, once per touch / key read) as Thumb-2 (-1.6 KB).
@@ -646,3 +677,78 @@ made first.
 Heaps unchanged: `struct cw_rx` grows 2,476 -> 2,484 B (`w0`, `deb`) inside the wave-1 receiver union, whose size is
 set by `struct psk_rx` (3,648 B). No card files change. BBIT2 is now 16 B from its window: the next change there
 needs room made first (candidates: ABOUT / QR, `about.h`, still ARM; the other wave-1 modem steps as Thumb-2).
+
+**2026-12-24, SCOPE3D.APP (new; branch work/f8-scope3d; eight-features design F1 v1, audio source; no runtime change):**
+
+| App | before | after | change |
+|---|---|---|---|
+| SCOPE3D.APP | (new) | 35,436 text + 4,279 rodata + 20 data + 37,488 bss = **77,223** of 81,920 B (4,697 B left); file 40,780 B; classic 12 KB stack | the own ftx_* core, the renderer (`horizon3d.h`), sweeps (`s3d_spec.h`), labels, panel; the decoder work in bss |
+| SCOPE3D heap (t2exec=1) | (new) | **250,760** of 253,952 B: sweeps 31,636 + FFT 14,096 + channel 12,288 + 2 period buffers 192,736 | one period buffer (154,392 B) when the heap is smaller; under 154 KB: "needs t2exec=1" |
+| LAUNCH.APP | 25,124 + 17,032 = 42,156 of 98,304; file 26,764 B | 25,160 + 17,032 = **42,192**; file 26,812 B | +36 B (catalogue row) |
+
+Card: SCOPE3D.APP 40,780 B, SCOPE3D.BIC 2,492 B, SCOPE3D.CFG < 160 B (written only by its SAVE). Nothing moves in any
+other app; no runtime change (v2, the radio's own sweep, needs `scope_read` in runtime release RA).
+
+**2026-12-24, NIXIE v0.3, the MAP face (branch work/f8-mapscope; eight-features design F2 v1; no runtime change):**
+
+| App | before (image + bss = total of 98,304 B) | after | change |
+|---|---|---|---|
+| NIXIE.APP | 21,560 + 5,520 = **27,080**; file 22,436 B | 39,732 + 5,844 = **45,576** (52,728 B left); file 41,144 B | +18.5 KB: the map renderer (`nixie_map.c` 4.9 KB, -O2), the Sun and own double maths (`nxsun.h`, `nxmath.h`), the log readers and the time bisection (`nxlog.h`), the MAP face's loop; `nixie.c` now -Os (it was -O2) |
+| NIXIE heap | (none used) | `struct mapmem` **47,104** of 77,824 B: world map 24,576 + dots 1,024 x 20 = 20,480 + read buffer 2,048 | MAP off with a message if the heap is smaller |
+
+The design estimated +6-8 KB of code; the double-precision Sun, the five log formats and the -O2 pixel loop came to
+18.5 KB, which the 96 KB window holds easily. Card: `NIXWORLD.BIC` 10,268 B (tools/mkworld.py, Natural Earth 1:110m,
+480 x 240 CLUT8 + RLE, decoded row by row while shading, never whole); NIXIE.CFG grows by three keys (`maphours`,
+`mapmodes`, `utcoff`; the app's own save writes at most 717 B of the 1,023 its reader takes). The logs it reads are
+not changed or moved. Nothing moves in any other app.
+**2026-12-24, DTMF.APP and POTA.APP (new apps, branch work/f8-dtmfpota; the B-ICAT runtime is not changed).** Built
+with Arm GNU Toolchain 13.3.rel1, both big-stack (20 KB) apps in the 96 KB window:
+
+| App | image + bss = total of 98,304 B | heap | card files |
+|---|---|---|---|
+| DTMF.APP 1.0 | 17,844 + 13,924 = **31,768** (66,536 B left) | none | DTMF.APP, DTMF.BIC (2,578 B), DTMF.TXT (starter), DTMF.CFG (wizard, ~110 B), DTMF.KEY (user), DTMF.ACK (14 B) |
+| POTA.APP 1.0 | 24,996 + 12,508 = **37,504** (60,800 B left) | 52,800 of 77,824 B (600 contacts x 88 B) | POTA.APP, POTA.BIC (2,128 B), POTA.CFG (~120 B); LOGS\POTALOG.ADI (~310 B per contact), LOGS\Pyymmddx.ADI exports, LOGS\POTAEXP.TXT |
+| LAUNCH.APP | 25,124 + 17,036 = 42,160 -> 25,200 + 17,032 = **42,232** | | (two catalogue rows) |
+| LAUNCH.APP (merge of the SCOPE3D and DTMF / POTA lanes, 2026-12-24) | 25,236 + 17,036 = **42,272** of 98,304; file 26,912 B | | three catalogue rows |
+| LAUNCH.APP (after the MAIL merge, 2026-12-24) | 25,828 + 17,044 = **42,872** of 98,304; file 27532 B | | four catalogue rows, unread badge |
+
+The design estimated a 12-14 KB classic-stack window for DTMF; it became a big-stack app (20 KB stack) so its full view
+and ABOUT (QR code) can open, as POCSAG does. Runtime limits met on the way: B-ICAT's file service takes one folder
+level under `LOGS` and names of 12 characters, so the POTA export cannot be `LOGS\POTA\<call>@<park>-<date>.adi`
+(the design's name): 8.3 names plus the index file instead.
+
+**2026-12-24, MAIL.APP (new; branch work/f8-mail; design docs/superpowers/specs/2026-12-24-eight-features-design.md F3 / F7 v1):**
+
+| App | before | after | change |
+|---|---|---|---|
+| MAIL.APP (new) | - | 39,204 + 7,124 = **46,328** of 98,304 (51,976 B left); file 41,384 B | big-stack (20 KB), full screen; Thumb-2 -Os; BEAST's afsk1200.h / aprs_tx.h, ax25.h, mailstore.h, b2f.h, lzhuf.h, md5.h, osk.h, about.h; gfx through B-ICAT's table (API 26) |
+| LAUNCH.APP | 25,124 + 17,036 = **42,160**; file 26,764 B | 25,716 + 17,044 = **42,760**; file 27,384 B | +592 B code, +8 B bss: the MAIL tile (catalogue row) and its unread badge (reads `LOGS\MAILNEW.TXT`) |
+| BEAST.APP | unchanged, byte for byte | | `afsk1200.h` gained the `BM_MINFRAME` knob (default 18 as before; MAIL sets 17) |
+
+MAIL's heap (77,824 B = 96 KB carve - 20 KB stack), `struct db` **68,424 B** (9,400 B left; a `_Static_assert` keeps
+4 KB free):
+
+| Part | Bytes | Note |
+|---|---|---|
+| union: AFSK receiver `struct bm_modem` (9 slicers) / Winlink session buffers | 34,020 | the session's buffers are LZHUF state 4,394 + plain message 16,384 (`UMAX`) + compressed 13,242 (`CMAX`); the receiver stops while a Winlink session runs and starts fresh after it |
+| mail index `struct ms_store` (150 messages x 76 B) | 11,432 | `MS_MAX` 150; Mid, date, from, subject, folder, flags, offset, length |
+| reader buffer | 6,144 | the first 6 KB of a message are shown |
+| AX.25 link `struct ax25_link` | 4,288 | 8 x 256 B retransmission buffers + 2 KB send queue |
+| terminal 48 x 60, monitor 40 x 78 (+ kinds) | 6,040 | |
+| compose (To 64, Subject 64, text 2,048) | 2,188 | |
+| Winlink session `struct wl_run` | 1,576 | B2F state, 512 B receive buffer |
+| scratch 1,024, TX audio 512, frame 342, session log 9 x 64, classifier 200, counters | ~2,730 | |
+
+Winlink limits that follow: a message of more than 16,384 B (plain) or 13,242 B (compressed) is left on the server
+(answer `=`, "too big for MAIL"); MAIL never answers `-` for mail it did not get.
+
+Card files (all in `\IC-705\Apps`; the runtime lets an app open only that folder and one level of `LOGS\`, and an app
+cannot delete or rename, so the design's `MAIL\IN`, `MAIL\OUT`, `MAIL\SENT` folders became one log file):
+
+| File | Size | Written |
+|---|---|---|
+| `LOGS\MAILA.DAT` / `LOGS\MAILB.DAT` | messages + change records; one is current, the other empty | each message received / composed (append), each read / delete / move (a 20-30 B record); copied into the twin when over half is deleted mail (and > 16 KB) |
+| `LOGS\MAILNEW.TXT` | 3-5 B | the unread count, when it changes (for the launcher's badge) |
+| `MAIL.CFG` | ~250 B (reader: 511) | SETUP > SAVE, connect (the BBS call) |
+| `MAIL.KEY` | the user's own (reader: 79) | never by MAIL; the site wizard or the user |
+| `MAIL.APP` 41,384 B, `MAIL.BIC` 2,318 B | | the release |

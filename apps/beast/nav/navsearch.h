@@ -218,7 +218,7 @@ NAV_OVL static int ns_query(struct nsearch *s, const char *q, int32_t mla, int32
             G[k].dist_m = ns_dist(ala, alo, la, lo); ns_keep(hits, &n, maxh, &G[k]);
         }
     } else n = 0, ns_scan(s, sk, 0x3eu, ala, alo, hits, &n, maxh, 800);
-    if (anchored) for (int k = 0; k < n; k++) hits[k].dist_m = ns_dist(mla, mlo, hits[k].lat, hits[k].lon);
+    for (int k = 0; k < n; k++) hits[k].dist_m = ns_dist(mla, mlo, hits[k].lat, hits[k].lon);   /* from you: not the anchor, not the rank score */
 texts:
     for (int k = 0; k < n; k++) {                    /* display line: "123 " + text */
         uint32_t off = *(uint32_t *)(void *)hits[k].text; char *o = hits[k].text; int at = 0;

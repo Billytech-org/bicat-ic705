@@ -77,7 +77,7 @@ export async function writeCard(w: W) {
             await putChecked(d, name + '.NEW', f.data, `${dirPath}/${name}.NEW`, say);
             data = latin1Bytes(kept);
             const kv = isCfg ? Object.entries(keepValues(w.schema!, w.profile, name)) : [];
-            say(`kept your ${name}; ` + (kv.length ? `set in it: ${kv.map(([k, v]) => `${k}=${k === 'passcode' ? '•••••' : v}`).join(', ')}`
+            say(`kept your ${name}; ` + (kv.length ? `set in it: ${kv.map(([k, v]) => `${k}=${w.schema!.files[name].keys.find(x => x.key === k)?.secret ? '•••••' : v}`).join(', ')}`
               : 'nothing set in it') + `; the new one is ${name}.NEW`);
           }
         }

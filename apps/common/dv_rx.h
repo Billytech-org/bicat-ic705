@@ -74,12 +74,19 @@ struct dv_mrx {
     float thr_hunt, thr_lock; int maxerr_hunt, maxerr_lock;
     float best_q; double best_t; struct dv_corr best_c; int best_var, best_e;  /* flywheel window search       */
     int pol;                     /* +1 normal (+3 = negative sample), -1 inverted, 0 unknown                       */
+    int pol_fixed;               /* polarity as CONFIGURATION (dv_rx_set_pol): 0 infer (DMR from a data burst, M17
+                                  * from the LSF), +1 / -1 pinned. A discriminator's polarity is hardware; DMR's and
+                                  * M17's sync words are each other's negation, so a call joined after its header (no
+                                  * data burst, no LSF) cannot be told from its inverse (TH-D74 FrankenVerter R1,
+                                  * 7ac5351, 2026-12-14: pinned, a mid-call join decodes; inferred, nothing).       */
     float *cap;                  /* this mode's capture buffer (sized to its longest frame, in struct dv_rx)      */
     struct dv_counters cnt;
     /* call */
     int call_active, bad_pend; struct dv_callrec call; long last_good; int id_known;
     /* mode extras */
     int dmr_seq, dmr_cc, dmr_vsf, dmr_blocks, dmr_try;
+    int dmr_cc_ok;               /* dmr_cc is this call's: from a data burst, or from the first clean EMB after a lock */
+                                 /* taken on voice burst A (a call joined mid-way carries no data burst at all)       */
     int dmr_bs, dmr_tc, dmr_tcn, dmr_slot;      /* base-station sync seen; CACH TC votes; the slot they gave     */
     int dmr_hold; struct dv_frame dmr_holdf; uint8_t dmr_holdbits[264];   /* LC header whose RS failed      */ uint8_t dmr_frag[4][32]; int dmr_nfrag;
     int p25_nac;
@@ -196,7 +203,7 @@ static inline void dv__emit(struct dv_rx *r, struct dv_mrx *m, struct dv_frame *
 /* ---------------------------------------------------------------- mode definitions */
 static inline void dv__mrx_setup(struct dv_mrx *m, int mode)
 {
-    m->mode = mode; m->pol = 0; m->maxmiss = 3;
+    m->mode = mode; m->pol = m->pol_fixed; m->maxmiss = 3;
     switch (mode) {
     case DV_MODE_DMR:
         m->sps = 5; m->nsync = 2; m->sync_pos = 54;
@@ -328,7 +335,7 @@ static inline int dv__dmr_frame(struct dv_rx *r, struct dv_mrx *m, long n24)
             if (dt == DMR_DT_RATE12 || dt == DMR_DT_RATE34 || dt == DMR_DT_RATE1) { if (m->dmr_blocks <= 0) ok = 0; else m->dmr_blocks--; }
         }
         if (!ok) return m->locked ? 0 : -1;
-        if (!m->locked) m->dmr_cc = cc;
+        if (!m->locked) { m->dmr_cc = cc; m->dmr_cc_ok = 1; }
         if (m->pol == 0) m->pol = 1;                              /* a data burst validated: polarity known       */
         f.has |= DV_F_SYNC | DV_F_DT | DV_F_CC; f.sync = 2; f.dt = dt; f.cc = cc;
         m->dmr_cc = cc; m->dmr_seq = -1; m->dmr_vsf = 0;
@@ -351,6 +358,7 @@ static inline int dv__dmr_frame(struct dv_rx *r, struct dv_mrx *m, long n24)
     if (dv__inner_pct(m, 0, 54) < 20 || dv__inner_pct(m, 78, 54) < 20) return m->locked ? 0 : -1;  /* binary FSK */
     if (dv <= 8 && dv < dd) {                                      /* voice burst A                                 */
         if ((m->pol == 0 || m->dmr_try) && !m->locked) return -1;   /* polarity unknown: wait for a data burst    */
+        if (!m->locked) m->dmr_cc_ok = 0;   /* joined mid-call: no data burst, so this call's colour code is unknown */
         f.has |= DV_F_SYNC; f.sync = 1; m->dmr_seq = 0; m->dmr_vsf = 1; m->dmr_nfrag = 0;
         m->dmr_bs = bsv; dv__dmr_slot(r, m, &f);
         dv__emit(r, m, &f, 264);
@@ -363,6 +371,10 @@ static inline int dv__dmr_frame(struct dv_rx *r, struct dv_mrx *m, long n24)
     int seq = ++m->dmr_seq;
     int cc, pi, lcss, e;
     e = dmr_emb_get(b, &cc, &pi, &lcss);
+    /* A call joined mid-way had no data burst, so dmr_cc was the LAST call's (or none) and every burst B-F failed the
+     * check below: received clean, thrown away, one burst in six kept. Learn it from the first EMB that needs no
+     * correction; it rides the flywheel of a voice sync (TH-D74 FrankenVerter a766259, 2026-12-18). */
+    if (!m->dmr_cc_ok) { if (e != 0) return 0; m->dmr_cc = cc; m->dmr_cc_ok = 1; }
     if (e == 3 && cc == m->dmr_cc) e = 2;                           /* 3 corrected, but the colour code agrees       */
 #ifdef DV_DEBUG
     fprintf(stderr, "dmr emb t0=%.1f seq=%d e=%d cc=%d want %d a=%.1f b=%.1f\n", m->t0, seq, e, cc, m->dmr_cc, m->a, m->b);
@@ -511,6 +523,22 @@ static inline int dv__nxdn_frame(struct dv_rx *r, struct dv_mrx *m, long n24)
 }
 
 static inline void dv__trim(char *s) { int n = 0; while (s[n]) n++; while (n && s[n - 1] == ' ') s[--n] = 0; }
+/* a NAMED call sign? A-Z, 0-9, '-', '/' and spaces, with '*' as the all-call wildcard, and at least one character
+ * that is neither. A hotspot writes bytes of its own into the YSF destination of frames it puts on the air while the
+ * source in the same FEC block decodes perfectly (TH-D74 FrankenVerter ecf3f7b, 2026-12-17: "*****FAbmm" under a good
+ * call sign). 0 = no named destination, which is also the all-star CQ field: the caller shows its broadcast name. The
+ * source is never checked: it is the field the operator needs, and it has been right in every frame measured. */
+static int dv__call_ok(const char *s)
+{
+    int named = 0;
+    for (int i = 0; i < 10 && s[i]; i++) {
+        char c = s[i];
+        if (c == '*' || c == ' ') continue;
+        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '/')) return 0;
+        named = 1;
+    }
+    return named;
+}
 static inline int dv__ysf_frame(struct dv_rx *r, struct dv_mrx *m, long n24)
 {
     dv__bits(r, m, 480);
@@ -529,6 +557,7 @@ static inline int dv__ysf_frame(struct dv_rx *r, struct dv_mrx *m, long n24)
         if (ok) {
             for (int i = 0; i < 10; i++) { dc[i] = (char)d[i]; sc[i] = (char)d[10 + i]; }
             dc[10] = sc[10] = 0; dv__trim(dc); dv__trim(sc);
+            if (!dv__call_ok(dc)) dc[0] = 0;               /* not a call sign: the caller's broadcast name     */
             f.has |= DV_F_CALLS; dv__strcpy(f.src_call, sc, 12); dv__strcpy(f.dst_call, dc, 12); haveid = 1;
         }
     }
@@ -613,6 +642,15 @@ static inline void dv_rx_init(struct dv_rx *r, int rate)
     r->m[0].cap = r->cap_dmr; r->m[1].cap = r->cap_p25; r->m[2].cap = r->cap_nxdn; r->m[3].cap = r->cap_ysf; r->m[4].cap = r->cap_m17;
     r->enabled = 31; r->call_timeout_ms = 1500;
     dv_golay24_init(); p25_init();
+}
+
+/* pin the receive polarity of the two modes whose sync words are each other's negation (DMR, M17): +1 normal (+3 =
+ * negative sample, the golden convention), -1 inverted, 0 infer (the default). The other three modes read it from
+ * the sign of their sync fit, which is unambiguous for them. */
+static inline void dv_rx_set_pol(struct dv_rx *r, int pol)
+{
+    r->m[DV_MODE_DMR - 1].pol_fixed = r->m[DV_MODE_DMR - 1].pol = pol;
+    r->m[DV_MODE_M17 - 1].pol_fixed = r->m[DV_MODE_M17 - 1].pol = pol;
 }
 
 /* start capturing a frame whose symbol 0 is at t0 */
@@ -728,6 +766,11 @@ static inline void dv__mode_sample(struct dv_rx *r, struct dv_mrx *m)
 #endif
                 if (duid == P25_DUID_HDU) len = 396; else if (duid == P25_DUID_LDU1 || duid == P25_DUID_LDU2) len = 864;
                 else if (duid == P25_DUID_TDU) len = 72; else if (duid == P25_DUID_TDULC) len = 216;
+                /* A terminator (TDU / TDULC) only ends a call this receiver is locked in: P25 never starts with one.
+                 * Unlocked, M17's end-of-transmission frame (0x555D for a whole frame) passed the hunt and its NID
+                 * decoded within 6 errors as NAC FFF DUID 15, so every M17 call ended in a false P25 frame that took
+                 * the screen over (2026-12-24, apps/franken2/test/fkhost.c). */
+                if (!m->locked && (duid == P25_DUID_TDU || duid == P25_DUID_TDULC)) len = 0;
                 if (e > lim || !len || (m->locked && nac != m->p25_nac && e > 4)) {
                     m->capturing = 0; dv__frame_done(r, m, m->locked ? 0 : -1, r->fe.n);
                     if (m->locked) { m->frame_syms = 864; m->t_expect = m->t0 + 864.0 * m->sps; }
@@ -745,17 +788,17 @@ static inline void dv__mode_sample(struct dv_rx *r, struct dv_mrx *m)
             long n24 = r->fe.n;
             switch (m->mode) {
             case DV_MODE_DMR: m->frame_syms = 288; res = dv__dmr_frame(r, m, n24);
-                if (res < 0 && m->pol == 0) { m->a = -m->a; m->pol = -1; m->dmr_try = 1; res = dv__dmr_frame(r, m, n24); m->dmr_try = 0; if (res < 0) { m->pol = 0; m->a = -m->a; } }
+                if (res < 0 && m->pol == 0 && !m->pol_fixed) { m->a = -m->a; m->pol = -1; m->dmr_try = 1; res = dv__dmr_frame(r, m, n24); m->dmr_try = 0; if (res < 0) { m->pol = 0; m->a = -m->a; } }
                 break;
             case DV_MODE_M17: m->frame_syms = 192; res = dv__m17_frame(r, m, n24);
-                if (res < 0 && !m->locked) { m->a = -m->a; res = dv__m17_frame(r, m, n24); }
+                if (res < 0 && !m->locked && !m->pol_fixed) { m->a = -m->a; res = dv__m17_frame(r, m, n24); }
                 break;
             case DV_MODE_P25: res = dv__p25_frame(r, m, n24, m->variant); break;
             case DV_MODE_NXDN: m->frame_syms = 192; res = dv__nxdn_frame(r, m, n24); break;
             case DV_MODE_YSF: m->frame_syms = 480; res = dv__ysf_frame(r, m, n24); break;
             default: res = -1; break;
             }
-            if (res > 0 && m->mode != DV_MODE_DMR) m->pol = m->a < 0 ? 1 : -1;
+            if (res > 0 && m->mode != DV_MODE_DMR && !m->pol_fixed) m->pol = m->a < 0 ? 1 : -1;
             dv__frame_done(r, m, res, n24);
         }
         if (m->capturing) return;
@@ -788,6 +831,13 @@ static inline void dv__mode_sample(struct dv_rx *r, struct dv_mrx *m)
                 if (dd > 0.5) dd = 0.5;
                 if (dd < -0.5) dd = -0.5;
                 t0 = m->best_t + dd - (double)((m->sync_pos + m->sy[0].L - 1) * sps);
+                /* NOT re-anchored for DMR / M17 (kept as before). The TH-D74 FrankenVerter does (R2, 7ac5351: a level
+                 * step 306 -> 324 frames on its off-air fixture). Measured here 2026-12-24 on the golden set and
+                 * apps/franken2/test/fkhost.c: the full re-anchor gives a -7 dB step 120 of 120 DMR bursts (114 now)
+                 * but two false decodes at C/N 4-5 dB (24k dmr_cn04, m17_cn05) and DMR BER +0.01 at C/N 4, which the
+                 * golden check refuses; gated on the fit (rho2, sync errors <= 1) the false decodes stay, and a
+                 * 4-deep average (k 0.25) removes them but recovers nothing of the step. A DMR call keeps the
+                 * decision-directed dv__levels_refine only. docs/FRANKEN_TH-D74_PORT_20261224.md, item R2. */
                 if (m->mode != DV_MODE_DMR && m->mode != DV_MODE_M17) { a = c.a; b = c.b; }
                 var = m->best_var;
             }

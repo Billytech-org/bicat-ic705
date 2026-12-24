@@ -70,9 +70,11 @@ APPS = [
     ('jt4', 'JT4', 'weak', ['JT4.APP', 'JT4.BIC'], 'jt4', False, False),
     ('pi4', 'PI4', 'weak', ['PI4.APP', 'PI4.BIC'], 'pi4', False, False),
     ('js8', 'JS8', 'weak', ['JS8.APP', 'JS8.BIC'], 'js8', True, False),
+    ('scope3d', 'SCOPE3D 3D scope', 'weak', ['SCOPE3D.APP', 'SCOPE3D.BIC'], None, False, False),
     ('bbit2', 'B-BIT 2', 'keyboard', ['BBIT2.APP', 'BBIT2.BIC'], 'bbit', True, False),
     ('cwdx', 'CWDX', 'keyboard', ['CWDX.APP', 'CWDX.BIC', 'CWDXSET.APP', 'CWNN.BIN'], 'cwdx', True, False),
     ('hell', 'HELL', 'keyboard', ['HELL.APP', 'HELL.BIC'], 'hell', False, False),
+    ('mail', 'MAIL (packet mailbox, Winlink)', 'keyboard', ['MAIL.APP', 'MAIL.BIC'], 'mail', False, False),
     ('sstv', 'SSTV', 'pictures', ['SSTV.APP', 'SSTV.BIC'], 'sstv', True, False),
     ('sstvcards', 'SSTV picture cards (5 x 240 KB)', 'pictures', ['SSTV1.BMP', 'SSTV2.BMP', 'SSTV3.BMP', 'SSTV4.BMP', 'SSTV5.BMP'], None, True, False),
     ('wefax', 'WEFAX', 'pictures', ['WEFAX.APP', 'WEFAX.BIC'], 'wefax', True, False),
@@ -81,10 +83,14 @@ APPS = [
     ('acars', 'ACARS', 'receive', ['ACARS.APP', 'ACARS.BIC'], 'acars', False, False),
     ('freedv', 'FreeDV', 'voice', ['FREEDV.APP'], 'freedv', False, False),
     # FRANKEN-Verter 2 (owner 2026-12-18): no AMBE+2 (VOXIMBE.MOD = IMBE + Codec 2), transmit behind tx=1
-    ('franken', 'FRANKEN-Verter', 'voice', ['FRANKEN.APP', 'FRANKEN.BIC', 'VOXIMBE.MOD', 'FRNK.CFG', 'FRANKLOG.BIC', 'FRNK.BIC',
+    ('franken', 'FRANKEN-Verter', 'voice', ['FRANKEN.APP', 'FRANKEN.BIC', 'VOXIMBE.MOD', 'FRNK.CFG', 'FRANKLOG.BIC', 'FRNK.BIC', 'FRNKCC.BIN',
                                             'DMR.BIC', 'P25.BIC', 'NXDN.BIC', 'YSF.BIC', 'M17.BIC', 'DSTAR.BIC'], 'franken', False, False),
     ('sysmon', 'SYSMON', 'tools', ['SYSMON.APP', 'SYSMON.BIC'], 'sysmon', True, False),
-    ('nixie', 'NIXIE clock', 'tools', ['NIXIE.APP', 'NIXIE.BIC'], 'nixie', True, False),
+    ('nixie', 'NIXIE clock', 'tools', ['NIXIE.APP', 'NIXIE.BIC', 'NIXWORLD.BIC'], 'nixie', True, False),
+    # 2026-12-24 (work/f8-dtmfpota): not ticked by default - DTMF is clear text on the air (the page and the manual say
+    # so); POTA needs the full screen (t2exec=1). DTMF.CFG is the wizard's (cfgschema), DTMF.TXT the starter code list.
+    ('dtmf', 'DTMF automation', 'tools', ['DTMF.APP', 'DTMF.BIC', 'DTMF.TXT'], 'dtmf', False, False),
+    ('pota', 'POTA log', 'tools', ['POTA.APP', 'POTA.BIC'], 'pota', False, False),
 ]
 # Apps from outside the own-code release (owner 2026-12-18: "include the BillyBEAST as an option"). Built here from
 # main's committed tree (git archive HEAD, never uncommitted work) with their own licence shown on the page.
@@ -109,7 +115,8 @@ CREDITS = {'beast': [
     ['aprs.fi APRS symbol set by Heikki Hannikainen OH7LZB (SYMAPRS.PAK; sources and terms in SYMAPRS.TXT)', 'https://github.com/hessu/aprs-symbols'],
     ['APRS device identification list by OH7LZB / aprs.fi, CC BY-SA 2.0 (BEASTDEV.TXT)', 'https://github.com/aprsorg/aprs-deviceid']]}
 # apps that need BICAT.CFG t2exec=1 (module region) for the part named; the page warns when one is ticked and t2exec is off
-NEEDS_T2 = {'franken': 'voice (VOXIMBE.MOD)', 'beast': 'its full screen: without it BillyBEAST does not open'}
+NEEDS_T2 = {'franken': 'voice (VOXIMBE.MOD)', 'scope3d': 'its decoder heap: without it SCOPE3D only says "needs t2exec=1"', 'beast': 'its full screen: without it BillyBEAST does not open',
+            'pota': 'its full screen: without it POTA does not open'}
 APRSFI = '<work>/research_thirdparty/aprs_symbols/hessu'
 TC = '<work>/tools/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin'
 

@@ -42,7 +42,7 @@ export default function Step7Write({ w }: { w: W }) {
           {diffs.length === 0 && <p className="text-white/40">none</p>}
           {diffs.map(([f, d]) => (
             <p key={f} className="text-xs text-white/60"><b className="text-white/80">{f}</b>{' '}
-              {d.map(([k, v]) => `${k}=${k === 'passcode' ? '•••••' : v}`).join('  ')}</p>
+              {d.map(([k, v]) => `${k}=${schema.files[f].keys.find(x => x.key === k)?.secret ? '•••••' : v}`).join('  ')}</p>
           ))}
           {!txOn(schema, w.profile) && w.cfgFiles.some(f => schema.files[f].keys.some(k => k.cls === 'auto')) && (
             <p className="text-xs text-amber-200 mt-1" data-testid="txoff">The settings that make an app transmit by itself
@@ -99,7 +99,7 @@ export default function Step7Write({ w }: { w: W }) {
         Best: a small card (32 GB or less), freshly formatted in the radio (MENU › SET › SD Card › Format, FAT32). Copy
         your backups off it first: formatting erases them.
       </p>
-      <p className="text-xs text-amber-200/80 mt-1" data-testid="passnote">SETUP.JSON holds your APRS-IS passcode. Don't post it when asking for help.</p>
+      <p className="text-xs text-amber-200/80 mt-1" data-testid="passnote">SETUP.JSON holds your APRS-IS passcode{w.cfgFiles.includes('MAIL.KEY') ? ' and your Winlink password (also in MAIL.KEY on the card)' : ''}. Don't post them when asking for help.</p>
       {w.log.length > 0 && <pre className="mt-3 text-xs bg-black/30 rounded p-3 whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="log">{w.log.join('\n')}</pre>}
     </section>
   );

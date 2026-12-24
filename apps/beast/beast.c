@@ -121,7 +121,7 @@ static int nav_to_text(const char *t);
 static int voice_on;                                               /* NAV voice prompts (voice= in BEAST.CFG) */
 static int x_pos(int32_t *la, int32_t *lo); static int x_home(int32_t *la, int32_t *lo); static int parse_deg(const char *s, int32_t *v);
 static char *put_deg(char *p, int32_t v); static int dg_n;                                    /* beastx.h (APRS extras); dg_f: D->dg_f_ */
-static void draw(void); static void rt_sim_step(void); static int rt_sim_on(void); static void rt_map_draw(void); static int rt_road_on(void); static int rd_draw(void);
+static void draw(void); static void rt_sim_step(void); static int rt_sim_on(void); static void rt_map_draw(void); static int rt_road_on(void); static int rd_draw(void); static void osm_credit(void);
 static void rt_cline(int x0, int y0, int x1, int y1, gfx_px c); static float nav_cos(float x);
 static int mflt; static uint8_t mlist[ROWS];                         /* GPX export result; MSG filter: 1 = bulletins */
 
@@ -1349,6 +1349,7 @@ static void draw_map(void)
     if (tap_e != -32768 && icap_ticks() - tap_t < 15000) { char g[40], *q = ps(g, "ground "); q = pi(q, tap_e); q = ps(q, " m  "); q = pi(q, (int32_t)(tap_e * 3.28084f)); ps(q, " ft");
         int w = gfx_text_w(g, GFX_FONT_S); gfx_fill(&S, 0, MAP_Y, w + 8, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, 4, MAP_Y, g, GFX_FONT_S, C_TXT); }
     if (!my_fix) { gfx_fill(&S, 0, MAP_Y + MAP_H - 16, 8 * 11 + 8, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, 4, MAP_Y + MAP_H - 16, "no GPS lock", GFX_FONT_S, C_ACC); }
+    if (vec || rt_road_on()) osm_credit();                         /* ODbL: road data from the card is on the map */
     p = ps(t, MAPN[MP.layer]); p = ps(p, " z"); p = pu(p, (uint32_t)MP.z); if (!have && MP.layer != 4) ps(p, vec ? " roads" : " (none)"); else if (vec && MP.layer != 4) p = ps(p, (MP.roads & 1) ? "+roads" : " roads");
     if (cfg_ms && have) { while (*p) p++; p = ps(p, " "); p = pu(p, map_ms); ps(p, "ms"); }
     gfx_fill(&S, W - 8 * 16 - 4, MAP_Y, 8 * 16 + 4, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, W - 8 * 16, MAP_Y, t, GFX_FONT_S, C_TXT);

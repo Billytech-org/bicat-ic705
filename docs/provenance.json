@@ -149,16 +149,17 @@
   },
   {
    "path": "apps/beast/afsk1200.h",
-   "lines": 326,
+   "lines": 330,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
    "holder": "Billy G. Alexander (no notice in file)",
    "upstream": "",
    "evidence": "SPDX-License-Identifier: MIT */",
-   "note": "",
+   "note": "BM_MINFRAME knob 2026-12-24 (default 18: BEAST.APP unchanged byte for byte; MAIL sets 17)",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "MAIL"
    ],
    "public_blocker": false
   },
@@ -188,7 +189,8 @@
    "evidence": "Header-only, freestanding. SPDX-License-Identifier: MIT */",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "MAIL"
    ],
    "public_blocker": false
   },
@@ -783,6 +785,21 @@
    "public_blocker": false
   },
   {
+   "path": "apps/common/adifrd.h",
+   "lines": 58,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: streaming ADIF reader. Source: ADIF 3.1.4 (adif.org, ADI file format)",
+   "note": "",
+   "linked_into": [
+    "POTA"
+   ],
+   "public_blocker": false
+  },
+  {
    "path": "apps/common/autoseq.h",
    "lines": 800,
    "kind": "source",
@@ -799,6 +816,36 @@
     "JT4",
     "JS8",
     "AUTOSET"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dtmf.h",
+   "lines": 276,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 (work/f8-dtmfpota): DTMF Goertzel detector + * PIN CODE # rules. Sources: ITU-T Q.23 / Q.24 (DTMF frequencies, timing, twist); G. Goertzel, Amer. Math. Monthly 65 (1958)",
+   "note": "",
+   "linked_into": [
+    "DTMF"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/httpmsg.h",
+   "lines": 109,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: HTTP/1.1 client messages. Sources: RFC 9110 / RFC 9112 (HTTP semantics, HTTP/1.1 message syntax); RFC 3986 section 3 (URI)",
+   "note": "",
+   "linked_into": [
+    "DTMF"
    ],
    "public_blocker": false
   },
@@ -897,6 +944,21 @@
     "SSTV",
     "WEFAX",
     "ACARS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/secret.h",
+   "lines": 34,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: PIN parse, constant-time compare, wipe (no algorithm source)",
+   "note": "",
+   "linked_into": [
+    "DTMF"
    ],
    "public_blocker": false
   },
@@ -1414,6 +1476,112 @@
    "public_blocker": false
   },
   {
+   "path": "apps/dtmf/build.sh",
+   "lines": 21,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-24 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/dtmf.c",
+   "lines": 249,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: DTMF.APP. Sources: ITU-T Q.23 / Q.24 (DTMF frequencies, timing, twist); G. Goertzel, Amer. Math. Monthly 65 (1958); RFC 9110 / RFC 9112 (HTTP semantics, HTTP/1.1 message syntax); RFC 3986 section 3 (URI)",
+   "note": "",
+   "linked_into": [
+    "DTMF"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/dtmf_wav.c",
+   "lines": 18,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own golden runner 2026-12-24 (apps/common/dtmf.h over a WAV)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/mkdtmfwav.py",
+   "lines": 52,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test-signal generator 2026-12-24 (ITU-T Q.23 tones; CW ID of the test call N0TEST)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/run_tests.sh",
+   "lines": 35,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-24",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/t_dtmf.c",
+   "lines": 295,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-24: test signals per ITU-T Q.23 / Q.24",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/t_http_live.c",
+   "lines": 28,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-24 (RFC 9110 / RFC 9112 (HTTP semantics, HTTP/1.1 message syntax); RFC 3986 section 3 (URI))",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/webhook_server.py",
+   "lines": 30,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test server 2026-12-24 (Python http.server)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
    "path": "apps/ft4/build.sh",
    "lines": 20,
    "kind": "build/tool",
@@ -1512,7 +1680,7 @@
   },
   {
    "path": "apps/launch/launch.c",
-   "lines": 673,
+   "lines": 707,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
@@ -1555,7 +1723,7 @@
   },
   {
    "path": "apps/nixie/build.sh",
-   "lines": 17,
+   "lines": 18,
    "kind": "build/tool",
    "origin": "own",
    "licence": "none stated",
@@ -1609,7 +1777,7 @@
   },
   {
    "path": "apps/nixie/nixie.c",
-   "lines": 229,
+   "lines": 425,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
@@ -1702,6 +1870,88 @@
    "holder": "Billy G. Alexander (no notice in file)",
    "upstream": "",
    "evidence": "host: ../../common/pocsag.h on a WAV (24 kHz mono)   pghost in.wav */",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pota/build.sh",
+   "lines": 21,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-24 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pota/pota.c",
+   "lines": 345,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: POTA.APP. Sources: ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app). No park list shipped (owner decision D15)",
+   "note": "",
+   "linked_into": [
+    "POTA"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pota/potalog.h",
+   "lines": 540,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: POTA log, dupes, counter, FT pick-up, export. Sources: ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app)",
+   "note": "",
+   "linked_into": [
+    "POTA"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pota/test/adif_check.py",
+   "lines": 125,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own second ADIF reader 2026-12-24 (ADIF 3.1.4 field definitions)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pota/test/run_tests.sh",
+   "lines": 11,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-24",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/pota/test/t_pota.c",
+   "lines": 355,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-24 (ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app))",
    "note": "",
    "linked_into": [],
    "public_blocker": false
@@ -3397,14 +3647,14 @@
   },
   {
    "path": "apps/common/dv_rx.h",
-   "lines": 852,
+   "lines": 902,
    "kind": "source",
    "origin": "own",
    "licence": "none stated",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: DMR mid-call colour code (a766259), receive polarity as configuration (7ac5351 R1), YSF destination check (ecf3f7b); reimplemented",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3427,14 +3677,14 @@
   },
   {
    "path": "apps/common/dv_tx.h",
-   "lines": 365,
+   "lines": 377,
    "kind": "source",
    "origin": "own",
    "licence": "none stated",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: NXDN preamble (9ad6a4a); reimplemented",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3472,14 +3722,14 @@
   },
   {
    "path": "apps/franken2/franken2.c",
-   "lines": 790,
+   "lines": 862,
    "kind": "source",
    "origin": "own",
    "licence": "none stated",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: rxpol=, NXDNID.BIN (edff051), the caller's country (49f471c, 1c9e41b); reimplemented",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -5460,20 +5710,20 @@
   },
   {
    "path": "apps/franken2/test/fkhost.c",
-   "lines": 495,
+   "lines": 715,
    "kind": "test",
    "origin": "own",
    "licence": "none stated",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "written 2026-12-09 (FRANKEN2 2.1, docs/rewrite/franken.md)",
-   "note": "",
+   "note": "2026-12-24: TH-D74 port cases added (own)",
    "linked_into": [],
    "public_blocker": false
   },
   {
    "path": "apps/franken2/test/fkhost.sh",
-   "lines": 7,
+   "lines": 29,
    "kind": "test",
    "origin": "own",
    "licence": "none stated",
@@ -5552,15 +5802,28 @@
    "public_blocker": false
   },
   {
+   "path": "tests/cfgschema/host/dtmf_read.c",
+   "lines": 17,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host reader 2026-12-24 (apps/common/dtmf.h dt_rules_init on the PC)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
    "path": "tools/cfgschema.py",
-   "lines": 714,
+   "lines": 725,
    "kind": "build/tool",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander",
    "upstream": "",
    "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
-   "note": "the settings schema: every key of the 15 card settings files",
+   "note": "the settings schema: every key of the 15 card settings files; 2026-12-24: FRNK.CFG rxpol, data files NXDNID.BIN / FRNKCC.BIN",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5579,7 +5842,7 @@
   },
   {
    "path": "tests/cfgschema/test_schema.py",
-   "lines": 813,
+   "lines": 875,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5657,7 +5920,7 @@
   },
   {
    "path": "tests/cfgschema/profiles.py",
-   "lines": 63,
+   "lines": 69,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5683,7 +5946,7 @@
   },
   {
    "path": "tests/cfgschema/host/frnk_read.c",
-   "lines": 36,
+   "lines": 37,
    "kind": "test/host",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5760,6 +6023,713 @@
    "note": "host test of beastcfg.h",
    "linked_into": [],
    "public_blocker": false
+  },
+  {
+   "path": "apps/common/horizon3d.h",
+   "lines": 115,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: floating horizon after T. J. Wright, IEEE Trans. Computers C-22 (1973); pinhole perspective",
+   "note": "",
+   "linked_into": [
+    "SCOPE3D"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/scope3d.c",
+   "lines": 259,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 (design 2026-12-24-eight-features-design.md section 3); FT8 / FT4 through the own ftx_* core (QEX 2020)",
+   "note": "",
+   "linked_into": [
+    "SCOPE3D"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/s3d_spec.h",
+   "lines": 74,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: Cooley-Tukey FFT (ftx_fft), Hann window (Harris 1978), percentile noise floor",
+   "note": "",
+   "linked_into": [
+    "SCOPE3D"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/s3d_label.h",
+   "lines": 129,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: FT8 / FT4 message forms (QEX 2020), greedy label placement (Christensen, Marks, Shieber 1995)",
+   "note": "",
+   "linked_into": [
+    "SCOPE3D"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/s3d_draw.h",
+   "lines": 160,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: SCOPE3D panel layout",
+   "note": "",
+   "linked_into": [
+    "SCOPE3D"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/build.sh",
+   "lines": 25,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "Build SCOPE3D.APP (Arm GNU 13.3.rel1, own app glue)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/test/t_s3d.c",
+   "lines": 266,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "SCOPE3D host tests: FFT, projection, floating horizon, labels, decode path",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/test/run.sh",
+   "lines": 13,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "SCOPE3D host test runner + golden frames",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/test/golden.py",
+   "lines": 26,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "SCOPE3D frames vs golden PNGs",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nxmath.h",
+   "lines": 89,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: textbook reduction + Taylor series (sin, cos, atan), Newton sqrt; no libc",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nxsun.h",
+   "lines": 104,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 from the NOAA solar calculator equations (after Meeus, Astronomical Algorithms); days from civil dates (proleptic Gregorian arithmetic)",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nxgeo.h",
+   "lines": 60,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: plate carree projection, Maidenhead locator (IARU Region 1, 1980), haversine",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nxlog.h",
+   "lines": 283,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: readers of B-ICAT's own log formats (digi.c SPOTS.TXT, log.c daily log, beastlog.h CSV, autoseq.h ADIF 3.1.4), time bisection with f_seek",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nxcfg.h",
+   "lines": 26,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: NIXIE.CFG utcoff= parser",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nixie_map.c",
+   "lines": 175,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: MAP face renderer (terminator shading, dots, bands); BIC1 RLE as tools/mkbic.py",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nixie_map.h",
+   "lines": 41,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: MAP face interface",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkworld.py",
+   "lines": 88,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-24: even-odd scanline rasteriser of Natural Earth polygons -> NIXWORLD.BIC",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/host/nixie_utcoff.c",
+   "lines": 11,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: apps/nixie/nxcfg.h against the schema pattern",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/t_sun.c",
+   "lines": 106,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: nxmath.h vs libm, nxsun.h vs the US Naval Observatory (usno_2026.txt)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/t_geo.c",
+   "lines": 55,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: projection, locators, distances",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/t_log.c",
+   "lines": 183,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: every log format, dot table, bisection on an in-memory card",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/t_map.c",
+   "lines": 118,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: renderer vs ref_mask.py, world map land/sea points, touch",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/map_preview.c",
+   "lines": 32,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: preview_map.png (N0 test stations)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/ref_mask.py",
+   "lines": 35,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: terminator mask in plain Python (NOAA equations), written apart from nxsun.h",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/fetch_usno.py",
+   "lines": 19,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "fetches the USNO API reference values (usno.json -> usno_2026.txt)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/run.sh",
+   "lines": 24,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "runs the NIXIE MAP host tests",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dv_country.h",
+   "lines": 95,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: arm/patch/fv_flag.c (MCC route) and arm/patch/fv_pfx.h (call sign rules); reimplemented as a reader over FRNKCC.BIN",
+   "note": "the caller's country (ISO 3166-1 alpha-2) from a DMR / P25 ID or a call sign",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkfrankcc.py",
+   "lines": 768,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: tools/fvflag.py MCC and tools/fvpfx.py ITU tables, copied by program",
+   "note": "DATA: MCC list from DMR-MARC numbering FAQ, W9CR wiki, N6JET guide, mcc-mnc-lookup.com (fetched 2026-12-14 via billycrawl by the TH-D74 work); ITU RR Appendix 42 call sign series (itu.int, fetched 2026-12-23, sha256 11f5c64d...); facts, no RadioID data",
+   "linked_into": [
+    "FRNKCC.BIN (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/franklog.py",
+   "lines": 135,
+   "kind": "tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: tools/fvlog.py (ADIF writer); reimplemented for LOG.CSV",
+   "note": "LOG.CSV -> ADIF 3.1.4",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/mkstim_port.c",
+   "lines": 47,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "written 2026-12-24 (work/frankport): emulator stimuli from our own dv_tx.h, N0 identities",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/nxdn_fixture.csv",
+   "lines": 4,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "written 2026-12-24: synthetic NXDN registry rows (N0NXDN, DL0NXDN, G0NXDN)",
+   "note": "RadioID column layout, made-up rows",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ax25.h",
+   "lines": 405,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 from AX.25 v2.2 (TAPR 1998 / 2017): address field 3.12, control fields 4.2, frame types 4.3, C bits 6.1.2, the SDL of appendix C4 (subset: modulo 8, no SREJ / XID / segmenter); host test apps/common/test/t_ax25.c",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/b2f.h",
+   "lines": 381,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 from Open B2F (WDT, rev. 2018), Winlink Data Flow and Data Packaging (WDT 2017), the F6FBB forwarding protocol pages (protocole.html, FBB doc 1999 docfwpro) and the AirMail telnet note (winlink.org/node/160); no Winlink client source read. Secure-login construction not published: only a host hook (owner decision D13)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/lzhuf.h",
+   "lines": 217,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 from the published LZHUF algorithm (LZSS: Storer & Szymanski 1982; adaptive Huffman with the sibling property: Gallager 1978, Knuth 1985, Vitter 1987; the LZHUF / -lh1- layout); no program source read. Bit-exact against an -lh1- decoder run as a black box (lhasa 0.3.1 binary, ISC; its code not read): apps/common/test/t_lzhuf.c",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/mailstore.h",
+   "lines": 252,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design 2026-12-24 (append-only log with A/B copy, inside the runtime's file rules); host test apps/common/test/t_mailstore.c",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/md5.h",
+   "lines": 69,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 from RFC 1321 (the sine table is the RFC's printed list); host test against the RFC 1321 A.5 suite",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_ax25.c",
+   "lines": 238,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test (frames, single SDL transitions, two links over a lossy simulated channel)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_b2f.c",
+   "lines": 219,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test (scripted server written from the same published texts)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_lzhuf.c",
+   "lines": 124,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test; lhasa used as a black-box -lh1- decoder (binary only)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_mailstore.c",
+   "lines": 115,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test (store on a folder with the runtime's file rules, power-loss cuts)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_md5.c",
+   "lines": 44,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test (RFC 1321 A.5)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/build.sh",
+   "lines": 24,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/mail.c",
+   "lines": 675,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 (MAIL.APP, design docs/superpowers/specs/2026-12-24-eight-features-design.md F3 / F7 v1)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/mailrx.h",
+   "lines": 90,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 (which heard frames become mail for our call)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/mailwl.h",
+   "lines": 78,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 (Winlink telnet session driver over the runtime's TCP client)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/fake_cms.py",
+   "lines": 185,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own fake CMS from the published texts (127.0.0.1 only; never a real server)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/host_wl.c",
+   "lines": 84,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host harness: MAIL's Winlink session with POSIX sockets, against test/fake_cms.py only",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/lzh_tool.c",
+   "lines": 16,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host filter over apps/common/lzhuf.h",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/pktwav.c",
+   "lines": 62,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own generator of an N0-call packet channel with BEAST's modulator; decoded back by BEAST's receiver",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/run.sh",
+   "lines": 62,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/t_mailrx.c",
+   "lines": 50,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
   }
  ],
  "data": [
@@ -5807,6 +6777,327 @@
    ],
    "public_blocker": false,
    "lines": null
+  },
+  {
+   "path": "art/radio/SCOPE3D.BIC",
+   "kind": "data",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "tools/mkbic.py from art/masters/icon_scope3d.png",
+   "note": "launcher icon 64 x 40",
+   "linked_into": [
+    "SCOPE3D (card file)"
+   ],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "tools/data/naturalearth/ne_110m_land.geojson",
+   "kind": "data",
+   "origin": "third_party",
+   "licence": "public domain (Natural Earth)",
+   "holder": "Natural Earth",
+   "upstream": "github.com/nvkelso/natural-earth-vector v5.1.2 geojson/ne_110m_land.geojson (SHA-256 9e0729ee...35d9)",
+   "evidence": "LICENSE.md beside it",
+   "note": "input of tools/mkworld.py",
+   "linked_into": [],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "tools/data/naturalearth/ne_110m_lakes.geojson",
+   "kind": "data",
+   "origin": "third_party",
+   "licence": "public domain (Natural Earth)",
+   "holder": "Natural Earth",
+   "upstream": "github.com/nvkelso/natural-earth-vector v5.1.2 geojson/ne_110m_lakes.geojson (SHA-256 eb02ecc8...ffc9)",
+   "evidence": "LICENSE.md beside it",
+   "note": "input of tools/mkworld.py",
+   "linked_into": [],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "tools/data/naturalearth/LICENSE.md",
+   "kind": "data",
+   "origin": "third_party",
+   "licence": "public domain (Natural Earth)",
+   "holder": "Natural Earth",
+   "upstream": "github.com/nvkelso/natural-earth-vector v5.1.2 LICENSE.md",
+   "evidence": "the terms of use",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false,
+   "lines": null
   }
- ]
+ ],
+ "spec_sources": {
+  "for": "docs/superpowers/specs/2026-12-24-eight-features-design.md (planned code; each new file gets its own files[] record when written)",
+  "clean_room": "no code from ShackBox, Open705 or BI1BIF; their public pages were read for feature ideas only (2026-12-24). Third-party programs (ardopcf, an MQTT broker, an M17 reflector) may be used as black-box test peers, never read as code.",
+  "sources": [
+   {
+    "spec": "AX.25 Link Access Protocol for Amateur Packet Radio, v2.2 (TAPR, 1998; rev. 2017)",
+    "licence": "freely published specification",
+    "features": [
+     3,
+     7
+    ]
+   },
+   {
+    "spec": "Bell 202 AFSK 1200 / HDLC framing (as in apps/beast/afsk1200.h, own code)",
+    "licence": "own code reused",
+    "features": [
+     3,
+     7
+    ]
+   },
+   {
+    "spec": "ITU-T Q.23 and Q.24 (DTMF); G. Goertzel 1958",
+    "licence": "published standard / paper",
+    "features": [
+     6
+    ],
+    "used_by": [
+     "apps/common/dtmf.h",
+     "apps/dtmf/dtmf.c",
+     "apps/dtmf/test/t_dtmf.c"
+    ]
+   },
+   {
+    "spec": "MQTT Version 3.1.1, OASIS Standard (2014)",
+    "licence": "OASIS standard, free to implement",
+    "features": [
+     6
+    ]
+   },
+   {
+    "spec": "RFC 9110 / RFC 9112 (HTTP semantics, HTTP/1.1); RFC 2104 (HMAC); FIPS 180-4 (SHA-256); RFC 1321 (MD5, Winlink secure login); RFC 1952 (gzip container of the web page)",
+    "licence": "IETF / NIST publications",
+    "features": [
+     4,
+     6,
+     7
+    ],
+    "used_by": [
+     "apps/common/httpmsg.h",
+     "apps/dtmf/dtmf.c"
+    ]
+   },
+   {
+    "spec": "M17 Protocol Specification, Part II Internet interface (spec.m17project.org, m17-protocol-specification.readthedocs.io)",
+    "licence": "published specification",
+    "features": [
+     5
+    ]
+   },
+   {
+    "spec": "Codec 2 Algorithm Description (D. Rowe) - already the source of own_c2enc.h / own_c2dec.h",
+    "licence": "published description",
+    "features": [
+     5
+    ]
+   },
+   {
+    "spec": "ARDOP Specification 20171127 (R. Muething KN6KB; copy in the ardopcf repository docs/refs)",
+    "licence": "published specification; ardopcf itself is MIT, used only as a black-box test peer",
+    "features": [
+     7
+    ]
+   },
+   {
+    "spec": "Open B2F: Winlink Message Structure and B2 Forwarding Protocol (winlink.org/B2F); Winlink secure login notices (winlink.org)",
+    "licence": "published by the Winlink Development Team",
+    "features": [
+     7
+    ]
+   },
+   {
+    "spec": "LZHUF compression as described for B2F (LZSS + adaptive Huffman: Storer & Szymanski 1982, Vitter 1987)",
+    "licence": "published algorithms",
+    "features": [
+     7
+    ]
+   },
+   {
+    "spec": "ADIF 3.1.4 (adif.org): MY_SIG, MY_SIG_INFO, SIG, SIG_INFO, POTA_REF, MY_POTA_REF, BAND enumeration; POTA activator / hunter rules (docs.pota.app)",
+    "licence": "published specification / rules",
+    "features": [
+     8
+    ],
+    "used_by": [
+     "apps/common/adifrd.h",
+     "apps/pota/potalog.h",
+     "apps/pota/pota.c",
+     "apps/pota/test/adif_check.py"
+    ]
+   },
+   {
+    "spec": "NOAA solar calculator equations (after J. Meeus, Astronomical Algorithms); Natural Earth 1:110m land and lakes 5.1.2 (public domain) for the world map; checked against the US Naval Observatory API (public domain)",
+    "licence": "public domain data, published equations",
+    "features": [
+     2
+    ]
+   },
+   {
+    "spec": "Floating-horizon hidden-line method (T. J. Wright, IEEE Trans. Computers C-22, 1973)",
+    "licence": "published paper",
+    "features": [
+     1
+    ]
+   },
+   {
+    "spec": "TI SimpleLink CC3x20 host driver API names and opcodes (cross-check of Icom's code only; no TI code used)",
+    "licence": "names only",
+    "features": [
+     4,
+     5
+    ]
+   },
+   {
+    "spec": "QEX July/August 2020, \"The FT4 and FT8 Communication Protocols\" (Franke, Somerville, Taylor): message forms, decoding (own ftx_* core)",
+    "licence": "published article",
+    "features": [
+     1
+    ]
+   },
+   {
+    "spec": "Cooley-Tukey radix-2 FFT (Math. Comp. 19, 1965); Hann window (F. J. Harris, Proc. IEEE 66, 1978)",
+    "licence": "published papers",
+    "features": [
+     1
+    ]
+   },
+   {
+    "spec": "Greedy point-feature label placement (J. Christensen, J. Marks, S. Shieber, ACM ToG 14, 1995, section 2)",
+    "licence": "published paper",
+    "features": [
+     1
+    ]
+   },
+   {
+    "spec": "Maidenhead locator system (IARU Region 1, Brussels 1980): field, square, subsquare, extended square",
+    "licence": "published convention",
+    "features": [
+     2
+    ]
+   },
+   {
+    "spec": "B-ICAT's own log formats: bicat/runtime/digi.c (SPOTS.TXT), log.c (YYMMDD.TXT), apps/beast/beastlog.h (PYYMMDD.CSV), apps/common/autoseq.h (ICAPQSO.ADI, ADIF 3.1.4 adif.org)",
+    "licence": "own code / published spec",
+    "features": [
+     2
+    ]
+   },
+   {
+    "spec": "AX.25 Link Access Protocol for Amateur Packet Radio, v2.2 (TAPR, 1998; rev. 2017)",
+    "licence": "freely published specification",
+    "features": [
+     3,
+     7
+    ],
+    "implemented_in": [
+     "apps/common/ax25.h"
+    ],
+    "used_2026_12_24": "modulo 8 subset of the SDL (appendix C4); SABME refused with DM"
+   },
+   {
+    "spec": "RFC 9110 / RFC 9112 (HTTP semantics, HTTP/1.1); RFC 2104 (HMAC); FIPS 180-4 (SHA-256); RFC 1321 (MD5, Winlink secure login); RFC 1952 (gzip container of the web page)",
+    "licence": "IETF / NIST publications",
+    "features": [
+     4,
+     6,
+     7
+    ],
+    "implemented_in": [
+     "apps/common/md5.h"
+    ]
+   },
+   {
+    "spec": "Open B2F: Winlink Message Structure and B2 Forwarding Protocol (WDT, rev. February 2018, winlink_open_b2f_specification.pdf from the winlink.org developer page, read 2026-12-24); Winlink Data Flow and Data Packaging (WDT 2017, same page); F6FBB forwarding protocol (f6fbb.org/protocole.html) and FBB documentation 1999 (docfwpro.htm); AirMail Telnet Access to Winlink (winlink.org/node/160); Secure Login notices (winlink.org/node/484, node/469)",
+    "licence": "published by the Winlink Development Team",
+    "features": [
+     7
+    ],
+    "implemented_in": [
+     "apps/common/b2f.h",
+     "apps/mail/mailwl.h"
+    ],
+    "gaps": "No published text gives the ;PR construction (the documents say only that the challenge is hashed with the password): not implemented, a host hook only (D13). The F> proposal checksum rule and the container CRC-16 variant are not spelled out: implemented as the FBB checksum rule and CRC-16/XMODEM, to confirm on the first real exchange."
+   },
+   {
+    "spec": "LZHUF compression as named by Open B2F (LZSS: Storer & Szymanski 1982; adaptive Huffman with the sibling property: Gallager 1978, Knuth 1985, Vitter 1987; the LZHUF / LHarc -lh1- method of Okumura and Yoshizaki 1988)",
+    "licence": "published algorithms",
+    "features": [
+     7
+    ],
+    "implemented_in": [
+     "apps/common/lzhuf.h"
+    ],
+    "checked": "bit-exact against an -lh1- decoder used as a black box (lhasa 0.3.1 binary, ISC); its code not read"
+   }
+  ],
+  "widescope": {
+   "for": "docs/research/WIDE_SCOPE_10MHZ.md (analysis) and tests/filters/ (own tests); no B-ICAT code was written from these sources",
+   "clean_room": "facts and mechanism only. sq6emm/open705 is GPL-3.0: read for facts, nothing copied or paraphrased as code. va3bpf/Open705 and bwattendorf/ShackBox are MIT: also not copied; any future B-ICAT wide-scope code is written from the published facts below and our own disassembly. BI1BIF: public README and press page only. Clones are read-only in <work>/publish/thirdparty-cmp/ (2026-12-24).",
+   "sources": [
+    {
+     "spec": "va3bpf/Open705 (MIT) develop f84b34b (2026-12-22); commit 992620c (2026-12-15) introduced their FPGA scope path and the 2-32.256 MHz span presets",
+     "licence": "MIT (facts only, not copied)",
+     "read": [
+      "README.en.md l. 15-98",
+      "docs/fpga/PLAN.md l. 320-395 (Step 11) and l. 565-580",
+      "src/drivers/radio.c l. 39-40, 1500-1680",
+      "src/app/radio_ui.c l. 88-100",
+      "src/dsp/scope.c l. 1-170",
+      "src/drivers/scope_rx.h, scope_rx.c (grep)",
+      "fpga/rtl/scope_burst.sv, cic_var.sv (header comments)",
+      "GitHub API: branches, releases, commits, issue #73"
+     ]
+    },
+    {
+     "spec": "sq6emm/open705 (GPL-3.0) main 5cdabe3 (2026-12-23)",
+     "licence": "GPL-3.0 (facts only, nothing copied)",
+     "read": [
+      "docs/WIDE_SCOPE.md (whole, 2026-12-09)",
+      "grep hits in docs/STATUS.md, BANDWIDTH.md, API.md, UI_PHYSICAL_KEYS.md, dsp/build.sh",
+      "GitHub API: releases"
+     ]
+    },
+    {
+     "spec": "bwattendorf/ShackBox (MIT, Open705 fork) master b336d017 (2026-12-24); https://shackbox.app/",
+     "licence": "MIT (facts only, not copied)",
+     "read": [
+      "README.md",
+      "docs/BENCH_RC.md",
+      "grep of firmware/src/app/radio_ui.c and drivers/radio.c",
+      "https://shackbox.app/"
+     ]
+    },
+    {
+     "spec": "TA3HX/ivy705 main 5bf3bf1 (2026-12-20); JJ1BBY ic705-emulator ff15294 / ic_cfw_apps cbc56cc; va3bpf ic-705-emu 07a5c37; nemanjan00 ic-705 564d45f",
+     "licence": "various (grep only)",
+     "read": [
+      "grep for scope / span / sweep only: no wide-scope work"
+     ]
+    },
+    {
+     "spec": "BI1BIF/IC-705-Firmware (closed): GitHub API README (pushed 2026-12-18); https://hamradio.my/bi1bif-ic-705-firmware-cw-sstv-ft8-aprs-digital-voice/",
+     "licence": "closed: facts only",
+     "read": [
+      "README changelog (scope layout only)",
+      "hamradio.my review: stock scope"
+     ]
+    },
+    {
+     "spec": "Icom stock 705E140 main image (our own read, build/E140/main.application.bin, base 0x20005000): fixed-edge record table 0x202ee7b8 words 3/4, width limit DAT_200247e8 = 995000; emulator CI-V 27 14 / 27 1E check on J140",
+     "licence": "own analysis",
+     "read": [
+      "docs/research/WIDE_SCOPE_10MHZ.md 3.1, 3.5"
+     ]
+    }
+   ]
+  }
+ }
 }

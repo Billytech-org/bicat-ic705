@@ -7,7 +7,9 @@ Layout (little-endian), sized for a lookup with two small reads and ~1.5 KB of R
                   then u32 first_id of every index chunk (up to 120 chunks = 15360 blocks = 645120 contacts)
   index chunks (512 B each): u32 first_id of 128 data blocks
   data blocks (1024 B each): 42 records of 24 B: u32 id, char call[8], char name[12] (NUL-padded), sorted by id
-Usage: mkdmrid.py user.csv DMRID.BIN"""
+Usage: mkdmrid.py user.csv DMRID.BIN
+NXDN (FRANKEN 2.3): the same tool on RadioID's NXDN registry makes NXDNID.BIN, which FRANKEN reads for NXDN calls:
+       mkdmrid.py nxdn.csv NXDNID.BIN       (NXDN unit IDs are a separate 16-bit registry: never mix the two files)"""
 import csv, struct, sys
 
 REC, PER_BLK, BLK, CHUNK, PER_CHUNK, HDR = 24, 42, 1024, 512, 128, 512

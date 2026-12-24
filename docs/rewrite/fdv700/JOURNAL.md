@@ -201,3 +201,160 @@ running, no faults). The transmit loop (unchanged from 0.2) does not redraw; ope
 faults, FREEDV running in 700D (build crc 96f44f0a); rerun on the final build (crc 54fc0ac6): PASS, zero faults
 (11,094 blocks, app faults 0, forced stops 0).
 
+
+## B12. Acquisition low-pass 32 -> 48 taps (2026-12-24, branch work/fdvfilt)
+
+The filter check of 2026-12-24 (`docs/research/WIDE_SCOPE_10MHZ.md` 4.3 item 3, `tests/filters` t_fdv) found the
+acquisition decimation low-pass (8 kHz complex baseband -> every 4th sample, 2 kHz) short: 32-tap Hann sinc, cut-off
+950 Hz. The check labelled its -1.95 dB "the outermost 700E carrier"; that figure is at 785.7 Hz from centre. The
+outermost carriers (pilot bins 11 / 31 of M 112: 785.7 / 2214.3 Hz audio) are **714.3 Hz** from centre, where the old
+filter is -1.00 dB. t_fdv now checks both points.
+
+**Design** (`tools/c2own/design_o7_lp.py`; own Kaiser-windowed sinc, own Bessel I0 series, numpy for arithmetic only;
+`--search` shows the grid, `--check` compares the header's table, run by `tests/filters/run.sh`): 48 taps, cut-off
+985 Hz, beta 4, sum 1. Coefficients are a const table `o7_lp[]` in `own_ofdm700.h` (the init loop is gone).
+
+| | 32-tap Hann, 950 Hz (before) | 48-tap Kaiser, 985 Hz (after) | target |
+|---|---|---|---|
+| 700E outermost carrier, 714.3 Hz | -1.00 dB | +0.05 dB | > -0.5 dB |
+| one spacing beyond, 785.7 Hz | -1.95 dB | -0.15 dB | > -0.5 dB |
+| worst \|gain\| 0-785.7 Hz | 1.94 dB | 0.15 dB | |
+| 700D outermost carrier, 500 Hz | +0.03 dB | +0.03 dB | |
+| alias band >= 1214.3 Hz (folds onto +-785.7 Hz) | -22.1 dB | **-46.4 dB** | <= -40 dB |
+| alias band >= 1285.7 Hz (folds onto +-714.3 Hz) | -31.1 dB | -48.0 dB | |
+| -6 dB | 950 Hz | 985 Hz | |
+| group delay | 15.5 samples | 23.5 samples | `(O7_LPN - 1) / 2` in t0 |
+
+The low-pass feeds only acquisition (`o7__search`); the demodulator takes its DFTs from the raw 8 kHz ring.
+
+**CPU.** The filter runs on every 4th input sample in all states: I and Q, 48 MACs each, at 2 kHz = 192,000 MAC / s
+(was 128,000): **+64,000 MAC / s**. The ARM inner loop (13.3.rel1 -O2) is 12 instructions per tap with two VMLA;
+at ~10 cycles per tap that is +320,000 cycles / s = **+0.08 %** of the 400 MHz Cortex-A9 (filter in total 0.24 %;
+per 80 ms 700E frame +64 us). Measured app CPU on the emulator was 4-8 % (B11); no real-time risk.
+
+**Memory.** Window 84,280 -> 84,048 of 98,304 B (image -232 B). `struct o7_rx` unchanged at 27,600 B (heap): `lp[32]`
+left, `xr` / `xi` grew 32 -> 48.
+
+**Goldens** (`run_fdv700.py rx`, identical payloads ok / compared; WAVs from `wt/fdv700`, expected.json identical):
+RESULT PASS before and after; txm PASS (TX untouched; `tx` has the same encoder differences as before, B8); loop
+identical line for line; 1600 (`tools/c2own/run_rx.py`) unchanged.
+
+| signal | 700D before | 700D after | | signal | 700E before | 700E after |
+|---|---|---|---|---|---|---|
+| clean | 100/100 | 100/100 | | clean | 200/200 | 200/200 |
+| clean_clip | 100/100 | 100/100 | | clean_clip | 200/200 | 200/200 |
+| snr_p10 | 100/100 | 100/100 | | snr_p10 | 200/200 | 200/200 |
+| snr_p06 | 100/100 | 100/100 | | snr_p06 | 200/200 | 200/200 |
+| snr_p04 | 100/100 | 100/100 | | snr_p04 | 200/200 | 200/200 |
+| snr_p02 | 100/100 | 100/100 | | snr_p03 | 199/200 | 199/200 |
+| snr_p01 | 99/100 | 99/100 | | snr_p02 | 199/200 | 199/200 |
+| snr_p00 | 99/100 | 99/100 | | snr_p01 | 198/200 | 198/200 |
+| snr_m01 | 96/97 | 96/97 | | snr_p00 | 179/200 | 177/200 **-2** |
+| snr_m02 | 88/100 | 89/100 **+1** | | snr_m01 | 129/199 | 130/200 **+1** |
+| snr_m03 | 48/97 | 50/97 **+2** | | snr_m02 | 52/197 | 46/195 **-6** |
+| clip_snr_p00 | 98/100 | 99/100 **+1** | | clip_snr_p02 | 199/200 | 199/200 |
+| foff_m50 | 100/100 | 100/100 | | foff_m50 | 200/200 | 200/200 |
+| foff_m25 | 100/100 | 100/100 | | foff_m25 | 200/200 | 200/200 |
+| foff_p25 | 100/100 | 100/100 | | foff_p25 | 200/200 | 200/200 |
+| foff_p50 | 98/98 | 100/100 **+2** | | foff_p50 | 200/200 | 200/200 |
+| drift_m4 | 100/100 | 100/100 | | drift_m4 | 200/200 | 200/200 |
+| drift_p4 | 100/100 | 100/100 | | drift_p4 | 200/200 | 200/200 |
+| drift_m20 | 100/100 | 100/100 | | drift_m20 | 200/200 | 200/200 |
+| drift_p20 | 100/100 | 100/100 | | drift_p20 | 200/200 | 200/200 |
+| mpg_p06 | 93/100 | 93/100 | | mpg_p06 | 184/200 | 185/200 **+1** |
+| mpp_p10 | 100/100 | 100/100 | | mpp_p10 | 193/200 | 193/200 |
+| mpp_p04 | 92/100 | 92/100 | | mpp_p04 | 166/200 | 166/200 |
+| mpd_p10 | 83/100 | 83/100 | | mpd_p10 | 183/200 | 185/200 **+2** |
+| late_677 | 99/99 | 99/99 | | late_357 | 199/199 | 199/199 |
+| late_4266 | 96/96 | 96/96 | | late_2133 | 196/196 | 196/196 |
+| lead_odd | 100/100 | 100/100 | | lead_odd | 200/200 | 200/200 |
+| clock_m300ppm | 100/100 | 100/100 | | clock_m300ppm | 200/200 | 200/200 |
+| clock_p300ppm | 100/100 | 100/100 | | clock_p300ppm | 200/200 | 200/200 |
+| noise_0 | 0 (noise) | 0 (noise) | | noise_0 | 0 (noise) | 0 (noise) |
+| noise_1 | 0 (noise) | 0 (noise) | | noise_1 | 0 (noise) | 0 (noise) |
+| tf_snr_m03 | 28/52 | 28/50 | | tf_snr_m01 | 80/105 | 81/105 **+1** |
+| tf_snr_m02 | 42/52 | 41/52 **-1** | | tf_snr_p00 | 91/105 | 91/105 |
+| tf_snr_m01 | 49/52 | 49/52 | | tf_snr_p01 | 99/105 | 99/105 |
+| tf_snr_p00 | 50/52 | 50/52 | | tf_snr_p02 | 100/105 | 100/105 |
+| tf_snr_p01 | 50/52 | 50/52 | | tf_snr_p03 | 100/105 | 100/105 |
+| rt_snr_p02 | 100/100 | 100/100 | | rt_snr_p04 | 200/200 | 200/200 |
+| rt_snr_p00 | 100/100 | 100/100 | | rt_snr_p02 | 199/200 | 199/200 |
+
+Total identical payloads: 9553 before, 9555 after.
+
+**Three signals decode fewer frames** (-1, -2, -6). They are at or below threshold, and the control shows the
+receiver's sensitivity there: the **same** 32-tap Hann filter taken as a float32 table computed in double (instead of
+`oc_sin` / `oc_cos` in float) gives 9,551 (700E snr_p00 179 -> 177, 700D tf_snr_m03 28 -> 27); scaling it by
+1 +- 1e-6 / 3e-6 moves 2-4 files by 1-2 frames. 700E snr_p00 acquires at the same sample with foff 0.257 vs 0.265 Hz;
+its two frames are LDPC chaos. **700E snr_m02 (-2 dB) -6 is one event**: the 48-tap search passes threshold at
+nd 1320 (sample 5280), hypothesis 0 (0.28 Hz) fails LDPC, hypothesis +1 (12.78 Hz, one pilot ambiguity 1 / Tf off)
+converges to a wrong codeword with 2 UW errors (<= nuw / 3) and is accepted; sync is lost at 15,360 and regained at
+17,908 (-0.71 Hz). The old filter rejected the same hypothesis there (LDPC 3 checks bad) and locked at 5,920. Every
+48-tap variant tried (fc 980 / 985 / 990, beta 3.75 / 4, scale +-1e-6) shows it (44-46 identical, against 52). Not fixed here (it is
+the acquisition rule, not the filter): accepting +-1 only when the coarse estimate is within 0.9 / Tf of it removes the
+false lock (snr_m02 54) but costs 700D foff_m25 one frame; done in B13.
+
+## B13. Acquisition: the +-1 / Tf neighbours only near the coarse estimate (2026-12-24, branch work/fdvfilt)
+
+`o7__search` tried the hypotheses k0, k0 - 1, k0 + 1 (k0 = the multiple of 1 / Tf nearest the coarse grid estimate)
+and took the first with a satisfied code word and <= nuw / 3 UW errors. A neighbour is now tried only when the coarse
+estimate kf lies within `O7_KNB` = 0.9 / Tf of it (|kf - (k0 +- 1)| <= 0.9; 700E 11.3 Hz, 700D 5.6 Hz). Since
+|kf - k0| <= 0.5, the neighbour on the far side of k0 is never tried, and the near one only when the estimate is at
+least 0.1 / Tf away from k0.
+
+**Test first:** `run_fdv700.py acq` (t_fdv700 `rx` now prints `acq`: frame start and frequency of every lock) checks
+every lock on all 76 golden inputs against the file's true frequency (offset, drift from -drift / 2 after the 0.37 s
+lead-in), +-3 Hz. Original main: PASS (72 locks). 48-tap filter alone: **FAIL**, `700E:snr_m02: lock at sample 4932 on
++12.90 Hz, true +0.00 Hz`. With the rule: PASS, 72 locks, 0 off.
+
+**Cost:** 700D foff_m25 locks one frame later (sample 5569 against 4289): at -25 Hz the 15 Hz grid's coarse estimate
+is more than 0.9 / Tf from the true hypothesis on the first try, so it is skipped and found on the next search.
+Code +24 B (window 84,072 / 98,304).
+
+**Scorecard against the original main** (old filter, old acquisition), identical payloads ok / compared:
+
+| signal | 700D main | filter only | filter + acq | | signal | 700E main | filter only | filter + acq |
+|---|---|---|---|---|---|---|---|---|
+| clean | 100/100 | 100/100 | 100/100 | | clean | 200/200 | 200/200 | 200/200 |
+| clean_clip | 100/100 | 100/100 | 100/100 | | clean_clip | 200/200 | 200/200 | 200/200 |
+| snr_p10 | 100/100 | 100/100 | 100/100 | | snr_p10 | 200/200 | 200/200 | 200/200 |
+| snr_p06 | 100/100 | 100/100 | 100/100 | | snr_p06 | 200/200 | 200/200 | 200/200 |
+| snr_p04 | 100/100 | 100/100 | 100/100 | | snr_p04 | 200/200 | 200/200 | 200/200 |
+| snr_p02 | 100/100 | 100/100 | 100/100 | | snr_p03 | 199/200 | 199/200 | 199/200 |
+| snr_p01 | 99/100 | 99/100 | 99/100 | | snr_p02 | 199/200 | 199/200 | 199/200 |
+| snr_p00 | 99/100 | 99/100 | 99/100 | | snr_p01 | 198/200 | 198/200 | 198/200 |
+| snr_m01 | 96/97 | 96/97 | 96/97 | | snr_p00 | 179/200 | 177/200 **-2** | 177/200 **-2** |
+| snr_m02 | 88/100 | 89/100 **+1** | 89/100 **+1** | | snr_m01 | 129/199 | 130/200 **+1** | 130/200 **+1** |
+| snr_m03 | 48/97 | 50/97 **+2** | 50/97 **+2** | | snr_m02 | 52/197 | 46/195 **-6** | 54/197 **+2** |
+| clip_snr_p00 | 98/100 | 99/100 **+1** | 99/100 **+1** | | clip_snr_p02 | 199/200 | 199/200 | 199/200 |
+| foff_m50 | 100/100 | 100/100 | 100/100 | | foff_m50 | 200/200 | 200/200 | 200/200 |
+| foff_m25 | 100/100 | 100/100 | 99/99 **-1** | | foff_m25 | 200/200 | 200/200 | 200/200 |
+| foff_p25 | 100/100 | 100/100 | 100/100 | | foff_p25 | 200/200 | 200/200 | 200/200 |
+| foff_p50 | 98/98 | 100/100 **+2** | 100/100 **+2** | | foff_p50 | 200/200 | 200/200 | 200/200 |
+| drift_m4 | 100/100 | 100/100 | 100/100 | | drift_m4 | 200/200 | 200/200 | 200/200 |
+| drift_p4 | 100/100 | 100/100 | 100/100 | | drift_p4 | 200/200 | 200/200 | 200/200 |
+| drift_m20 | 100/100 | 100/100 | 100/100 | | drift_m20 | 200/200 | 200/200 | 200/200 |
+| drift_p20 | 100/100 | 100/100 | 100/100 | | drift_p20 | 200/200 | 200/200 | 200/200 |
+| mpg_p06 | 93/100 | 93/100 | 93/100 | | mpg_p06 | 184/200 | 185/200 **+1** | 185/200 **+1** |
+| mpp_p10 | 100/100 | 100/100 | 100/100 | | mpp_p10 | 193/200 | 193/200 | 193/200 |
+| mpp_p04 | 92/100 | 92/100 | 92/100 | | mpp_p04 | 166/200 | 166/200 | 166/200 |
+| mpd_p10 | 83/100 | 83/100 | 83/100 | | mpd_p10 | 183/200 | 185/200 **+2** | 185/200 **+2** |
+| late_677 | 99/99 | 99/99 | 99/99 | | late_357 | 199/199 | 199/199 | 199/199 |
+| late_4266 | 96/96 | 96/96 | 96/96 | | late_2133 | 196/196 | 196/196 | 196/196 |
+| lead_odd | 100/100 | 100/100 | 100/100 | | lead_odd | 200/200 | 200/200 | 200/200 |
+| clock_m300ppm | 100/100 | 100/100 | 100/100 | | clock_m300ppm | 200/200 | 200/200 | 200/200 |
+| clock_p300ppm | 100/100 | 100/100 | 100/100 | | clock_p300ppm | 200/200 | 200/200 | 200/200 |
+| noise_0 | 0 (noise) | 0 (noise) | 0 (noise) | | noise_0 | 0 (noise) | 0 (noise) | 0 (noise) |
+| noise_1 | 0 (noise) | 0 (noise) | 0 (noise) | | noise_1 | 0 (noise) | 0 (noise) | 0 (noise) |
+| tf_snr_m03 | 28/52 | 28/50 | 28/50 | | tf_snr_m01 | 80/105 | 81/105 **+1** | 81/105 **+1** |
+| tf_snr_m02 | 42/52 | 41/52 **-1** | 41/52 **-1** | | tf_snr_p00 | 91/105 | 91/105 | 91/105 |
+| tf_snr_m01 | 49/52 | 49/52 | 49/52 | | tf_snr_p01 | 99/105 | 99/105 | 99/105 |
+| tf_snr_p00 | 50/52 | 50/52 | 50/52 | | tf_snr_p02 | 100/105 | 100/105 | 100/105 |
+| tf_snr_p01 | 50/52 | 50/52 | 50/52 | | tf_snr_p03 | 100/105 | 100/105 | 100/105 |
+| rt_snr_p02 | 100/100 | 100/100 | 100/100 | | rt_snr_p04 | 200/200 | 200/200 | 200/200 |
+| rt_snr_p00 | 100/100 | 100/100 | 100/100 | | rt_snr_p02 | 199/200 | 199/200 | 199/200 |
+
+Total identical payloads: main 9553, filter only 9555, filter + acquisition rule 9562.
+
+No signal loses more than 2 frames (700E snr_p00 -2, the float-noise case of B12; 700D foff_m25 -1, tf_snr_m02 -1);
+the total rises by 9. txm PASS, `tx` the same encoder differences as before, loop identical, 1600 identical.

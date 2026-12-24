@@ -27,6 +27,7 @@ static long T24, consumed, end24;            /* true time, receive samples consu
 static int16_t *AIR; static long AIRn;       /* what the radio receives                                           */
 static int16_t TXS[24000 * 8]; static long TXn, tx_at = -1; static int tx_on, tx_begins;
 static uint32_t FREQ = 444925000u; static int ptt;
+static long retune_at = -1; static uint32_t retune_hz;   /* the operator turns the dial at T24 = retune_at          */
 static char DIR[256], LOG[65536]; static int logn;
 static FILE *FD[4];
 static void out_line(const char *s) { printf("    | %s\n", s); int k = (int)strlen(s); if (logn + k + 2 < (int)sizeof LOG) { memcpy(LOG + logn, s, k); logn += k; LOG[logn++] = '\n'; LOG[logn] = 0; } }
@@ -48,7 +49,7 @@ static void f_sleep(uint32_t ms) { T24 += 24L * (long)ms + rand() % 24; }   /* w
 static void f_yield(void) {}
 static uint32_t f_tick(void) { return (uint32_t)(T24 / 24); }
 static int f_meminfo(struct icap_meminfo *m) { (void)m; return -1; }
-static int f_radio(struct icap_radio *r) { memset(r, 0, sizeof *r); r->freq_hz = FREQ; r->is_tx = (uint8_t)tx_on; r->reserved[0] = (uint8_t)(BICAT_RS_PTT_VALID | (ptt ? BICAT_RS_MIC_PTT : 0)); return 0; }
+static int f_radio(struct icap_radio *r) { if (retune_at >= 0 && T24 >= retune_at) FREQ = retune_hz; memset(r, 0, sizeof *r); r->freq_hz = FREQ; r->is_tx = (uint8_t)tx_on; r->reserved[0] = (uint8_t)(BICAT_RS_PTT_VALID | (ptt ? BICAT_RS_MIC_PTT : 0)); return 0; }
 static int f_stop(void) { return T24 >= end24; }
 static uint32_t f_task(void) { return 0; }
 static int f_clock(struct icap_time *t) { t->year = 2026; t->mon = 12; t->day = 9; t->hour = 12; t->min = (uint8_t)(T24 / 24000 / 60); t->sec = (uint8_t)(T24 / 24000 % 60); t->wday = 3; return 0; }
@@ -169,7 +170,7 @@ static void gen_encrypted(int mode)
 }
 
 /* ---------------------------------------------------------------- an independent receiver (what the air carries) */
-struct seen { long pos; int mode, slot, cc, nac, dgid, can, flco, enc, last, m17s; uint32_t src, dst; int has_lc; };
+struct seen { long pos; int mode, slot, cc, nac, dgid, can, flco, enc, last, m17s, ft; uint32_t src, dst; int has_lc; };
 static struct seen SEEN[4096]; static int nseen;
 static void seen_frame(void *c, const struct dv_frame *f)
 {
@@ -177,7 +178,7 @@ static void seen_frame(void *c, const struct dv_frame *f)
     struct seen *s = &SEEN[nseen++]; memset(s, 0, sizeof *s);
     s->pos = f->pos; s->mode = f->mode; s->slot = (f->has & DV_F_SLOT) ? f->slot : -1; s->cc = (f->has & DV_F_CC) ? f->cc : -1;
     s->nac = f->nac; s->dgid = (f->has & DV_F_FICH) ? f->dgid : -1; s->can = (f->has & DV_F_M17LSF) ? f->can : -1;
-    s->enc = (f->has & DV_F_ENC) ? f->enc : -1; s->has_lc = (f->has & DV_F_LC) != 0; s->flco = f->flco; s->src = f->src; s->dst = f->dst; s->last = f->last; s->m17s = f->ftype == DV_FT_M17_STREAM;
+    s->enc = (f->has & DV_F_ENC) ? f->enc : -1; s->has_lc = (f->has & DV_F_LC) != 0; s->flco = f->flco; s->src = f->src; s->dst = f->dst; s->last = f->last; s->m17s = f->ftype == DV_FT_M17_STREAM; s->ft = f->ftype;
 }
 static void decode(const int16_t *x, long n)
 {
@@ -239,7 +240,8 @@ static void app_reset(void)
     /* the app's statics as at load (the radio loads the image afresh each start) */
     memset(&RX, 0, sizeof RX); memset(H, 0, sizeof H); memset(PL, 0, sizeof PL); npl = 0; pl_hz = 1; rf_hz = 0;
     rx_in24 = 0; clk_off = 0x7fffffff; bs_clk = bs_tick = 0; bs_slot = 0; last_mode = 0; nframes = 0;
-    L_src[0] = L_dst[0] = L_name[0] = L_info[0] = 0; dmrid_ok = -1;
+    L_src[0] = L_dst[0] = L_name[0] = L_info[0] = L_cc[0] = 0; id_ok[0] = id_ok[1] = -1; dh_for = -1;
+    memset(DC, 0, sizeof DC); cc_key = 1; rxpol = 0;
     strcpy(c_call, "N0CALL"); strcpy(c_dmrid, "1234567"); strcpy(c_tg, "9"); c_dmrcc[0] = 0; c_ysfcall[0] = 0;
     c_p25id[0] = c_p25tg[0] = c_p25nac[0] = c_nxdntg[0] = 0; strcpy(c_nxdnid, "1"); strcpy(c_ran, "1");
     strcpy(c_voice, "1"); strcpy(c_voicetx, "0"); strcpy(c_txmode, "0"); strcpy(c_mute, "1"); strcpy(c_log, "1");
@@ -294,6 +296,187 @@ static void case_align(int dl_slot, int tx_slot, int adj_ms_offset)
     for (int i = 0; i < ndl; i++) { long d = (fb - dl[i]) % 1440; if (d < 0) d += 1440; long e = d - 720; if (labs(e) < labs(best)) best = e; }
     /* no radio delay here: dmradj (the radio's receive + transmit delay) makes the burst that much early */
     CHECK(labs(best + adj_ms_offset) <= 18, "first burst %ld samples off the inbound slot start (+-18 = 0.75 ms; the guard is 1.25 ms; dmradj %d)", best, adj_ms_offset);
+}
+
+
+/* ---------------------------------------------------------------- TH-D74 port (2026-12-24, work/frankport)
+ * What the TH-D74 FrankenVerter fixed or added after chapter 17 (2026-12-16) that is about the protocols, the IDs
+ * and the contacts rather than the Kenwood: docs/FRANKEN_TH-D74_PORT_20261224.md has the inventory. */
+static int VN[8], NID;                                              /* voice frames per mode (DMR: per burst, 3    */
+                                                                    /* AMBE+2 frames), ID lines, from the receiver */
+static void nid_line(void *c, const struct dv_idline *l) { (void)c; (void)l; NID++; }
+static void vn_frame(void *c, int mode, const uint8_t *b, int n) { (void)c; (void)b; (void)n; VN[mode & 7]++; }
+static struct dv_voice_sink VNS = { 0, vn_frame };
+/* one call through dv_tx_test_call (setup frames, nv voice frames, release frames), appended to GEN */
+static void gen_call(int mode, int cc, uint32_t src, uint32_t dst, const char *call, const char *to, int nv)
+{
+    struct dv_mod m; static struct dv_txframe f; struct dv_txparam p; memset(&p, 0, sizeof p);
+    p.cc = cc; p.nac = 0x293; p.ran = 1; p.src = src; p.dst = dst; p.call = call; p.to = to;
+    dv_mod_init(&m, mode, gen_out, 0); dv_tx_test_call(mode, &p, nv, &f, gen_emit, &m); dv_mod_flush(&m);
+}
+/* run a receiver over x[a..b) (sign -1: the discriminator the other way round), then 1 s of silence */
+static void rx_feed(struct dv_rx *R, const int16_t *x, long a, long b, int sign)
+{
+    for (long i = a; i < b; i++) { int16_t v = (int16_t)(sign * x[i]); dv_rx_process(R, &v, 1); }
+}
+static void rx_tail(struct dv_rx *R) { int16_t z = 0; for (int i = 0; i < 24000; i++) dv_rx_process(R, &z, 1); }
+/* the reader dv_country.h takes, over a file held in memory */
+static uint8_t CCF[8192]; static long CCn;
+static int ccf_rd(void *c, uint32_t off, uint8_t *b, int n) { (void)c; if (off + (uint32_t)n > (uint32_t)CCn) return -1; memcpy(b, CCF + off, n); return n; }
+static const char *log_csv_last(char *l, int cap)                  /* the last line of LOG.CSV                    */
+{
+    char p[512]; snprintf(p, sizeof p, "%s/LOG.CSV", DIR); FILE *f = fopen(p, "rb"); l[0] = 0;
+    if (f) { char t[512]; while (fgets(t, sizeof t, f)) { strncpy(l, t, cap - 1); l[cap - 1] = 0; } fclose(f); }
+    l[strcspn(l, "\r\n")] = 0; return l;
+}
+static const char *csv_col(const char *l, int k, char *out)        /* column k (0-based) of a CSV line            */
+{
+    for (int i = 0; i < k && l; i++) { l = strchr(l, ','); if (l) l++; }
+    int n = 0; if (l) while (l[n] && l[n] != ',' && n < 31) { out[n] = l[n]; n++; }
+    out[n] = 0; return out;
+}
+static void port_cases(void)
+{
+    static struct dv_rx R; char t[256], l[512], col[32];
+    printf("== TH-D74 port (2026-12-24)\n");
+
+    /* a. DMR joined mid-call (TH-D74 a766259, 2026-12-18): the colour code was learned only from a data burst, and a
+     * call joined after its header has none, so every voice burst B-F was received clean and thrown away (1 in 6
+     * kept). Our receiver keeps the code of the LAST call; a call on another code joined mid-way was the same rule. */
+    GENn = 0; gen_silence(12000); gen_call(DV_MODE_DMR, 3, 3112345, 91, 0, 0, 30); gen_silence(24000 * 3);
+    long c2 = GENn; gen_call(DV_MODE_DMR, 1, 3112346, 3101, 0, 0, 120); long c2e = GENn; gen_silence(24000);
+    long join = c2 + 24000L * 2;                                     /* 2 s in: 33 bursts gone, header long past    */
+    int left = (int)((c2e - join) / 1440) - 2, want = (int)((left - 6) * 0.9);   /* bursts: 90 % after one superframe */
+    dv_rx_init(&R, 24000); R.voice = &VNS; rx_feed(&R, GEN, 0, c2, 1);
+    int first = VN[DV_MODE_DMR]; memset(VN, 0, sizeof VN); rx_feed(&R, GEN, join, GENn, 1); rx_tail(&R);
+    CHECK(first == 30 && VN[DV_MODE_DMR] >= want, "DMR: a CC 1 call joined 2 s in after a CC 3 call: %d voice bursts (want >= %d of %d); the CC 3 call %d of 30",
+          VN[DV_MODE_DMR], want, left, first);
+    dv_rx_init(&R, 24000); R.voice = &VNS; dv_rx_set_pol(&R, 1); memset(VN, 0, sizeof VN); rx_feed(&R, GEN, join, GENn, 1); rx_tail(&R);
+    CHECK(VN[DV_MODE_DMR] >= want, "DMR: the same join into a fresh receiver, polarity configured: %d voice bursts (want >= %d)", VN[DV_MODE_DMR], want);
+    dv_rx_init(&R, 24000); R.voice = &VNS; memset(VN, 0, sizeof VN); rx_feed(&R, GEN, join, GENn, 1); rx_tail(&R);
+    CHECK(VN[DV_MODE_DMR] == 0, "DMR: ... polarity inferred (the default): nothing until a data burst (%d frames) - why rxpol= exists", VN[DV_MODE_DMR]);
+    dv_rx_init(&R, 24000); R.voice = &VNS; dv_rx_set_pol(&R, -1); memset(VN, 0, sizeof VN); rx_feed(&R, GEN, join, GENn, -1); rx_tail(&R);
+    CHECK(VN[DV_MODE_DMR] >= want, "DMR: inverted discriminator, polarity configured inverted: %d voice bursts", VN[DV_MODE_DMR]);
+    /* configured the wrong way round: a data sync reads as a voice sync, so some bursts pass as voice (noise in the
+     * speaker: the manual says so), but no link control ever decodes - no call sign, no talkgroup */
+    dv_rx_init(&R, 24000); R.voice = &VNS; R.sink.idline = nid_line; NID = 0; dv_rx_set_pol(&R, -1); memset(VN, 0, sizeof VN); rx_feed(&R, GEN, c2, GENn, 1); rx_tail(&R);
+    CHECK(NID == 0 && VN[DV_MODE_DMR] < 40, "DMR: polarity configured the wrong way round: no ID (%d lines), %d of 120 bursts taken for voice", NID, VN[DV_MODE_DMR]);
+
+    /* a2. the burst after burst A is silence (an emulator sample slip put the flywheel on the empty half of the DMR
+     * frame, 2026-12-24): silence slices to an all-zero EMB, a valid QR(16,7) word with CC 0, and the call learned
+     * CC 0 and threw away every real burst after it. The code must be learned from a burst that is not all zero. */
+    {   int a0 = (int)((join - c2) / 1440); while ((a0 - 3) % 6) a0++;          /* the first burst A after the join */
+        static int16_t A[24000 * 12]; long n = GENn - c2; memcpy(A, GEN + c2, n * 2);
+        for (long i = 0; i < 1440; i++) A[(long)(a0 + 1) * 1440 + i] = 0;      /* burst B: nothing on the air      */
+        dv_rx_init(&R, 24000); R.voice = &VNS; dv_rx_set_pol(&R, 1); memset(VN, 0, sizeof VN);
+        rx_feed(&R, A, (long)a0 * 1440, n, 1); rx_tail(&R);
+        int left2 = (int)(n / 1440) - a0 - 3, want2 = (int)((left2 - 6) * 0.9);
+        CHECK(VN[DV_MODE_DMR] >= want2 && R.m[0].dmr_cc == 1, "DMR: joined on burst A, burst B silent: %d voice bursts (want >= %d), colour code %d (want 1)",
+              VN[DV_MODE_DMR], want2, R.m[0].dmr_cc); }
+
+    /* b. a level and DC step half way through a call. The TH-D74 re-anchors DMR / M17 gain and DC at every sync
+     * (7ac5351 R2); here that cost false decodes at C/N 4-5 dB on the golden set and is not taken (dv_rx.h, at the
+     * flywheel window). This holds today's result: DMR loses the superframe after the step and nothing more. */
+    for (int mode = DV_MODE_DMR; mode <= DV_MODE_M17; mode += DV_MODE_M17 - DV_MODE_DMR) {
+        GENn = 0; gen_silence(12000); gen_call(mode, 1, 3112345, 91, "N0CALL", "ALL", mode == DV_MODE_DMR ? 120 : 360); gen_silence(12000);
+        long mid = GENn / 2; for (long i = mid; i < GENn; i++) GEN[i] = (int16_t)(GEN[i] * 0.45f + 1200);
+        dv_rx_init(&R, 24000); R.voice = &VNS; memset(VN, 0, sizeof VN); rx_feed(&R, GEN, 0, GENn, 1); rx_tail(&R);
+        int all = mode == DV_MODE_DMR ? 120 : 360 * 2;              /* DMR bursts; M17: 2 Codec 2 frames a frame */
+        int need = mode == DV_MODE_DMR ? all - 6 : all * 99 / 100;
+        CHECK(VN[mode] >= need, "%s: level -7 dB and a DC step half way through a call: %d of %d voice %s (want >= %d)", MN[mode], VN[mode], all, mode == DV_MODE_DMR ? "bursts" : "frames", need);
+    }
+
+    /* c. rxpol= in FRNK.CFG pins the receive polarity (TH-D74 R1: a discriminator's polarity is hardware) */
+    app_reset(); GENn = 0; gen_silence(12000); gen_call(DV_MODE_DMR, 1, 3112345, 91, 0, 0, 120); gen_silence(24000);
+    for (long i = 0; i < GENn; i++) GEN[i] = (int16_t)-GEN[i];
+    /* the air from 2 s in up to (not including) the terminators: a data burst, which would give the IDs anyway */
+    { long j = 12000 + 24000L * 2; static int16_t A[24000 * 12]; long n = GENn - 24000 - 3 * 1440 - j; memcpy(A, GEN + j, n * 2);
+      put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", "rxpol=2\n"); put_file("LOG.CSV", 0);
+      run_app("DMR joined 2 s in, inverted discriminator, rxpol=2", A, n, 8);
+      CHECK(strstr(LOG, "DMR 3112345 > TG 91") != 0, "rxpol=2: the call joined mid-way is decoded (IDs from the embedded LC)");
+      app_reset(); put_file("FRNK.CFG", "rxpol=0\n");
+      run_app("the same, rxpol=0 (inferred)", A, n, 8);
+      CHECK(strstr(LOG, "DMR 3112345") == 0, "rxpol=0: nothing (the polarity of a call joined mid-way cannot be inferred)"); }
+
+    /* d. a YSF destination that is not a call sign (TH-D74 ecf3f7b: "UR: *****FAbmm" under a good source call) */
+    struct { const char *to, *want; } yd[3] = { { "*****FAbmm", "ALL" }, { "**********", "ALL" }, { "N0CALL", "N0CALL" } };
+    for (int k = 0; k < 3; k++) {
+        app_reset(); GENn = 0; gen_silence(12000); gen_call(DV_MODE_YSF, 0, 0, 0, "DL0CALL", yd[k].to, 20); gen_silence(24000 * 2);
+        put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", "call=N0CALL\n"); put_file("LOG.CSV", 0);
+        snprintf(t, sizeof t, "YSF DL0CALL to \"%s\"", yd[k].to); run_app(t, GEN, GENn, 5);
+        snprintf(t, sizeof t, "YSF DL0CALL > %s", yd[k].want);
+        CHECK(strstr(LOG, t) != 0 && !strstr(LOG, "FAbmm"), "YSF to \"%s\": shown as %s", yd[k].to, yd[k].want);
+        CHECK(!strcmp(csv_col(log_csv_last(l, sizeof l), 4, col), yd[k].want), "... and LOG.CSV's to column says %s (\"%s\")", yd[k].want, col);
+    }
+
+    /* d2. no P25 frame out of an M17 call (found 2026-12-24 on the emulator, on main too): M17's end-of-transmission
+     * frame (its sync word 0x555D for 192 symbols) fits P25's frame sync within the hunt's errors, and its NID decodes
+     * within 6 errors as NAC FFF, DUID 15 (TDULC). An unlocked receiver took that terminator, and the app's screen
+     * went to "P25 NAC FFF" after every M17 call. A P25 call does not begin with a terminator. */
+    {   int p25 = 0, m17 = 0, tdu = 0;
+        for (int k = 0; k < 4; k++) {
+            static const char *const cs[4] = { "G0CALL", "N0CALL", "N0CALL/P", "DL0CALL" };
+            GENn = 0; gen_silence(12000); gen_call(DV_MODE_M17, 0, 0, 0, cs[k], "ALL", 24 + 7 * k); gen_silence(24000);
+            decode(GEN, GENn); for (int i = 0; i < nseen; i++) { p25 += SEEN[i].mode == DV_MODE_P25; m17 += SEEN[i].mode == DV_MODE_M17; }
+        }
+        CHECK(p25 == 0 && m17 > 100, "M17 calls (4): no P25 frame after them (%d P25, %d M17 frames)", p25, m17);
+        GENn = 0; gen_silence(12000); gen_call(DV_MODE_P25, 1, 3112345, 101, 0, 0, 4); gen_silence(24000);
+        decode(GEN, GENn); for (int i = 0; i < nseen; i++) tdu += SEEN[i].mode == DV_MODE_P25 && (SEEN[i].ft == DV_FT_P25_TDU || SEEN[i].ft == DV_FT_P25_TDULC);
+        CHECK(tdu >= 1, "P25: a call's own terminators are still taken (%d TDU)", tdu);
+        /* and on the screen: the app's mode after an M17 call stays M17 */
+        app_reset(); GENn = 0; gen_silence(12000); gen_call(DV_MODE_M17, 0, 0, 0, "G0CALL", "ALL", 24); gen_silence(24000 * 2);
+        put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", "call=N0CALL\n"); put_file("LOG.CSV", 0);
+        run_app("M17 call, then silence: the screen", GEN, GENn, 5);
+        CHECK(last_mode == DV_MODE_M17 && !strcmp(L_src, "G0CALL") && !strcmp(L_cc, "GB"), "M17: after the call the screen still shows M17 G0CALL GB (mode %s, \"%s\")", MN[last_mode], L_src); }
+
+    /* d3. LOG.CSV's frequency is the call's, not the radio's when the call closes. A call whose terminator is not
+     * received closes 1.5 s after its last frame; on the emulator (2026-12-24) the dial moved during a call and the
+     * line carried the next frequency. Both cases: (1) terminators lost, retuned 0.3 s after the last frame; (2)
+     * retuned in the middle of the call. The frequency of the call's first frame is the one to log. */
+    for (int k = 0; k < 2; k++) {
+        app_reset(); GENn = 0; gen_silence(12000); long b = GENn; gen_call(DV_MODE_YSF, 0, 0, 0, "N0CALL", "ALL", 20);
+        GENn -= 2 * 2400; long e = GENn; gen_silence(24000 * 3);       /* the two terminators (100 ms frames) cut off */
+        put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", "call=N0CALL\n"); put_file("LOG.CSV", 0);
+        uint32_t f0 = FREQ; FREQ = 145410000u; retune_at = k == 0 ? e + 7200 : (b + e) / 2; retune_hz = 145500000u;
+        run_app(k == 0 ? "YSF on 145.410, no terminator, retuned 0.3 s after the call" : "YSF on 145.410, retuned mid-call", GEN, GENn, 6);
+        retune_at = -1; uint32_t now = FREQ; FREQ = f0;
+        CHECK(now == 145500000u && !strcmp(csv_col(log_csv_last(l, sizeof l), 9, col), "145.41000"), "LOG.CSV mhz is the call's (%s): %s (want 145.41000; radio now on %.3f)",
+              k == 0 ? "retuned before the close" : "retuned mid-call", col, now / 1e6);
+    }
+
+    /* e. the caller's country: DMR / P25 from the ID's MCC, YSF / M17 from the call-sign prefix, NXDN from the call
+     * NXDNID.BIN gives (TH-D74 49f471c, 1c9e41b, edff051) - the C lookup against tools/mkfrankcc.py first */
+    {   snprintf(t, sizeof t, "%s/FRNKCC.BIN", DIR); FILE *f = fopen(t, "rb"); CCn = f ? (long)fread(CCF, 1, sizeof CCF, f) : 0; if (f) fclose(f);
+        snprintf(t, sizeof t, "%s/cc_expect.txt", DIR); f = fopen(t, "r"); int n = 0, bad = 0;
+        char ln[128]; while (f && fgets(ln, sizeof ln, f)) {
+            ln[strcspn(ln, "\n")] = 0; char *a = strchr(ln, '\t'); if (!a) continue; *a++ = 0; char *b = strchr(a, '\t'); if (!b) continue; *b++ = 0;
+            char cc[3]; int ok = ln[0] == 'C' ? dvc_call(a, (int)strlen(a), cc, ccf_rd, 0) : dvc_id((uint32_t)strtoul(a, 0, 10), cc, ccf_rd, 0);
+            n++; if (strcmp(ok ? cc : "-", b)) { if (bad++ < 5) printf("    %s \"%s\": C %s, mkfrankcc.py %s\n", ln, a, ok ? cc : "-", b); }
+        }
+        if (f) fclose(f);
+        CHECK(CCn == 3832 && n > 6000 && bad == 0, "dv_country.h against tools/mkfrankcc.py: %d call signs and IDs, %d differ", n, bad); }
+    struct { int mode; uint32_t src, dst; const char *call, *want_id, *cc; } cs[5] = {
+        { DV_MODE_DMR, 2620001, 91, 0, "DMR 2620001 > TG 91 (DE)", "DE" },
+        { DV_MODE_YSF, 0, 0, "DL0CALL", "YSF DL0CALL > ALL (DE)", "DE" },
+        { DV_MODE_M17, 0, 0, "G0CALL", "M17 G0CALL > ALL (GB)", "GB" },
+        { DV_MODE_YSF, 0, 0, "N0CALL/MM", "YSF N0CALL/MM > ALL", "" },
+        { DV_MODE_NXDN, 26205, 3101, 0, "NXDN 26205 = G0NXDN Fred", "GB" } };
+    for (int k = 0; k < 5; k++) {
+        app_reset(); GENn = 0; gen_silence(12000); gen_call(cs[k].mode, 1, cs[k].src, cs[k].dst, cs[k].call, "ALL", 24); gen_silence(24000 * 2);
+        put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", "call=N0CALL\n"); put_file("LOG.CSV", 0);
+        snprintf(t, sizeof t, "%s call from %s%s", MN[cs[k].mode], cs[k].call ? cs[k].call : "", cs[k].call ? "" : "an ID"); run_app(t, GEN, GENn, 5);
+        CHECK(strstr(LOG, cs[k].want_id) != 0 && !strcmp(L_cc, cs[k].cc), "%s: \"%s\", country \"%s\" on the screen (want \"%s\")", MN[cs[k].mode], cs[k].want_id, L_cc, cs[k].cc);
+        CHECK(!strcmp(csv_col(log_csv_last(l, sizeof l), 12, col), cs[k].cc), "... LOG.CSV country column \"%s\"", col);
+    }
+    {   /* NXDN: the call sign from NXDNID.BIN, never DMRID.BIN's for the same number (separate registries) */
+        app_reset(); GENn = 0; gen_silence(12000); gen_call(DV_MODE_NXDN, 1, 4242, 3101, 0, 0, 24); gen_silence(24000 * 2);
+        put_file("FRNK.CFG", "call=N0CALL\n"); put_file("LOG.CSV", 0);
+        run_app("NXDN 4242 > TG 3101", GEN, GENn, 5);
+        CHECK(strstr(LOG, "NXDN 4242 = N0NXDN Nxdn") != 0 && !strcmp(L_src, "N0NXDN") && !strcmp(L_cc, "US"), "NXDN 4242: N0NXDN (Nxdn) from NXDNID.BIN, US");
+        snprintf(t, sizeof t, "%s/NXDNID.BIN", DIR); char t2[300]; snprintf(t2, sizeof t2, "%s.off", t); rename(t, t2);
+        app_reset(); put_file("LOG.CSV", 0); run_app("NXDN 4242, no NXDNID.BIN", GEN, GENn, 5); rename(t2, t);
+        CHECK(strstr(LOG, "NXDN 4242 > TG 3101") != 0 && !strstr(LOG, "N0NXDN") && L_cc[0] == 0, "no NXDNID.BIN: the number, no country (NXDN IDs carry no MCC)");
+    }
 }
 
 int main(int argc, char **argv)
@@ -435,6 +618,13 @@ int main(int argc, char **argv)
         }
         CHECK(ok, "NXDN: VCALL VCALL, 12 voice, TX_REL TX_REL, 4242 > 3101; LICH RDCH inbound, SACCH-NS (single SACCH: IDLE) on the ends, superframe on voice, RAN 1 (%s)", got);
         CHECK(find_sync_inv(NXDN_FSW, 20, 0, nsym) < 0, "NXDN: no inverted sync anywhere");
+        {   /* TS 1-A 4.4.3: "Preamble shall be appended at the start of transmission on an RDCH ... a longer Preamble is
+             * also acceptable ... the pattern of '+3 +3 -3 -3'" (TH-D74 9ad6a4a, 2026-12-17: none was sent). One frame
+             * time, no FSW, not scrambled; the first 4 symbols are the filter's ramp. */
+            int pre = s0 >= 192, bad = 0;
+            for (int i = s0 - 188; pre && i < s0; i++) { int k = (i - (s0 - 192)) & 3, plus = k < 2; if (BIT[2 * i] != !plus || BIT[2 * i + 1] != 1) bad++; }
+            CHECK(pre && !bad, "NXDN: 80 ms of preamble before the first frame, +3 +3 -3 -3 (TS 1-A 4.4.3): %d symbols, %d off", pre ? 188 : 0, bad);
+        }
         float o, in; outer_inner(s0, s0 + 192 * 16, &o, &in); lvl[DV_MODE_NXDN] = o;
         CHECK(in > 0 && o / in > 2.9f && o / in < 3.1f, "NXDN: outer / inner %.3f (3.00)", in > 0 ? o / in : 0);
     }
@@ -514,11 +704,12 @@ int main(int argc, char **argv)
             RX.m[f.mode - 1].call_active = 1; last_mode = f.mode; nframes = dc[k].nf;
             H[f.mode].enc = (uint8_t)dc[k].enc; H[f.mode].mism = (uint8_t)dc[k].mism; voice_state = dc[k].vs;
             strcpy(L_src, "N0CALL"); strcpy(L_name, dc[k].name);
-            info_line(&f); ui_fill();
+            static int16_t eye[240]; info_line(&f); ui_fill(eye);
             char got[21]; memcpy(got, UI.info, 20); got[20] = 0;
             CHECK(!strcmp(got, dc[k].want) && strlen(got) <= 19, "%s: \"%s\" (want \"%s\")", MN[dc[k].mode], got, dc[k].want);
         }
     }
+    port_cases();
     printf("\n%d checks, %d failed: %s\n", checks, fails, fails ? "FAIL" : "PASS");
     return fails != 0;
 }
