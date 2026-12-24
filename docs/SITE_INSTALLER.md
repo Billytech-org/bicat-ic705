@@ -61,10 +61,18 @@ gate record; factorykey whose main is not Icom's).
 ## Making the site data
 
     python3 tools/mksite_ic705.py <work>/repos-prj/bicat-release-PRJ/releases/PRJ-YYYYMMDD [--gate]
+        [--no-hold] [--hold-fw E141,bicat-J141] [--keep-previous N]
 
 It reads the official files in place, builds every choice into `<work>/emufarm/site_gate/<REL>/`, runs
-the checks, deletes the built files, and writes `public/ic705-release/<REL>/` + `current.json` in the site (older
-release folders removed). Stops if a release file is missing from the catalogue, if the release's `bicatpatch.js`
+the checks, deletes the built files, and writes `public/ic705-release/<REL>/` + `current.json` in the site. The
+release is written into `.<REL>.staging` and moved into place only after every check and the private scan passed,
+so a run that stops leaves the live folders as they were. Rollback (2026-12-24): the newest `--keep-previous`
+(default 1) other release folders are kept, by release name (`made` is local time of whichever machine ran mksite,
+so it does not order); older ones and folders that are not a release are removed. `releases.json` lists them:
+`{"current", "made", "previous": [{"release", "made", "hold"}]}`. `current.json` stays the page's pointer, so an
+older page or tool reads the site as before. Per-choice hold: `--hold-fw` names variants (both choices of it) or
+choice ids; each firmware entry gets `"hold": true/false` (nothing held unless named), and `output_sha256` (the
+tested file's SHA-256, for the card check). Stops if a release file is missing from the catalogue, if the release's `bicatpatch.js`
 differs from `installer/bicatpatch.js`, on any private string (account name, paths, internal addresses) in a text
 file, and on any `.dat` or file over 2 MiB. Then `npx next build` in the site, and the owner's deploy.
 
@@ -162,9 +170,11 @@ state, `logic.ts` the pure rules (no React, no browser; node runs it), `card.ts`
 `cfgwrite.ts` the settings files). The plan's section "Spec points this plan does differently" lists where the page
 differs from the spec, and why.
 
-0. Back up first: BACKUP app, Icom's Save Setting, a flash read with a clip. Each line is "done" or "I skip this and
-   accept the risk"; Next waits for an answer on every line (skip counts), and so do the build in step 2 and the
-   firmware on the card.
+0. Back up first: BACKUP app, Icom's Save Setting, a flash read with a clip. Next waits for an answer on every line
+   (a skip counts: an SD card without firmware needs no backup). The build in step 2 and the firmware on the card
+   need more (`logic.ts fwBackupBlock`, since 2026-12-24): the BACKUP app done or "first install" (no B-ICAT on the
+   radio yet, so no BACKUP app), Icom's Save Setting done (every radio can), the clip read done or knowingly
+   skipped.
 1. Your Icom file. 2. What gets flashed (choice, build, boot-loop check). 3. Your station: every `id` key of every
    file whose app is in the release (call sign, locator, DMR / YSF / P25 / NXDN IDs, APRS SSID, symbol, comment,
    home, APRS-IS passcode); only the ticked apps' fields hold back Next. D-STAR is set on the radio. The APRS SSID
@@ -182,7 +192,24 @@ differs from the spec, and why.
 
 The firmware file goes on the card only from a passed build of exactly the choice and the Icom file now picked
 (`logic.ts fwReady`: the build's own choice id and input MD5): a build for another choice or file never goes on the
-card. On a held release it also needs the hold notice at the top of the page ticked (`fwCardBlock`).
+card. On a held release, or for a held choice, it also needs the hold notice ticked (`fwCardBlock`, `heldFw`).
+
+## Safety steps (2026-12-24, publish/reports/patcher-safety-sweep.md section 3)
+
+- **First install = Icom + boot key.** Step 2 asks "Has this radio had B-ICAT before?" (Next waits for it while an
+  Icom file is loaded; `flashBlocker`). No (or not sure, or back on Icom's own file since): the default is the
+  `factorykey` choice, with the reason (the first boot-key file rewrites the boot block, the one moment a power cut
+  needs a programmer; later installs skip it). Yes: B-ICAT. A held or not-offered choice is never the default
+  (`defaultChoice`); B-ICAT stays selectable.
+- **Power rules on steps 2 and 7** (`PowerRules.tsx`): battery charged and DC on, hands off POWER, hold [YES] 1 s at
+  "Start updating?", and a frozen radio: battery and DC out, then the boot key (never during the update).
+- **Card check.** The build's SHA-256 is shown and must equal `output_sha256` when the release has one. "Write to SD
+  card" reads the firmware file back after every write and shows PASS / FAIL (`cardCheck`); the zip path shows the
+  SHA-256 and a `certutil` / `shasum` line. A small card freshly formatted in the radio is recommended.
+- **Rollback.** A small link above the wizard opens a previous release from `releases.json` (`?release=NAME`, a full
+  page load; `pickRelease` takes only a listed name). The previous release keeps its own scripts and patches.
+- **Per-choice hold.** A held choice is marked "held", is not the default, and needs the same hold tick, shown in
+  step 2 (`heldFw`).
 
 Data: `tools/cfgschema.py` is the one list of every key of the 15 settings files (defaults and ranges from the C,
 `tests/cfgschema/test_schema.py` parses the C and fails on a difference). `mksite_ic705.py` writes it as
@@ -223,9 +250,11 @@ Tests:
 - `test_cfgwrite.py` (20, with host builds of the C readers; keep my settings against each reader's line rules);
 - `test_cardtools.py` (7);
 - `test_twin.py --site SITE` (212 cases and the 35 refusal texts; node runs the .ts);
-- `node tests/installer/t_wizard_logic.mjs SITE SETTINGS_JSON` (41 checks of `logic.ts` and `setup.ts`;
+- `node tests/installer/t_wizard_logic.mjs SITE SETTINGS_JSON` (78 checks of `logic.ts` and `setup.ts`;
   SETTINGS_JSON from `python3 tools/cfgschema.py --json OUT`);
-- `tests/installer/e2e_site.py --www SITE/out` (52 PASS lines; the test profile of `tests/cfgschema/profiles.py`:
+- `python3 -m pytest tests/publish/test_mksite_releases.py`
+  (15: keep N previous releases by name, releases.json, current.json untouched, --hold-fw by variant or choice id);
+- `tests/installer/e2e_site.py --www SITE/out [--release PREVIOUS]` (80 PASS lines since 2026-12-24; the test profile of `tests/cfgschema/profiles.py`:
   N0TEST, SSID 10, DMR ID 9990001, passcode 12345; every settings file byte for byte; the SETUP.JSON round trip;
   the step 0, step 6 and step 7 gates, tx=0 read-only, no stale firmware on the card).
 

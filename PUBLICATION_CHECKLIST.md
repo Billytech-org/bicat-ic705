@@ -1,6 +1,6 @@
 # Publication checklist
 
-Prepared 2026-12-23 for release PRJ-20261223c from the development repository's main line at `77eff90` (committed files
+Prepared 2026-12-24 for release PRJ-20261223c from the development repository's main line at `3da9be8` (committed files
 only, never a working tree), by `tools/mkrepo_public.py`. The public home is https://github.com/Billytech-org/bicat-ic705.
 
 ## Source and method
@@ -11,7 +11,7 @@ only, never a working tree), by `tools/mkrepo_public.py`. The public home is htt
 * **Fresh history:** one commit per publication, author and committer `B-ICAT contributors <noreply@invalid>`.
 * **Scrubbed:** the owner's call sign became `N0CALL`; development paths became `<work>/`, `<site>/`, `~/`; build
   scripts take the toolchain from `PATH` and your own firmware file from `FW_DAT`.
-* 979 files. Files with `#!` are committed `100755`, all others `100644`. No submodules.
+* 980 files. Files with `#!` are committed `100755`, all others `100644`. No submodules.
 
 ## Must-fix items
 
@@ -102,12 +102,12 @@ The GitHub Release `PRJ-20261223c` carries these files, made by `tools/mkrelease
 | `705J141_bicat_PRJ-20261223c.json` | `70f43fdf5c9adbf4...` |
 | `705J141_factorykey_PRJ-20261223c.json` | `95dd83d7b440e07c...` |
 | `BICAT-apps-705-PRJ-20261223c.zip` | `cf293538f457282d...` |
-| `BICAT-defaults-705-PRJ-20261223c.zip` | `5abf83669141c7a1...` |
-| `SHA256SUMS` | `9c283dfcfd3418b1...` |
+| `BICAT-defaults-705-PRJ-20261223c.zip` | `d66e9e19698d5e02...` |
+| `SHA256SUMS` | `80b65911e212af4b...` |
 | `bicatpatch.js` | `a9eab915a00f9cab...` |
 | `bootcheck.js` | `556addc336f76279...` |
 | `patch-worker.js` | `82a0e2c515ede9d7...` |
-| `release.json` | `c18337d3053881fc...` |
+| `release.json` | `811b2ab2a9e0d8f5...` |
 | `settings.json` | `060228b31708d2be...` |
 
 ## Manuals

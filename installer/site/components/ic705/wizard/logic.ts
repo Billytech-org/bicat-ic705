@@ -35,17 +35,64 @@ export function cancelBuilds(b: Builds) {
   b.cur = 0;
 }
 
-// step 7: what stops the firmware going on the card ('' = nothing)
-export function fwCardBlock(fwOnCard: boolean, backupDone: boolean, hold: boolean, holdOK: boolean): string {
+// step 7: what stops the firmware going on the card ('' = nothing). backupWhy: fwBackupBlock's answer; hold: the
+// release or the chosen firmware is held (heldFw)
+export function fwCardBlock(fwOnCard: boolean, backupWhy: string, hold: boolean, holdOK: boolean): string {
   if (!fwOnCard) return '';
-  if (!backupDone) return 'The firmware on the card needs step 0: answer every backup line first.';
-  if (hold && !holdOK) return 'The firmware on the card needs the hold notice at the top of the page ticked.';
+  if (backupWhy) return `The firmware on the card needs step 0: ${backupWhy}.`;
+  if (hold && !holdOK) return 'The firmware on the card needs the hold notice ticked.';
   return '';
 }
 
-// step 0: Next waits for an answer (done or skip) on every backup line
+// step 0: Next waits for an answer on every backup line (a skip counts: an SD card without firmware needs no backup)
 export function backupBlocker(b: Record<string, string>): string {
   return Object.values(b).every(v => v !== '') ? '' : 'answer every backup line (done, or skip it)';
+}
+
+// step 0 -> step 2: what stops building the firmware file ('' = nothing). The BACKUP app: done, or 'first' (no B-ICAT on
+// the radio yet, so no BACKUP app). Icom's own settings backup: done (always possible). The clip read: done or
+// knowingly skipped (most people have no programmer; step 2 says what that means).
+export function fwBackupBlock(b: Record<string, string>): string {
+  if (b.bkapp !== 'done' && b.bkapp !== 'first') return 'the BACKUP app line needs Done, or "first install" if B-ICAT is not on the radio yet';
+  if (b.icomset !== 'done') return "Icom's settings backup needs Done (MENU › SET › SD Card › Save Setting)";
+  if (b.flash !== 'done' && b.flash !== 'skip') return 'the clip backup line needs an answer';
+  return '';
+}
+
+// step 2: has this radio had B-ICAT before? '' not answered, 'yes', 'no' (first install, or not sure). The default
+// choice: 'no' -> Icom + boot key (the first boot-block write with Icom's own main program), 'yes' -> B-ICAT; only an
+// offered choice that is not held; else No firmware. '' -> nothing picked yet.
+export type Pick = { id: string; kind: string; offered: boolean; hold?: boolean };
+export function defaultChoice(choices: Pick[], had: string): string {
+  if (!choices.length) return 'none';
+  if (had !== 'yes' && had !== 'no') return '';
+  const want = had === 'no' ? 'factorykey' : 'bicat';
+  const c = choices.find(x => x.kind === want && x.offered && !x.hold);
+  return c ? c.id : 'none';
+}
+// a choice needs the hold tick when the whole release or this firmware choice is held
+export function heldFw(relHold: boolean, fw: { hold?: boolean } | undefined): boolean {
+  return relHold || !!fw?.hold;
+}
+// step 2's Next: wait for the build; with an Icom file loaded, the question must be answered
+export function flashBlocker(nChoices: number, had: string, building: boolean): string {
+  if (building) return 'wait for the build to finish';
+  if (nChoices && had !== 'yes' && had !== 'no') return 'answer the question: has this radio had B-ICAT before?';
+  return '';
+}
+
+// step 7: the firmware file read back from the card after writing, against the tested SHA-256
+export function cardCheck(want: string, got: string): { ok: boolean; text: string } {
+  const ok = !!want && want === got;
+  return { ok, text: ok ? `PASS: the firmware file on the card has the tested SHA-256 ${want}`
+    : `FAIL: the firmware file on the card has SHA-256 ${got || '(unreadable)'}, the tested file has ${want}. Do not install it: format the card and write it again.` };
+}
+
+// the release the page loads: current.json's, or a previous one named in ?release= that releases.json lists
+export type Index = { current?: string; previous?: { release: string; made?: string; hold?: boolean }[] } | null;
+export function pickRelease(index: Index, cur: string, want: string | null): string {
+  if (!want || want === cur || !index?.previous) return cur;
+  return index.previous.some(p => p.release === want) ? want : cur;
 }
 
 // step 6: the app started at power-on must be on the card

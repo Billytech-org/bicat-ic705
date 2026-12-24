@@ -6,7 +6,7 @@ import { kb, sha256hex } from './release';
 import { makeZip } from './zip';
 import { keepFile, keepValues, render } from './cfgwrite';
 import { makeSetup } from './setup';
-import { latin1, latin1Bytes, oldName, runBlocker } from './logic';
+import { cardCheck, latin1, latin1Bytes, oldName, runBlocker } from './logic';
 
 
 async function cardFiles(w: W, say: (s: string) => void): Promise<CardFile[]> {
@@ -44,7 +44,7 @@ async function putChecked(d: any, name: string, data: Uint8Array, path: string, 
 
 export async function writeCard(w: W) {
   const picker = (window as any).showDirectoryPicker;
-  w.setBusy(true); w.setLog([]);
+  w.setBusy(true); w.setLog([]); w.setFwCheck(null);
   const say = (s: string) => w.setLog(l => [...l, s]);
   try {
     const root = await picker({ mode: 'readwrite' });
@@ -87,6 +87,12 @@ export async function writeCard(w: W) {
     if (w.fwOnCard) {
       const out = w.result!.fw.out_name;
       const ic = await root.getDirectoryHandle('IC-705');
+      // the firmware file once more, read back from the card after every write, against the tested SHA-256
+      let got = '';
+      try { got = await sha256hex(new Uint8Array(await (await (await ic.getFileHandle(out)).getFile()).arrayBuffer())); } catch { /* unreadable */ }
+      const c = cardCheck(w.result!.fw.output_sha256 || w.result!.sha256 || '', got);
+      w.setFwCheck(c); say(`IC-705/${out}: ${c.text}`);
+      if (!c.ok) return;
       const dats: string[] = [];
       for await (const [n, h] of ic.entries()) if (h.kind === 'file' && /\.dat$/i.test(n) && n !== out) dats.push(n);
       if (dats.length) say(`Note: IC-705 also holds ${dats.join(', ')}. Icom's updater lists every .dat there: pick ${out}.`);
@@ -99,7 +105,7 @@ export async function writeCard(w: W) {
 }
 
 export async function downloadZip(w: W) {
-  w.setBusy(true); w.setLog([]);
+  w.setBusy(true); w.setLog([]); w.setFwCheck(null);
   const say = (s: string) => w.setLog(l => [...l, s]);
   try {
     const files = await cardFiles(w, say);
@@ -108,5 +114,6 @@ export async function downloadZip(w: W) {
     a.href = URL.createObjectURL(z); a.download = `BICAT-card-${w.rel!.release}.zip`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     say(`Zip made (${kb(z.size)}). Unzip it to the root of the card: it makes IC-705\\Apps\\` + (w.fwOnCard ? ` and IC-705\\${w.result!.fw.out_name}.` : '.'));
+    if (w.fwOnCard) say(`Firmware file IC-705\\${w.result!.fw.out_name}: SHA-256 ${w.result!.fw.output_sha256 || w.result!.sha256}. Check it on the card (above).`);
   } catch (e: any) { say('STOPPED: ' + (e?.message || e)); } finally { w.setBusy(false); }
 }

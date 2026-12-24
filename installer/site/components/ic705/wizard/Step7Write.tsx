@@ -1,11 +1,13 @@
 'use client';
 // Step 7: review and write. What is flashed, what is on the card, every setting that differs from the default (per
 // file), the card size; keep-my-settings (Write to SD card only), the firmware on the card (needs step 0 and, on a
-// held release, the hold notice); "Write to SD card" / "Download as .zip".
+// held release or choice, the hold notice); "Write to SD card" / "Download as .zip". With the firmware on the card:
+// the power rules, the tested SHA-256 and how to check it; "Write to SD card" reads the file back and says PASS / FAIL.
 import type { W } from './store';
 import { kb, verOf } from './release';
 import { downloadZip, writeCard } from './card';
 import { keepValues, lines, txOn } from './cfgwrite';
+import PowerRules from './PowerRules';
 
 export default function Step7Write({ w }: { w: W }) {
   const { rel, schema, result, need } = w;
@@ -71,6 +73,21 @@ export default function Step7Write({ w }: { w: W }) {
           <span>Also put the firmware file from step 2 on the card (<code>IC-705\{result.fw.out_name}</code>). Say YES when
             Icom's updater offers to save the settings.</span></label>
       ) : <p className="text-xs text-white/40 mt-2">No firmware file on this card (none built in step 2).</p>}
+      {w.fwOnCard && result && (
+        <div className="mt-3 rounded-lg border border-white/10 p-3 text-sm" data-testid="fwsha">
+          <p><b>Firmware file:</b> <code>IC-705\{result.fw.out_name}</code>, SHA-256{' '}
+            <code className="break-all">{result.fw.output_sha256 || result.sha256}</code></p>
+          <p className="text-white/60 mt-1">{fsa ? '"Write to SD card" reads it back from the card and checks it. ' : ''}
+            To check it yourself on the card: <code>certutil -hashfile E:\IC-705\{result.fw.out_name} SHA256</code>{' '}
+            (Windows, E: is the card) or <code>shasum -a 256 IC-705/{result.fw.out_name}</code> (Mac or Linux, in the
+            card's top folder). It must print the SHA-256 above.</p>
+        </div>
+      )}
+      {w.fwCheck && (
+        <p className={`mt-2 rounded-lg border p-3 text-sm break-all ${w.fwCheck.ok ? 'border-accent/50 bg-accent/5 text-accent' : 'border-red-400/50 bg-red-500/10 text-red-200'}`}
+          data-testid="fwcheck">{w.fwCheck.text}</p>
+      )}
+      {w.fwOnCard && <PowerRules />}
       {w.wblock && <p className="text-sm text-amber-300 mt-2" data-testid="writeblock">{w.wblock}</p>}
       <div className="mt-3 flex gap-3 flex-wrap">
         {fsa && <button disabled={!canWrite} onClick={() => writeCard(w)} className="rounded-lg bg-accent px-4 py-2 font-semibold text-ink disabled:opacity-40">Write to SD card ...</button>}
@@ -79,10 +96,11 @@ export default function Step7Write({ w }: { w: W }) {
       <p className="text-xs text-white/40 mt-2">
         {fsa ? '"Write to SD card" asks you to pick the card\'s top folder (the card itself, not a folder on your computer). '
           : 'Writing straight to the card needs Chrome or Edge on a computer; here, use the zip. '}
-        Use a card formatted in the radio (MENU › SET › SD Card › Format).
+        Best: a small card (32 GB or less), freshly formatted in the radio (MENU › SET › SD Card › Format, FAT32). Copy
+        your backups off it first: formatting erases them.
       </p>
       <p className="text-xs text-amber-200/80 mt-1" data-testid="passnote">SETUP.JSON holds your APRS-IS passcode. Don't post it when asking for help.</p>
-      {w.log.length > 0 && <pre className="mt-3 text-xs bg-black/30 rounded p-3 whitespace-pre-wrap" data-testid="log">{w.log.join('\n')}</pre>}
+      {w.log.length > 0 && <pre className="mt-3 text-xs bg-black/30 rounded p-3 whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="log">{w.log.join('\n')}</pre>}
     </section>
   );
 }

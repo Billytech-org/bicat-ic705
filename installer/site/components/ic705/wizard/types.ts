@@ -6,6 +6,8 @@ export type Gate = { result: string; date: string; runs: { fill: string; pass: b
 export type Firmware = {
   id: string; kind: 'bicat' | 'factorykey'; region: string; fw?: string; version?: string; patch: string; input_md5: string; input_file: string;
   output_md5: string; out_name: string; gate: Gate; checks: Check[]; offered: boolean;
+  output_sha256?: string;    // the tested file's SHA-256 (the card check; older release data has none)
+  hold?: boolean;            // this choice is held (mksite --hold-fw): it needs the hold tick, like a held release
 };
 export type App = {
   key: string; title: string; group: string; files: string[]; page: string | null; default: boolean;
@@ -20,5 +22,5 @@ export type Release = {
 };
 export type IcomFile = { name: string; data: Uint8Array; md5: string; kind: string; region: string };
 export type Run = { step: string; frac: number; done: string[] };
-export type Built = { fw: Firmware; output: Uint8Array | null; checks: Check[]; ok: boolean; err?: string };
+export type Built = { fw: Firmware; output: Uint8Array | null; checks: Check[]; ok: boolean; err?: string; sha256?: string };
 export type CardFile = { path: string; data: Uint8Array; user?: boolean };

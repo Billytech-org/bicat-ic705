@@ -5,6 +5,8 @@
 // the worker are B-ICAT's own (bicatpatch.js, bootcheck.js, patch-worker.js). Nothing is uploaded anywhere.
 // The parts live in components/ic705/wizard/: store.ts (state), one file per step, card.ts (SD card / zip),
 // cfgwrite.ts (the settings files, the twin of the IC705 repo's tools/cfgwrite.py).
+// Rollback: releases.json lists the previous releases mksite kept; ?release=NAME opens one of them (a full page load,
+// so nothing of the current release's wizard state carries over). It is offered only as a small secondary link.
 import { useEffect, useRef } from 'react';
 import { useWizard } from './wizard/store';
 import { AprsSymbols } from './wizard/Field';
@@ -19,6 +21,7 @@ import Step5Transmit from './wizard/Step5Transmit';
 import Step6Settings from './wizard/Step6Settings';
 import Step7Write from './wizard/Step7Write';
 
+const INSTALL = '/ham/icom/ic705/install/';
 const STEP_VIEWS = [Step0Backup, Step1File, Step2Flash, Step3Station, Step4Apps, Step5Transmit, Step6Settings, Step7Write];
 
 export default function Installer() {
@@ -45,6 +48,20 @@ export default function Installer() {
         B-ICAT firmware this page offers has passed the random-RAM boot gate, and every one carries the A/B boot key.
         Back up first (step 0).
       </div>
+      {w.isPrev ? (
+        <div className="rounded-xl border border-amber-300/50 bg-amber-300/10 p-4 text-amber-100 text-sm" data-testid="prevon">
+          <b>Previous release {rel.release}.</b> It is kept so you can go back to it. The current release is{' '}
+          {w.currentRel}: use this one only if the current one gives you trouble.{' '}
+          <a href={INSTALL} className="text-accent underline">Back to the current release</a>
+        </div>
+      ) : (w.index?.previous?.length ?? 0) > 0 && (
+        <p className="text-xs text-white/40" data-testid="prevrel">
+          Previous release, kept for rollback:{' '}
+          {w.index!.previous!.map((p, i) => <span key={p.release}>{i > 0 && ', '}<a href={`${INSTALL}?release=${encodeURIComponent(p.release)}`}
+            className="underline hover:text-white">{p.release}</a>{p.made ? ` (${p.made})` : ''}</span>)}.
+          Use it only if the current release gives you trouble.
+        </p>
+      )}
       {rel.hold && (
         <div className="rounded-xl border border-red-400/50 bg-red-500/10 p-4 text-red-200">
           <b>Hold on release {rel.release}.</b> Build files to look at them, not to install them.

@@ -3,7 +3,8 @@
 """Put a release of the own-code line on billytech.org: the in-browser patcher and SD-card builder data, after the
 pre-build boot-loop gate (owner 2026-12-18; docs/SITE_INSTALLER.md).
 
-    tools/mksite_ic705.py RELEASE_DIR [--site DIR] [--gate [--gate-regions EJ]] [--no-hold] [--keep-work]
+    tools/mksite_ic705.py RELEASE_DIR [--site DIR] [--gate [--gate-regions EJ]] [--no-hold] [--hold-fw LIST]
+                          [--keep-previous N] [--keep-work]
 
 RELEASE_DIR: a folder of tools/mkrelease_prj.py (repos-prj/bicat-release-PRJ/releases/PRJ-YYYYMMDD).
 
@@ -21,14 +22,23 @@ A choice without a passing record is listed on the page but not offered. The bui
 derived from Icom's firmware leaves the work folder (<work>/emufarm/site_gate/<REL>-*/, one per run).
 
 Writes, in the site (default <site>):
-  public/ic705-release/current.json            {"release": REL}
+  public/ic705-release/current.json            {"release": REL} (the page reads only this to find the release)
+  public/ic705-release/releases.json           {"current": REL, "made": ..., "previous": [{"release", "made", "hold"}]}:
+                                               the kept previous releases, newest first (the page offers them as a
+                                               secondary "previous release" choice)
   public/ic705-release/REL/release.json        firmware choices, gate records, the app catalogue, card defaults
   public/ic705-release/REL/settings.json       the settings schema (tools/cfgschema.py) the setup wizard runs on;
                                                release.json names it with its SHA-256 (settings: {href, sha256})
   public/ic705-release/REL/patches/*.json      the patches (bicat from the release, factorykey made here)
   public/ic705-release/REL/apps/...            the card files, one by one (the SD-card builder picks from them)
   public/ic705-release/REL/{bicatpatch,bootcheck,patch-worker}.js
-Older release folders under public/ic705-release are removed. Every text file is scanned for private strings.
+The newest --keep-previous (default 1) other release folders under public/ic705-release are kept for rollback, by
+release name (PRJ-YYYYMMDD[b...] sorts by date; "made" is local time of whichever machine ran this); older ones, and folders that are not a release, are removed. The release is written into
+a staging folder and moved into place only when everything passed, so a run that stops leaves the live folders as
+they were. Every text file is scanned for private strings.
+--no-hold drops the release-wide HOLD; --hold-fw holds single firmware choices (a variant such as E141, which holds
+both of its choices, or a choice id such as bicat-J141): they are listed, and need the hold tick on the page. Nothing
+is held per choice unless named.
 """
 import argparse, datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
@@ -155,6 +165,57 @@ def settings_file():
     return (json.dumps(cfgschema.as_json(), indent=1, ensure_ascii=False) + '\n').encode('utf-8')
 
 
+INDEX = 'releases.json'
+
+
+def parse_hold_fw(s):
+    """--hold-fw 'E141,bicat-J141' -> {'E141', 'bicat-J141'}; '' -> nothing held. An unknown name stops the run."""
+    known = set(DATS) | {f'{k}-{fw}' for k in ('bicat', 'factorykey') for fw in DATS}
+    held = set()
+    for x in (s or '').split(','):
+        x = x.strip()
+        if not x: continue
+        if '-' in x: k, _, v = x.partition('-'); x = f'{k.lower()}-{v.upper()}'
+        else: x = x.upper()
+        if x not in known: sys.exit(f'--hold-fw: unknown firmware {x!r} (a variant {", ".join(sorted(DATS))}, or a choice such as bicat-E141)')
+        held.add(x)
+    return held
+
+
+def is_held(choice_id, fw, held):
+    """a choice is held when its variant or its own id is in --hold-fw"""
+    return fw in held or choice_id in held
+
+
+def keep_releases(base, rel, keep):
+    """Keep the `keep` newest release folders under base other than rel (by name: PRJ-YYYYMMDD[b...]; "made" is not
+    used to order, its time zone is whichever machine ran mksite);
+    remove the older ones and every folder that is not a release (no release.json naming that folder). rel is never
+    touched. Returns the kept ones newest first: [{'release', 'made', 'hold'}]."""
+    olds = []
+    for d in sorted(os.listdir(base)):
+        p = os.path.join(base, d)
+        if d == rel or not os.path.isdir(p): continue
+        try: doc = json.load(open(os.path.join(p, 'release.json')))
+        except (OSError, ValueError): doc = None
+        if not isinstance(doc, dict) or doc.get('release') != d:
+            shutil.rmtree(p); say(f'removed {d}: not a release folder'); continue
+        olds.append((d, str(doc.get('made', '')), bool(doc.get('hold'))))
+    olds.sort(reverse=True)
+    kept = []
+    for i, (d, made, hold) in enumerate(olds):
+        if i < max(0, keep): kept.append({'release': d, 'made': made, 'hold': hold}); say(f'kept previous release {d} ({made})')
+        else: shutil.rmtree(os.path.join(base, d)); say(f'removed older release {d}')
+    return kept
+
+
+def write_index(base, rel, made, kept):
+    """releases.json: the current release and the kept previous ones (current.json stays the page's pointer)"""
+    p = os.path.join(base, INDEX)
+    json.dump({'current': rel, 'made': made, 'previous': kept}, open(p, 'w'), indent=1)
+    return p
+
+
 def say(*a): print(*a, flush=True)
 def sha256(b): return hashlib.sha256(b).hexdigest()
 def md5f(p):
@@ -236,8 +297,12 @@ def main():
     ap.add_argument('--gate-regions', default='EJ', help='regions the gate may run for (J140 boots slowly in the farm)')
     ap.add_argument('--gate-fw', default='E140,J140,E141,J141', help='variants the gate may run for (comma list)')
     ap.add_argument('--no-hold', action='store_true', help='drop the HOLD notice (only after a release ran on a real radio)')
+    ap.add_argument('--hold-fw', default='', help='hold these firmware choices only: variants (E141) or choice ids '
+                    '(bicat-J141), comma list; default none')
+    ap.add_argument('--keep-previous', type=int, default=1, help='previous release folders kept for rollback (default 1)')
     ap.add_argument('--keep-work', action='store_true')
     a = ap.parse_args()
+    held = parse_hold_fw(a.hold_fw)
     private = publish_scan.load_private()
     if private is None: sys.exit(f"refused: {publish_scan.PRIVATE_FILE} missing (the owner's private list)")
     deny = publish_scan.load_deny()
@@ -267,7 +332,9 @@ def main():
         cfiles[n] = d; man[n] = {'size': len(d), 'role': EXTRA_ROLES[n]}
 
     gates = json.load(open(GATES)) if os.path.exists(GATES) else {}
-    site_rel = os.path.join(a.site, 'public', 'ic705-release', rel)
+    base = os.path.join(a.site, 'public', 'ic705-release')
+    final_rel = os.path.join(base, rel)
+    site_rel = os.path.join(base, f'.{rel}.staging')   # moved to final_rel at the end; a stop leaves the live folders
     shutil.rmtree(site_rel, ignore_errors=True); os.makedirs(os.path.join(site_rel, 'patches'))
 
     firmware = []
@@ -297,6 +364,7 @@ def main():
             say(f'{name}: build')
             bicatpatch('apply', dat, ppath, out)
             om = md5f(out)
+            osha = sha256(open(out, 'rb').read())
             if om != pdoc['output']['md5']: sys.exit(f'{name}: output {om} != patch {pdoc["output"]["md5"]}')
             gate = None
             if kind == 'bicat':
@@ -315,8 +383,8 @@ def main():
             firmware.append({
                 'id': f'{kind}-{fw}', 'kind': kind, 'region': region, 'fw': fw, 'version': ver, 'patch': f'patches/{name}',
                 'input_md5': pdoc['input']['md5'], 'input_file': input_file(fw, pdoc),
-                'output_md5': om, 'out_name': f'705{region}{"BICT" if kind == "bicat" else "FKEY"}.dat',
-                'gate': gate, 'checks': res['checks'], 'offered': res['ok'],
+                'output_md5': om, 'output_sha256': osha, 'out_name': f'705{region}{"BICT" if kind == "bicat" else "FKEY"}.dat',
+                'gate': gate, 'checks': res['checks'], 'offered': res['ok'], 'hold': is_held(f'{kind}-{fw}', fw, held),
             })
     if not firmware: sys.exit('no firmware choice could be built (official files missing?)')
 
@@ -353,18 +421,20 @@ def main():
         'card_bytes': sum(v['size'] for v in files.values()),
     }
     json.dump(doc, open(os.path.join(site_rel, 'release.json'), 'w'), indent=1)
-    json.dump({'release': rel}, open(os.path.join(a.site, 'public', 'ic705-release', 'current.json'), 'w'))
-    for old in os.listdir(os.path.join(a.site, 'public', 'ic705-release')):
-        p = os.path.join(a.site, 'public', 'ic705-release', old)
-        if os.path.isdir(p) and old != rel: shutil.rmtree(p)
     for dp, _, fs in os.walk(site_rel):
         for f in fs:
             if f.endswith(('.json', '.js', '.TXT', '.CFG')): scan_private(os.path.join(dp, f), private, deny)
             if f.lower().endswith('.dat') or os.path.getsize(os.path.join(dp, f)) > 2 << 20:
                 sys.exit(f'STOP: {f} must not be on the site')
+    # every check passed: the staging folder becomes the release, then the pointer, then the kept previous releases
+    shutil.rmtree(final_rel, ignore_errors=True); os.rename(site_rel, final_rel); site_rel = final_rel
+    json.dump({'release': rel}, open(os.path.join(base, 'current.json'), 'w'))
+    kept = keep_releases(base, rel, a.keep_previous)
+    scan_private(write_index(base, rel, doc['made'], kept), private, deny)
     if not a.keep_work: shutil.rmtree(work, ignore_errors=True)
     say(f'site data: {site_rel} ({len(files)} card files, {len(firmware)} firmware choices, '
-        f'{sum(1 for f in firmware if f["offered"])} offered)')
+        f'{sum(1 for f in firmware if f["offered"])} offered, held: {", ".join(f["id"] for f in firmware if f["hold"]) or "none"}; '
+        f'previous kept: {", ".join(k["release"] for k in kept) or "none"})')
 
 
 if __name__ == '__main__':

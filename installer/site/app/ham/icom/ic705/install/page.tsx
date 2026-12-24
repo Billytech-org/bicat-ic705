@@ -55,7 +55,9 @@ export default function Install() {
               firmware slot and the boot key.
             </li>
             <li><strong>Firmware 1.40 or 1.41.</strong> Check MENU › SET › Others › Information for your radio's type (E or J), and patch Icom's file of that type. Install Icom's 1.41 first if the radio runs an older version.</li>
-            <li><strong>Power.</strong> For the update itself: a 13.8 V supply <em>and</em> a charged battery. No USB power, no power bank.</li>
+            <li><strong>Power.</strong> For the update itself: a 13.8 V supply <em>and</em> a charged battery. No USB power, no power bank. Don't touch POWER until the radio has restarted.</li>
+            <li><strong>SD card.</strong> Best a small card (32 GB or less), freshly formatted in the radio (FAT32). Copy your backups off it first.</li>
+            <li><strong>First install.</strong> Install the &quot;Icom + boot key&quot; file first, then B-ICAT. Step 2 explains why.</li>
             <li><strong>Browser.</strong> Any current desktop browser works. Writing straight to the SD card needs Chrome or Edge; everywhere else you get a zip.</li>
           </ul>
         </section>
@@ -73,7 +75,7 @@ export default function Install() {
             <li>MENU › SET › SD Card › Firmware Update. Read Icom's two warning pages and confirm.</li>
             <li>"Make a backup on the SD Card first?": <strong>YES</strong>, and wait.</li>
             <li>Pick the file from step 2 (<code>705EBICT.dat</code>, or <code>705EFKEY.dat</code> for the boot key only). Every <code>.dat</code> in <code>IC-705\</code> is listed.</li>
-            <li>"Start updating?": YES. The radio checks the file, writes the slot that isn't running and restarts.</li>
+            <li>"Start updating?": touch and hold YES for 1 second. The radio checks the file, writes the slot that isn't running and restarts.</li>
             <li>With B-ICAT: a HOMEBREW item in the menu opens the apps on the card.</li>
           </ol>
           <p>
@@ -98,6 +100,14 @@ export default function Install() {
             stays in the other. To start the other slot once: take out DC and the battery, hold POWER, connect DC, and keep
             holding. After about 2.5 s the Power LED blinks fast: let go. A slow blink means the other slot doesn't look
             bootable, and the radio starts as usual.
+          </p>
+          <p>
+            If the radio freezes and POWER does nothing, take out the battery and unplug DC. Then start the other slot as
+            above. Never do this while Icom's updater is running.
+          </p>
+          <p>
+            The previous release stays on this page too, as a small link above the wizard. Use it if the current release
+            gives you trouble.
           </p>
           <p>
             To go back for good, run the same Firmware Update with Icom's own file (e.g. <code>705E141.dat</code>), which
