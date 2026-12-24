@@ -11,9 +11,12 @@
  *     station) -> envelope through a boxcar of half a dot at the tone -> key down / up with an adaptive threshold
  *     between noise floor and peak (never below CW_KEYN x the noise; a strong mark level is held CW_HANG through a
  *     pause), debounced -> dots and dashes split halfway between the two groups of the last 12 marks, dot length
- *     learned from them (5-60 WPM, any starting speed) -> elements, letters at a gap of 2 dots, a word space at a gap
+ *     learned from them (5-60 WPM, any starting speed; the boxcar, debounce and glitch filter never slower than
+ *     12 WPM, so a speed far too slow cannot hide the elements that would correct it; a mark over 15 of those dots is a
+ *     carrier, not an element) -> elements, letters at a gap of 2 dots, a word space at a gap
  *     of max(5 dots, 1.6 x the letter gap; the letter gap follows the shorter gaps after printed letters, so 3 / 7
- *     and 5 / 11 dot spacing both work). Host test: apps/bbit2/test/t_cwrx.c.
+ *     and 5 / 11 dot spacing both work). cw_rx_set_hz to another signal (> 20 Hz) starts afresh (levels, marks, speed).
+ *     Host test: apps/bbit2/test/t_cwrx.c.
  *     R.hz = the tone, R.wpm = measured speed, R.snr_ok = the squelch (peak over noise).
  *   CW_TAB (written characters), CW_PRO (procedure signals <SN> <HH> <AS> <SK> <KA>), cw_rare(c): the shared ITU table
  *   (CWDX's multi-signal decoder uses it too).
@@ -76,6 +79,7 @@ MD_UNUSED static int cw_rare(int c)
 #define CW_GPR   0.1f                               /* how fast the letter gap creeps up                         */
 #endif
 #define CW_NMK   12                                 /* marks kept for the dot / dash split                       */
+#define CW_FDMAX 50.f                               /* front end (boxcar, debounce, glitch) at most a 12 WPM dot */
 #define CW_FLOOR 0.0005f                            /* envelope floor (about -66 dBFS)                            */
 #ifndef CW_SNR
 #define CW_SNR   4.f                                /* key-down over key-up envelope needed to print              */
@@ -93,30 +97,46 @@ MD_UNUSED static int cw_rare(int c)
 #define CW_HANGR 6.f                                /* ... strong: over this x the key-up envelope               */
 #endif
 struct cw_rx {                                      /* the scalars first: short offsets (Thumb-2 / VFP code size) */
-    float hz, set_hz, range;
-    float er, ei; int ld;                           /* decision boxcar (half a dot) sums                          */
+    float hz, set_hz, range, nf;                    /* tone, tone set, AFC range, noise level (key-up envelope)   */
     float rms; uint32_t big;                        /* impulse blanker                                            */
-    float pk, nf; int key, cnt, deb_n;              /* levels, key state, samples in the state, debounce count     */
-    float dot, sdot, ldash, gap;                    /* dot (samples at 500 Hz), mean dot / dash marks, letter gap  */
+    int zp, afc_n, nfix, w0;                        /* w0: the starting speed (cw_rx_init), again after a retune  */
+    /* from here to the end of zi: cleared by a retune to another signal (cw_rx_set_hz) */
+    float er, ei; int ld;                           /* decision boxcar (half a dot) sums                          */
+    float pk; int key, cnt, deb_n;                  /* mark level, key state, samples in the state, debounce count */
+    float dot, sdot, ldash, gap; int deb;           /* dot (samples at 500 Hz), mean dot / dash marks, letter gap, */
+                                                    /* the front end's debounce (cw__ld)                           */
     uint16_t mk[CW_NMK]; int nmk, pmk;              /* the last marks: the dot / dash split (speed changes)        */
     int ngp;                                        /* a gap after a letter was seen                               */
-    int el, nel, sp_done, ch_done, snr_ok, wpm, nfix, need_sp, idle, lgap, since;  /* lgap: a letter printed, since:  */
+    int el, nel, sp_done, ch_done, snr_ok, wpm, need_sp, idle, lgap, since;  /* lgap: a letter printed, since:        */
                                                     /* samples since the last mark taken ended                     */
-    int zp, afc_n;
-    struct md_nco nco, bo[CW_NB]; struct md_dec dec;
     float zr[CW_RB], zi[CW_RB];                     /* decimated samples at the tone                              */
+    struct md_nco nco, bo[CW_NB]; struct md_dec dec;
     float br[CW_NB][CW_BANKL], bi[CW_NB][CW_BANKL], bsr[CW_NB], bsi[CW_NB], bp_[CW_NB];
 };
+/* the decision boxcar: half a dot, but never longer than at 12 WPM (CW_FDMAX), nor the debounce and the glitch
+ * filter that follow it: a speed estimate far too slow would otherwise merge a fast station's elements into long
+ * marks that confirm it, and the receiver stayed at its 5 WPM floor (2026-12-23); slower stations lose a little SNR */
 CW_COLD void cw__ld(struct cw_rx *r)
 {
-    int ld = (int)(r->dot * 0.5f + 0.5f); if (ld < 4) ld = 4; if (ld > CW_RB - 1) ld = CW_RB - 1;
+    float fd = r->dot < CW_FDMAX ? r->dot : CW_FDMAX;
+    r->deb = (int)(fd * 0.2f); if (r->deb < 2) r->deb = 2;
+    int ld = (int)(fd * 0.5f + 0.5f); if (ld < 4) ld = 4; if (ld > CW_RB - 1) ld = CW_RB - 1;
     if (ld != r->ld) {                                  /* re-sum the decision boxcar at its new length            */
         r->ld = ld; r->er = r->ei = 0;
         for (int k = 1; k <= ld; k++) { int j = (r->zp - k + CW_RB) % CW_RB; r->er += r->zr[j]; r->ei += r->zi[j]; }
     }
 }
+/* a retune (hz > 20 Hz). More than 20 Hz away is another signal (a touch on the waterfall): the receiver starts
+ * afresh, as on mode entry: mark level, key, marks, gaps, speed (back to the starting speed) and the boxcar's samples
+ * of the old tone, so nothing heard before the tap (an RTTY station, a carrier, the emulator's 1000 Hz test tone)
+ * stays in the mark history (2026-12-23). The noise level stays. Less (the wheel's 5 Hz steps) only moves the tone. */
 MD_UNUSED CW_COLD void cw_rx_set_hz(struct cw_rx *r, float hz)
 {
+    if (md_fabs(hz - r->hz) > 20.f) {
+        for (char *p = (char *)&r->er; p < (char *)(r->zi + CW_RB); p++) *p = 0;
+        r->dot = r->sdot = CW_FSD * 1.2f / (float)r->w0; r->ldash = 3 * r->dot; r->wpm = r->w0;   /* gap: 1st mark */
+        r->el = 1; cw__ld(r);
+    }
     r->hz = r->set_hz = hz; md_nco_set(&r->nco, hz, CW_FS);
     for (int k = 0; k < CW_NB; k++) r->bp_[k] = 0;
 }
@@ -124,12 +144,10 @@ static void cw_rx_init(struct cw_rx *r, float hz, int wpm)
 {
     char *p = (char *)r; for (unsigned i = 0; i < sizeof *r; i++) p[i] = 0;
     if (wpm < 5) wpm = 20;
-    r->range = 75.f; r->nco.c = 1;
+    r->range = 75.f; r->nco.c = 1; r->w0 = wpm; r->rms = 0.01f;
     md_dec_init(&r->dec, CW_D);
     for (int k = 0; k < CW_NB; k++) { r->bo[k].c = 1; md_nco_set(&r->bo[k], (float)(k - CW_NB / 2) * 15.f, CW_FSD); }
-    cw_rx_set_hz(r, hz);
-    r->dot = r->sdot = CW_FSD * 1.2f / (float)wpm; r->ldash = 3 * r->dot; r->gap = 4 * r->dot; r->wpm = wpm;
-    r->el = 1; r->rms = 0.01f; r->ld = 0; cw__ld(r);
+    cw_rx_set_hz(r, hz);                                /* hz > 20 Hz: the speed and the boxcar as after a retune */
 }
 
 static void cw__emit(struct cw_rx *r, void (*put)(void *, int), void *ctx)
@@ -143,7 +161,8 @@ CW_COLD void cw__mark(struct cw_rx *r, int len)
     CW_TRACE(r, len);
 #endif
     float m = (float)len;
-    if (m < 0.3f * r->dot) return;                     /* a glitch                                                */
+    /* a glitch (under 0.3 of the front end's dot), or a carrier (over 15 of them: no element, nothing learnt) */
+    if (5 * len < 3 * r->ld || len > 30 * r->ld) return;
     if (!r->snr_ok) { r->el = 1; r->nel = 0; return; } /* noise: no element, nothing learnt, start afresh         */
     r->idle = 0;
     if (r->lgap) {   /* the gap from the letter printed last to this mark (noise marks inside it do not end it) */
@@ -197,10 +216,9 @@ static void cw__sample(struct cw_rx *r, float e, void (*put)(void *, int), void 
      * also when the mark level has decayed in a pause between overs */
     float on = r->nf + 0.58f * span; if (on < CW_KEYN * r->nf) on = CW_KEYN * r->nf;
     int want = r->key ? e > r->nf + 0.42f * span : e > on;
-    int deb = (int)(r->dot * 0.2f); if (deb < 2) deb = 2;
     r->cnt++; r->since++;
     if (want != r->key) {
-        if (++r->deb_n < deb) return;
+        if (++r->deb_n < r->deb) return;
         int len = r->cnt - r->deb_n;                    /* the run that just ended                                */
         if (r->key) cw__mark(r, len);
         r->key = want; r->cnt = r->deb_n; r->deb_n = 0; r->ch_done = r->sp_done = 0;

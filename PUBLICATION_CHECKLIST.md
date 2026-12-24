@@ -1,6 +1,6 @@
 # Publication checklist
 
-Prepared 2026-12-23 for release PRJ-20261223b from the development repository's main line at `7d73ebb` (committed files
+Prepared 2026-12-23 for release PRJ-20261223c from the development repository's main line at `77eff90` (committed files
 only, never a working tree), by `tools/mkrepo_public.py`. The public home is https://github.com/Billytech-org/bicat-ic705.
 
 ## Source and method
@@ -11,7 +11,7 @@ only, never a working tree), by `tools/mkrepo_public.py`. The public home is htt
 * **Fresh history:** one commit per publication, author and committer `B-ICAT contributors <noreply@invalid>`.
 * **Scrubbed:** the owner's call sign became `N0CALL`; development paths became `<work>/`, `<site>/`, `~/`; build
   scripts take the toolchain from `PATH` and your own firmware file from `FW_DAT`.
-* 978 files. Files with `#!` are committed `100755`, all others `100644`. No submodules.
+* 979 files. Files with `#!` are committed `100755`, all others `100644`. No submodules.
 
 ## Must-fix items
 
@@ -70,7 +70,7 @@ Run in a fresh `git clone` of this repository with no Icom firmware in the envir
 
 * `sh build.sh apps`: every app and VOXIMBE.MOD built; no AMBE in FRANKEN2.APP or VOXIMBE.MOD.
 * `sh test.sh`: test.sh: ALL PASSED
-* Card files against the release the site serves (PRJ-20261223b):
+* Card files against the release the site serves (PRJ-20261223c):
   * same 28: ACARS.APP AUTOSET.APP BACKUP.APP BBIT2.APP BEAST.APP CWDX.APP CWDXSET.APP FRANKEN.APP FREEDV.APP FT4.APP FT8.APP HELL.APP JS8.APP JT4.APP LAUNCH.APP NAV.OVL NAVTEX.APP NIXIE.APP PI4.APP POCSAG.APP Q65.APP SSTV.APP SYMAPRS.PAK SYMBILLY.PAK SYSMON.APP VOXIMBE.MOD WEFAX.APP WSPR.APP
   * differ 0: 
   * not built here 0: 
@@ -89,30 +89,30 @@ Run in a fresh `git clone` of this repository with no Icom firmware in the envir
 
 ## Release assets
 
-The GitHub Release `PRJ-20261223b` carries these files, made by `tools/mkrelease_assets.py` from the site release and checked with `--check` (identical, SHA-256):
+The GitHub Release `PRJ-20261223c` carries these files, made by `tools/mkrelease_assets.py` from the site release and checked with `--check` (identical, SHA-256):
 
 | File | SHA-256 |
 |---|---|
-| `705E140_bicat_PRJ-20261223b.json` | `9c54bde93a5c7023...` |
-| `705E140_factorykey_PRJ-20261223b.json` | `0e0e076cccffd09a...` |
-| `705E141_bicat_PRJ-20261223b.json` | `21dcc6fceb8aa12d...` |
-| `705E141_factorykey_PRJ-20261223b.json` | `16380797de15e981...` |
-| `705J140_bicat_PRJ-20261223b.json` | `597f953d41b195f9...` |
-| `705J140_factorykey_PRJ-20261223b.json` | `85fff35002e7edac...` |
-| `705J141_bicat_PRJ-20261223b.json` | `6bdc4a5e36c27874...` |
-| `705J141_factorykey_PRJ-20261223b.json` | `e79ce474f23accbb...` |
-| `BICAT-apps-705-PRJ-20261223b.zip` | `8d0e69968b8c2928...` |
-| `BICAT-defaults-705-PRJ-20261223b.zip` | `5abf83669141c7a1...` |
-| `SHA256SUMS` | `60cdabd29ed8fba0...` |
+| `705E140_bicat_PRJ-20261223c.json` | `c565c4f8bc2e248b...` |
+| `705E140_factorykey_PRJ-20261223c.json` | `8274db606f241223...` |
+| `705E141_bicat_PRJ-20261223c.json` | `d9ee7716472788d3...` |
+| `705E141_factorykey_PRJ-20261223c.json` | `bff921b9d0313de7...` |
+| `705J140_bicat_PRJ-20261223c.json` | `03324448d0c24d77...` |
+| `705J140_factorykey_PRJ-20261223c.json` | `de9a3d5a4104fdfd...` |
+| `705J141_bicat_PRJ-20261223c.json` | `70f43fdf5c9adbf4...` |
+| `705J141_factorykey_PRJ-20261223c.json` | `95dd83d7b440e07c...` |
+| `BICAT-apps-705-PRJ-20261223c.zip` | `cf293538f457282d...` |
+| `BICAT-defaults-705-PRJ-20261223c.zip` | `5abf83669141c7a1...` |
+| `SHA256SUMS` | `9c283dfcfd3418b1...` |
 | `bicatpatch.js` | `a9eab915a00f9cab...` |
 | `bootcheck.js` | `556addc336f76279...` |
 | `patch-worker.js` | `82a0e2c515ede9d7...` |
-| `release.json` | `4b3920f117f15d65...` |
+| `release.json` | `c18337d3053881fc...` |
 | `settings.json` | `060228b31708d2be...` |
 
 ## Manuals
 
-The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223b and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `1e0f8ffe022a5340...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `e8b99c1e92908ef4...`.
+The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223c and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `1e0f8ffe022a5340...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `e8b99c1e92908ef4...`.
 
 Not machine-checkable and therefore not certified: pictures the OCR could not read. The scan lists every picture it
 read; the owner looked at the ones it listed for review.

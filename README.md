@@ -6,7 +6,7 @@ FreeDV 1600, FRANKEN-Verter (DMR, P25, NXDN, YSF and M17), BillyBEAST (APRS), a 
 system monitor. It is a small runtime patched into **your own copy** of Icom's official firmware file, plus app
 files on the SD card.
 
-This repository is the source of release **PRJ-20261223b**: the files https://billytech.org/ham/icom/ic705/install/
+This repository is the source of release **PRJ-20261223c**: the files https://billytech.org/ham/icom/ic705/install/
 serves, and the files of this repository's GitHub Release of the same name (see `SHA256SUMS` there).
 
 ## Status
@@ -22,7 +22,7 @@ Use the setup wizard at https://billytech.org/ham/icom/ic705/install/. It patche
 file in your browser (nothing is uploaded) and writes the SD card. No Icom firmware is in this repository, in the
 Release or on the site.
 
-Manuals: The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223b and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `1e0f8ffe022a5340...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `e8b99c1e92908ef4...`.
+Manuals: The Operating Manual and the Quick Start Guide are assets of the GitHub Release PRJ-20261223c and are on https://billytech.org/ham/icom/ic705/manuals/ (each PDF is larger than this tree's 1 MiB limit for binaries): `IC705_BICAT_QS.pdf` 14 pages, SHA-256 `1e0f8ffe022a5340...`; `IC705_BICAT_OM.pdf` 140 pages, SHA-256 `e8b99c1e92908ef4...`.
 
 ## Build from source
 
@@ -32,7 +32,7 @@ published release.
 
     sh build.sh apps                                    # every app and module of the card (no Icom file needed)
     FW=E140 FW_DAT=/path/to/705E140.dat sh build.sh runtime
-    FW=E140 FW_DAT=/path/to/705E140.dat REL=PRJ-20261223b sh build.sh patch
+    FW=E140 FW_DAT=/path/to/705E140.dat REL=PRJ-20261223c sh build.sh patch
     sh test.sh                                          # host tests (firmware checks skip without BICATPATCH_DAT)
 
 `FW` is one of E140, J140, E141, J141 (firmware 1.40 or 1.41, Europe/USA or Japan). The runtime and the patch read

@@ -8,7 +8,9 @@
  * The receiver starts at 20 WPM (B-BIT 2's default speed) tuned to the station, as after a tap on the waterfall.
  * Known limits the checks allow: a station far faster than the starting speed (35-40 WPM) can lose its first word
  * (the dot / dash split needs 6 marks); a station 80 Hz away that is on before ours can leak one letter through the
- * half-dot decision boxcar before ours starts. */
+ * half-dot decision boxcar before ours starts.
+ * The trap cases (2026-12-23, the 5 WPM floor after a tap) retune with cw_rx_set_hz as the app's touch does, after
+ * RTTY, the emulator's 1000 Hz test tone, a carrier or a stronger station; one starts at the 5 WPM floor itself. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,6 +51,22 @@ static double key(const char *txt, double wpm, int cg, int wg, double t0, double
     }
     (void)ph;
     return t;
+}
+/* a steady carrier (from second t0 to t1) */
+static double tone(double t0, double t1, double hz, double a)
+{
+    for (int i = (int)(t0 * 8000); i < (int)(t1 * 8000) && i < MAXS; i++) A[i] += (float)(a * sin(2 * M_PI * hz * i / 8000.0));
+    return t1;
+}
+/* RTTY: continuous-phase FSK around hz, shift sh, baud bd, random bits (an LCG of its own) */
+static double fsk(double t0, double t1, double hz, double sh, double bd, double a)
+{
+    double ph = 0; uint32_t b = 12345u; int bit = 1;
+    for (int i = (int)(t0 * 8000); i < (int)(t1 * 8000) && i < MAXS; i++) {
+        if ((int)((i - t0 * 8000) * bd / 8000) != (int)((i - 1 - t0 * 8000) * bd / 8000)) { b = b * 1664525u + 1013904223u; bit = b >> 31; }
+        ph += 2 * M_PI * (hz + (bit ? 0.5 : -0.5) * sh) / 8000; A[i] += (float)(a * sin(ph));
+    }
+    return t1;
 }
 static uint32_t rs;
 static double gauss(void)
@@ -155,6 +173,43 @@ int main(int argc, char **argv)
         CHECK(e <= 2, "%s: %d errors", w, e);
         CHECK(!strstr(out, "579") && !strstr(out, "BK") && !strstr(out, "TNX") && !strstr(out, "N0XYZ"), "%s: the other station's text", w);
         CHECK(fabsf(R.hz - 700) < 20, "%s: the receiver left the station: %.0f Hz", w, R.hz);
+    }
+    /* after something that is not Morse (2026-12-23 farm trap: the speed fell to the 5 WPM floor and stayed there,
+     * "IG IE MA MTE" for N0ABC): the tour's three stations (cw_n0.wav: N0ABC 700 Hz 20 WPM, 620 Hz 26 WPM, 840 Hz
+     * 15 WPM, B-BIT keyer spacing), tapped onto 700 Hz (cw_rx_set_hz, as the app's touch) after the receiver heard
+     *   0: ~2 s of RTTY at 1500 Hz (the tour: RTTY -> MODE -> CW while the RTTY station still sends)
+     *   1: the emulator's steady 1000 Hz test tone on B-BIT 2's default 1000 Hz (a fresh card), then the stations
+     *   2: the same tone, then parked on a quiet 1500 Hz first
+     *   3: a carrier on 700 Hz itself, no tap (a tuning carrier on the station's frequency)
+     *   4: nothing, but started at the 5 WPM floor (cw_rx_init(.., 5)): the speed must climb out on its own
+     *   5: a station 20 dB stronger on 1000 Hz, then a tap onto N0ABC (alone, 10 dB) just before its over */
+    for (int k = 0; k < 6; k++) {
+        static const char *const what[6] = { "RTTY, then a tap", "test tone, then a tap", "test tone, 1500 Hz, a tap",
+                                             "carrier on 700 Hz, no tap", "started at 5 WPM", "strong station, a tap" };
+        double sg = 300, t = 0; int n = start(301 + k, sg, MAXS), tap = -1; float f0 = 700; int w0 = 20;
+        if (k == 0) { t = fsk(0.3, 2.3, 1500, 170, 45.45, 9000); f0 = 1500; tap = 8000 * 22; }
+        if (k == 1 || k == 2) { t = tone(0, 5, 1000, 8192); f0 = 1000; tap = 8000 * 25; }
+        if (k == 3) t = tone(0.5, 3.5, 700, 8192);
+        if (k == 4) w0 = 5;
+        if (k == 5) { key(M2, 26, 5, 11, 0.3, 1000, 10 * amp(10, sg)); f0 = 1000; tap = 8000 * 10;
+            for (double l = 10.5; l < 75; l += 24.7) key(M1, 20, 5, 11, l, 700, amp(10, sg)); }
+        else for (double l = t + 0.5; l < 75; l += 24.7) {     /* the loop of cw_n0.wav */
+            key(M1, 20, 5, 11, l, 700, 9175); key(M2, 26, 5, 11, l + 0.25, 620, 6550); key("CQ TEST N0WX N0WX TEST", 15, 5, 11, l + 0.5, 840, 5240);
+        }
+        n = 8000 * 80; finish(n);
+        on = 0; out[0] = 0; cw_rx_init(&R, f0, w0);
+        int aft = 0;
+        for (int i = 0; i < n; i += 256) {
+            if (k == 2 && i >= 8000 * 5 && i < 8000 * 5 + 256) cw_rx_set_hz(&R, 1500);
+            if (tap >= 0 && i >= tap) { cw_rx_set_hz(&R, 700); aft = on; tap = -1; }
+            cw_rx_feed(&R, S + i, n - i < 256 ? n - i : 256, put, 0);
+        }
+        cw_rx_flush(&R, put, 0);
+        /* every over that starts after the tap comes out whole (3 with no tap and in 5; started at 5 WPM: the last 2) */
+        static char g[4096]; norm(out + aft, g); int whole = 0, want = k == 3 || k == 5 ? 3 : 2;
+        for (const char *p = g; (p = strstr(p, M1)); p++) whole++;
+        if (verbose || whole < want) printf("  %-34s %d WPM, %d of %d overs whole  [%.100s]\n", what[k], R.wpm, whole, want, g);
+        CHECK(whole >= want && R.wpm >= 17 && R.wpm <= 23, "%s: %d of %d overs whole at %d WPM", what[k], whole, want, R.wpm);
     }
     /* noise only, 10 x 60 s: at most a stray letter every 2 minutes (it was about one a minute) */
     { int tot = 0; static char g[4096];

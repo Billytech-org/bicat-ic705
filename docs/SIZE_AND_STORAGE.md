@@ -635,3 +635,14 @@ line and `cwdx_core.h` print guard):**
 Heaps unchanged: `struct cw_rx` grows 2,428 -> 2,476 B inside B-BIT 2's wave-1 receiver union, whose size is set by
 `struct psk_rx` (3,648 B). No card files change. BBIT2 is now 96 B from its window: the next feature there needs room
 made first.
+
+**2026-12-23, CW 5 WPM trap after a tap (branch work/cwtrap; B-BIT 2's CW receiver `apps/common/morse.h`):**
+
+| App | before (image + bss = total of the window) | after | change |
+|---|---|---|---|
+| BBIT2.APP | 86,448 + 11,760 = **98,208** of 98,304 (96 B left); file 92,604 B | 86,528 + 11,760 = **98,288** (16 B left); file 92,684 B | +80 B code: the retune reset in `cw_rx_set_hz` (+112 B, Thumb-2), the 12 WPM front-end cap and its debounce field in `cw__ld` (+48 B), the carrier check in `cw__mark` (+8 B); paid by regrouping `struct cw_rx` so the reset clears one range (the per-sample loop -28 B in `bbit_main`) and by `cw_rx_init` staying inlined in `rx_start` (-68 B; a first version that called `cw_rx_init` from `cw_rx_set_hz` made it an out-of-line copy and was 112 B over the window) |
+| CWDX.APP, CWDXSET.APP | unchanged (morse.h's table only) | | |
+
+Heaps unchanged: `struct cw_rx` grows 2,476 -> 2,484 B (`w0`, `deb`) inside the wave-1 receiver union, whose size is
+set by `struct psk_rx` (3,648 B). No card files change. BBIT2 is now 16 B from its window: the next change there
+needs room made first (candidates: ABOUT / QR, `about.h`, still ARM; the other wave-1 modem steps as Thumb-2).
