@@ -37,9 +37,11 @@
 
 #include "bicat.h"
 #include "gfx.h"
-/* the PSK AFC search and the RTTY AFC step run a few dozen times a second: Thumb-2 (window room, 2026-12-10) */
+/* the PSK AFC search and the RTTY AFC step run a few dozen times a second: Thumb-2 (window room, 2026-12-10);
+ * the CW receiver's per-mark step and its AFC too (2026-12-23) */
 #define PSK_COLD static __attribute__((target("thumb"), noinline))
 #define RTTY_COLD static __attribute__((target("thumb"), noinline))
+#define CW_COLD static __attribute__((target("thumb"), noinline))   /* CW: per mark and the AFC step (2026-12-23) */
 #include "../common/psk.h"
 #include "../common/rtty.h"
 #include "../common/morse.h"

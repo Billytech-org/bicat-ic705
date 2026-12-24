@@ -622,3 +622,16 @@ export trees build the same bytes.
 | LAUNCH.APP | 24,632 + 17,000 = **41,632**; file 26,260 B | 25,124 + 17,036 = **42,160**; file 26,764 B | +492 B code, +36 B bss (row map) |
 
 FRANKEN2 is now 472 B from its 96 KB window: the next feature there needs room made first.
+
+**2026-12-23, CW noise characters (branch work/cwfix; B-BIT 2's CW receiver `apps/common/morse.h`, CWDX's selected
+line and `cwdx_core.h` print guard):**
+
+| App | before (image + bss = total of the window) | after | change |
+|---|---|---|---|
+| BBIT2.APP | 86,376 + 11,760 = **98,136** of 98,304 (168 B left); file 92,524 B | 86,448 + 11,760 = **98,208** (96 B left); file 92,604 B | +72 B code: the receiver's new dot / dash split, letter-gap tracker, mark-level hold and threshold floor (+~700 B) paid by `struct cw_rx` scalars first (short offsets, -208 B) and its per-mark step, AFC step, `cw__ld` and `cw_rx_set_hz` as Thumb-2 (`CW_COLD`, MEMORY_MOVES.md) |
+| CWDX.APP | 47,356 + 11,572 = **58,928** of 81,920; file 48,836 B | 47,572 + 11,572 = **59,144**; file 49,080 B | +216 B code (the engine-copy choice `cdx_eng_shown`, the 66 WPM print guard) |
+| CWDXSET.APP | 15,398; file 9,748 B | unchanged | |
+
+Heaps unchanged: `struct cw_rx` grows 2,428 -> 2,476 B inside B-BIT 2's wave-1 receiver union, whose size is set by
+`struct psk_rx` (3,648 B). No card files change. BBIT2 is now 96 B from its window: the next feature there needs room
+made first.

@@ -7,9 +7,13 @@
  * CW receive and transmit, 8 kHz audio. Header-only, no libc / libm / malloc.
  *   struct cw_rx R; cw_rx_init(&R, hz, wpm);  cw_rx_feed(&R, x, n, put, ctx);  cw_rx_flush(&R, put, ctx)
  *     chain: impulse blanker -> mix to 0 Hz -> decimate to 500 Hz -> a bank of 11 filters 15 Hz apart (+-75 Hz) finds
- *     the tone (AFC) -> envelope through a boxcar of half a dot at the tone -> key down / up with an adaptive
- *     threshold between noise floor and peak, debounced -> dot length learned from the marks (5-60 WPM) -> elements,
- *     letters at a gap of 2 dots, a word space at a gap of max(5 dots, 1.6 x the letter gap seen).
+ *     the tone (AFC: it follows a tone up to 3 filters / 45 Hz off, never a stronger one further out, which is another
+ *     station) -> envelope through a boxcar of half a dot at the tone -> key down / up with an adaptive threshold
+ *     between noise floor and peak (never below CW_KEYN x the noise; a strong mark level is held CW_HANG through a
+ *     pause), debounced -> dots and dashes split halfway between the two groups of the last 12 marks, dot length
+ *     learned from them (5-60 WPM, any starting speed) -> elements, letters at a gap of 2 dots, a word space at a gap
+ *     of max(5 dots, 1.6 x the letter gap; the letter gap follows the shorter gaps after printed letters, so 3 / 7
+ *     and 5 / 11 dot spacing both work). Host test: apps/bbit2/test/t_cwrx.c.
  *     R.hz = the tone, R.wpm = measured speed, R.snr_ok = the squelch (peak over noise).
  *   CW_TAB (written characters), CW_PRO (procedure signals <SN> <HH> <AS> <SK> <KA>), cw_rare(c): the shared ITU table
  *   (CWDX's multi-signal decoder uses it too).
@@ -68,22 +72,42 @@ MD_UNUSED static int cw_rare(int c)
 #define CW_NB    11                                 /* AFC filter bank                                            */
 #define CW_BANKL 16                                 /* bank boxcar: 32 ms                                         */
 #define CW_RB    64
+#ifndef CW_GPR
+#define CW_GPR   0.1f                               /* how fast the letter gap creeps up                         */
+#endif
+#define CW_NMK   12                                 /* marks kept for the dot / dash split                       */
 #define CW_FLOOR 0.0005f                            /* envelope floor (about -66 dBFS)                            */
 #ifndef CW_SNR
 #define CW_SNR   4.f                                /* key-down over key-up envelope needed to print              */
 #endif
-struct cw_rx {
+#ifndef CW_COLD
+#define CW_COLD static                              /* per mark / AFC step (a few a second): an app may build Thumb-2 */
+#endif
+#ifndef CW_KEYN
+#define CW_KEYN  3.f                                /* key-down threshold at least this x the key-up envelope      */
+#endif
+#ifndef CW_HANG
+#define CW_HANG  2500                               /* a strong mark level is held this long after a mark (5 s)  */
+#endif
+#ifndef CW_HANGR
+#define CW_HANGR 6.f                                /* ... strong: over this x the key-up envelope               */
+#endif
+struct cw_rx {                                      /* the scalars first: short offsets (Thumb-2 / VFP code size) */
     float hz, set_hz, range;
-    struct md_nco nco, bo[CW_NB]; struct md_dec dec;
-    float zr[CW_RB], zi[CW_RB]; int zp;             /* decimated samples at the tone                              */
-    float br[CW_NB][CW_BANKL], bi[CW_NB][CW_BANKL], bsr[CW_NB], bsi[CW_NB], bp_[CW_NB]; int afc_n;
     float er, ei; int ld;                           /* decision boxcar (half a dot) sums                          */
     float rms; uint32_t big;                        /* impulse blanker                                            */
     float pk, nf; int key, cnt, deb_n;              /* levels, key state, samples in the state, debounce count     */
     float dot, sdot, ldash, gap;                    /* dot (samples at 500 Hz), mean dot / dash marks, letter gap  */
-    int el, nel, sp_done, ch_done, snr_ok, wpm, nfix, need_sp;
+    uint16_t mk[CW_NMK]; int nmk, pmk;              /* the last marks: the dot / dash split (speed changes)        */
+    int ngp;                                        /* a gap after a letter was seen                               */
+    int el, nel, sp_done, ch_done, snr_ok, wpm, nfix, need_sp, idle, lgap, since;  /* lgap: a letter printed, since:  */
+                                                    /* samples since the last mark taken ended                     */
+    int zp, afc_n;
+    struct md_nco nco, bo[CW_NB]; struct md_dec dec;
+    float zr[CW_RB], zi[CW_RB];                     /* decimated samples at the tone                              */
+    float br[CW_NB][CW_BANKL], bi[CW_NB][CW_BANKL], bsr[CW_NB], bsi[CW_NB], bp_[CW_NB];
 };
-static void cw__ld(struct cw_rx *r)
+CW_COLD void cw__ld(struct cw_rx *r)
 {
     int ld = (int)(r->dot * 0.5f + 0.5f); if (ld < 4) ld = 4; if (ld > CW_RB - 1) ld = CW_RB - 1;
     if (ld != r->ld) {                                  /* re-sum the decision boxcar at its new length            */
@@ -91,7 +115,7 @@ static void cw__ld(struct cw_rx *r)
         for (int k = 1; k <= ld; k++) { int j = (r->zp - k + CW_RB) % CW_RB; r->er += r->zr[j]; r->ei += r->zi[j]; }
     }
 }
-MD_UNUSED static void cw_rx_set_hz(struct cw_rx *r, float hz)
+MD_UNUSED CW_COLD void cw_rx_set_hz(struct cw_rx *r, float hz)
 {
     r->hz = r->set_hz = hz; md_nco_set(&r->nco, hz, CW_FS);
     for (int k = 0; k < CW_NB; k++) r->bp_[k] = 0;
@@ -110,10 +134,10 @@ static void cw_rx_init(struct cw_rx *r, float hz, int wpm)
 
 static void cw__emit(struct cw_rx *r, void (*put)(void *, int), void *ctx)
 {
-    if (r->nel && r->nel <= 7) { int c = cw_char(r->el); if (c && r->snr_ok) { put(ctx, c); r->need_sp = 1; } }
+    if (r->nel && r->nel <= 7) { int c = cw_char(r->el); if (c && r->snr_ok) { put(ctx, c); r->need_sp = r->lgap = 1; } }
     r->el = 1; r->nel = 0;
 }
-static void cw__mark(struct cw_rx *r, int len)
+CW_COLD void cw__mark(struct cw_rx *r, int len)
 {
 #ifdef CW_TRACE
     CW_TRACE(r, len);
@@ -121,13 +145,39 @@ static void cw__mark(struct cw_rx *r, int len)
     float m = (float)len;
     if (m < 0.3f * r->dot) return;                     /* a glitch                                                */
     if (!r->snr_ok) { r->el = 1; r->nel = 0; return; } /* noise: no element, nothing learnt, start afresh         */
-    int dash = m > 2.f * r->dot;
+    r->idle = 0;
+    if (r->lgap) {   /* the gap from the letter printed last to this mark (noise marks inside it do not end it) */
+        /* the letter gap follows the shorter gaps after letters (down half way, up slowly: most are letter gaps);
+         * word gaps count too, so a sender who spaces letters 5 dots is learnt even when such gaps were first taken
+         * for word gaps */
+        float g = md_clamp((float)(r->since - len), 2 * r->dot, 9 * r->dot);
+        r->gap += (g < r->gap ? 0.5f : CW_GPR) * (g - r->gap); r->ngp = 1;
+        r->lgap = 0;
+    }
+    r->since = 0;
+    /* dot or dash: halfway between the two groups of the last marks (split at the middle of the shortest and the
+     * longest), so a station much faster or slower than the speed in use is followed; marks of one length only (the
+     * dots of an S, H, 5 ...): against 2 dots. Integer sums (Thumb-2 room in B-BIT 2's window). */
+    r->mk[r->pmk] = (uint16_t)len; r->pmk = r->pmk == CW_NMK - 1 ? 0 : r->pmk + 1; if (r->nmk < CW_NMK) r->nmk++;
+    float thr = 2.f * r->dot;
+    if (r->nmk >= 6) {
+        int lo = 65535, hi = 0, s1 = 0, s2 = 0, n1 = 0;
+        for (int i = 0; i < r->nmk; i++) { int v = r->mk[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+        for (int i = 0; i < r->nmk; i++) { int v = r->mk[i]; if (2 * v < lo + hi) { s1 += v; n1++; } else s2 += v; }
+        int n2 = r->nmk - n1;
+        if (n1 && n2 && 10 * s2 * n1 > 16 * s1 * n2) {   /* the dashes' mean > 1.6 x the dots'                  */
+            float c1 = (float)s1 / (float)n1, c2 = (float)s2 / (float)n2;
+            thr = 0.5f * (c1 + c2);
+            if (md_fabs(c1 - r->sdot) > 0.25f * r->sdot) { r->sdot = c1; r->ldash = c2; }   /* far off: take them */
+        }
+    }
+    int dash = m > thr;
     if (dash) r->ldash += 0.25f * (md_clamp(m, 2.f * r->dot, 6.f * r->dot) - r->ldash);
     else if (m > 0.5f * r->dot) r->sdot += 0.25f * (m - r->sdot);
-    if (m > 6.f * r->dot && r->nel == 0) r->ldash += 0.5f * (m - r->ldash);   /* far slower than thought          */
     float d = 0.5f * (r->sdot + r->ldash / 3.f);
     r->dot = md_clamp(d, CW_FSD * 1.2f / 60.f, CW_FSD * 1.2f / 5.f);
     r->wpm = (int)(CW_FSD * 1.2f / r->dot + 0.5f);
+    if (!r->ngp) r->gap = 4.f * r->dot;               /* no gap after a letter yet: 4 dots at the speed learnt  */
     cw__ld(r);
     if (r->nel < 8) { r->el = (r->el << 1) | dash; r->nel++; }
     else r->nel = 9;                                   /* too long: not a sign                                    */
@@ -137,20 +187,22 @@ static void cw__sample(struct cw_rx *r, float e, void (*put)(void *, int), void 
     /* levels: the mean envelope while the key is down (rises fast on a stronger signal) and while it is up */
     if (e > r->pk) r->pk += 0.1f * (e - r->pk);
     else if (r->key) r->pk += 0.01f * (e - r->pk);
-    else r->pk -= r->pk * (1.f / 2000.f);
+    else if (++r->idle > CW_HANG || r->pk < CW_HANGR * r->nf) r->pk -= r->pk * (1.f / 2000.f);
     if (!r->key || e < r->nf) r->nf += (e < r->nf ? 0.05f : 0.01f) * (e - r->nf);
     if (r->nf < CW_FLOOR) r->nf = CW_FLOOR;
     if (r->pk < r->nf) r->pk = r->nf;
     float span = r->pk - r->nf;
     r->snr_ok = r->pk > CW_SNR * r->nf;
-    int want = r->key ? e > r->nf + 0.42f * span : e > r->nf + 0.58f * span;
+    /* key down above halfway (+ hysteresis), and never below CW_KEYN x the noise: noise alone seldom gets there,
+     * also when the mark level has decayed in a pause between overs */
+    float on = r->nf + 0.58f * span; if (on < CW_KEYN * r->nf) on = CW_KEYN * r->nf;
+    int want = r->key ? e > r->nf + 0.42f * span : e > on;
     int deb = (int)(r->dot * 0.2f); if (deb < 2) deb = 2;
-    r->cnt++;
+    r->cnt++; r->since++;
     if (want != r->key) {
         if (++r->deb_n < deb) return;
         int len = r->cnt - r->deb_n;                    /* the run that just ended                                */
         if (r->key) cw__mark(r, len);
-        else if (r->ch_done && !r->sp_done) r->gap += 0.2f * (md_clamp((float)len, 2 * r->dot, 9 * r->dot) - r->gap);
         r->key = want; r->cnt = r->deb_n; r->deb_n = 0; r->ch_done = r->sp_done = 0;
         return;
     }
@@ -160,7 +212,7 @@ static void cw__sample(struct cw_rx *r, float e, void (*put)(void *, int), void 
     float wt = r->gap * 1.6f; if (wt < 5 * r->dot) wt = 5 * r->dot;
     if (!r->sp_done && r->cnt > wt) { r->sp_done = 1; if (r->need_sp) { r->need_sp = 0; put(ctx, ' '); } }
 }
-static void cw__afc(struct cw_rx *r)
+CW_COLD void cw__afc(struct cw_rx *r)
 {
     if (!r->snr_ok) return;
 #ifdef CW_ATRACE
@@ -169,10 +221,9 @@ static void cw__afc(struct cw_rx *r)
     int b = 0; for (int k = 1; k < CW_NB; k++) if (r->bp_[k] > r->bp_[b]) b = k;
     float srt[CW_NB]; for (int k = 0; k < CW_NB; k++) { float v = r->bp_[k]; int j = k; while (j > 0 && srt[j - 1] > v) { srt[j] = srt[j - 1]; j--; } srt[j] = v; }
     if (r->bp_[b] < 4.f * srt[CW_NB / 2]) return;      /* no clear tone                                           */
-    if (b == 0 || b == CW_NB - 1) {                    /* at the edge: step towards it                            */
-        r->hz = md_clamp(r->hz + (b ? 30.f : -30.f), r->set_hz - r->range, r->set_hz + r->range);
-        md_nco_set(&r->nco, r->hz, CW_FS); for (int k = 0; k < CW_NB; k++) r->bp_[k] *= 0.5f; return;
-    }
+    /* only a tone within 3 filters (45 Hz) of where we listen is ours: a stronger tone further out is another
+     * station (one 80 Hz away pulled the receiver over while ours paused, and it printed that station's text) */
+    if (b < CW_NB / 2 - 3 || b > CW_NB / 2 + 3) return;
     float a = r->bp_[b - 1], c = r->bp_[b], d = r->bp_[b + 1];
     float den = a - 2 * c + d, off = den < 0 ? 0.5f * (a - d) / den : 0;
     float hz = (float)(b - CW_NB / 2 + off) * 15.f;

@@ -64,6 +64,9 @@ struct cdx_sym { uint16_t code; uint8_t len, rare; char txt[5]; };
 #ifndef CDX_DMIN
 #define CDX_DMIN   0.12f                 /* shortest mark / gap the slicer accepts, x dot                     */
 #endif
+#ifndef CDX_TPRINT
+#define CDX_TPRINT 9.0f                  /* shortest dot printed, ticks (66 WPM)                               */
+#endif
 #ifndef CDX_KF
 #define CDX_KF     0.55f                 /* low-pass cut-off x dot length                                    */
 #endif
@@ -313,6 +316,10 @@ static void cdx__letter(struct cdx *x, int k)
     if (n > CDX_SYMEL && s1 < 0) return;                   /* nothing sensible (a long noise burst)              */
     if (s1 < 0) return;
     if (!c->sq) return;                                      /* squelched: the timing learns nothing either        */
+    /* a dot at the fastest the timing follows (75 WPM): no real station; the intermodulation of two keyed stations
+     * (in a clipped or overdriven audio path, 2 x 840 - 700 Hz in the manual tour) gives such short fragments, which
+     * printed lines of E, I and T. Nothing is printed while the dot is under CDX_TPRINT. */
+    if (c->T < CDX_TPRINT) return;
     cdx__emit(x, k, x->sym[s1].txt);
     if (how == 3) cdx__emit(x, k, x->sym[s2].txt);
     c->any = 1; c->wsent = 0; c->last_act = c->t;
@@ -754,4 +761,12 @@ static void cdx_feed(struct cdx *x, const int16_t *s, int n)
 
 static inline float cdx_wpm(const struct cdx_ch *c) { return 1200.0f / (c->T * (1000.0f / CDX_TPS)); }
 static inline int cdx_snr_db(const struct cdx_ch *c) { return c->nse > 0 ? (int)(2 * cdx__db(c->sig / c->nse) + 0.5f) : 0; }
+/* the selected signal's line: the second decoder's (CW-lab engine's) copy only while the signal is weak, under
+ * CDX_ENG_DB mark / noise in the channel filter (+-1 dB hysteresis; was: whether it is shown now). Measured
+ * 2026-12-23 (test/cw_cer.py): the core copies a good signal better (0.0 % vs NN 1.8 % clean) and keeps a sender's
+ * word spaces (the engines split 5-dot letter gaps: "N0X YZ"); NN copies a weak one better (-9 dB: 20 % vs 36 %). */
+#ifndef CDX_ENG_DB
+#define CDX_ENG_DB 16
+#endif
+static inline int cdx_eng_shown(const struct cdx_ch *c, int was) { return cdx_snr_db(c) < CDX_ENG_DB + (was ? 1 : -1); }
 #endif

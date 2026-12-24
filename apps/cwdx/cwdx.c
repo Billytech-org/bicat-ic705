@@ -9,13 +9,16 @@
  *   | CWDX  6 sig  300-2700 Hz      SET   WIN    ENG NN      EXIT  |  title: signals, decode window, buttons
  *   |       |KJH6ZUY   |DESM9MVSM   |VK AA6CQBDEK                  |  tags: last letters of each signal at its tone
  *   | ~~~~~~~~~~~~~~~~~~ waterfall 0-3 kHz ~~~~~~~~~~~~~~~~~~~~~~~~ |  (on Icom's scope when it is shown)
- *   | 701 20W GM TNX FER CALL UR RST 449 449 NAME ED QTH       NN  |  the selected signal (green), its engine
+ *   | 701 20W GM TNX FER CALL UR RST 449 449 NAME ED QTH       NN  |  the selected signal (green); a weak one: its engine
  *   | 402 16W N0ABC DE N0XYZ TNX QSO 73 ES GL SK                  |  the most recent other signals
  *   +--------------------------------------------------------------+
  *
  * Touch: the title text = ABOUT; a tag or the waterfall = select the nearest signal; a lane = select it (the green
  * lane again = back to automatic: the signal printing most). SET = CWDXSET.APP (settings form), WIN = next decode
  * window, ENG = next engine on the selected signal (NN / FIT / MF / OFF: the CW-lab engines, apps/cwlab), EXIT.
+ * The selected line shows the engine's copy only while the signal is weak (cdx_eng_shown, the engine's name then
+ * green), else the core's: on a good signal the core copies better and keeps the sender's word spaces (the engines
+ * split 5-dot letter gaps, "N0X YZ" in the 2026-12-23 manual tour).
  * CWDX.CFG (optional): lo= hi= det= sql= maxch= eng= tag= pitch= (empty: the radio's CW pitch) spots=.
  * Every signal's text goes to the daily log ("CWDX <tone> <WPM>: text"); CQ / TEST calls to SPOTS.TXT (@SPOT).
  * Memory: the decoder (62 KB) and the engine state + CWNN.BIN in the app heap (the large heap: BICAT.CFG t2exec=1);
@@ -89,7 +92,8 @@ static int pitch_hz(void)
 /* ---------------------------------------------------------------- decoder, engine, per-signal state */
 static struct cdx *X;                        /* in the app heap                                                */
 static uint8_t *eng_st; static uint32_t eng_room;
-static int nn_ok, eng_on;                    /* CWNN.BIN loaded; engine state initialised for the selection    */
+static int nn_ok, eng_on, eng_vis;           /* CWNN.BIN loaded; engine state initialised for the selection;  */
+                                             /* its copy on the selected line (weak signal: cdx_eng_shown)    */
 static uint8_t *heap; static uint32_t heap_n, need_core, need_eng;
 
 struct sig {                                 /* per channel, app side                                          */
@@ -152,7 +156,7 @@ static void on_char(void *u, int k, char c)                 /* the decoder print
 
 static void eng_start(void)                                 /* the engine on the selected signal                  */
 {
-    eng_on = 0; netxt = 0; etxt[0] = 0;
+    eng_on = 0; eng_vis = 0; netxt = 0; etxt[0] = 0;
     int k = sel >= 0 ? sel : auto_sel;
     if (C.eng >= 3 || k < 0 || !eng_st || (C.eng == 0 && !nn_ok)) return;
     const cwl_engine_t *e = ENGS[C.eng];
@@ -310,7 +314,7 @@ static void draw(void)
     }
     for (int i = nl; i < 4; i++) lane_ch[i] = -1;
     for (int i = 0; i < nl; i++) {
-        int k = lane_ch[i], y = Y_LANE + i * 16, eng = i == 0 && k == cur && eng_on && netxt >= 6;
+        int k = lane_ch[i], y = Y_LANE + i * 16, eng = i == 0 && k == cur && eng_on && eng_vis && netxt >= 6;
         p = l; uint32_t hz = (uint32_t)(X->ch[k].hz + 0.5f);
         if (hz < 1000) *p++ = ' ';
         p = pu(p, hz); *p++ = ' ';
@@ -322,7 +326,7 @@ static void draw(void)
         if (eng) { int a = netxt > 46 ? netxt - 46 : 0; int j = 0; while (etxt[a] == ' ' && a < netxt) a++; for (; a < netxt; a++) t[j++] = etxt[a]; t[j] = 0; }
         else text_of(k, t, i == 0 && k == cur ? 46 : 50);
         gfx_text(&P, 72, y, t, GFX_FONT_S, c);
-        if (i == 0 && k == cur && C.eng < 3) gfx_text(&P, W - 8 * slen(ENGN[C.eng]), y, ENGN[C.eng], GFX_FONT_S, eng_on ? c_sel : c_dim);
+        if (i == 0 && k == cur && C.eng < 3) gfx_text(&P, W - 8 * slen(ENGN[C.eng]), y, ENGN[C.eng], GFX_FONT_S, eng ? c_sel : c_dim);
     }
     if (!nl) gfx_text(&P, 4, Y_LANE, "listening ... (CW in the passband: tune the stations in)", GFX_FONT_S, c_dim);
     bicat_gfx_present();
@@ -461,6 +465,7 @@ int app_main(const struct icap_svc *svc)
             }
             if (sel >= 0 && (!X->ch[sel].used || X->ch[sel].gen != sel_gen)) { sel = -1; eng_start(); }
             if (sel < 0 && best != auto_sel) { auto_sel = best; eng_start(); }
+            { int k = sel >= 0 ? sel : auto_sel; if (eng_on && k >= 0) eng_vis = cdx_eng_shown(&X->ch[k], eng_vis); }
             dirty = 1;
         }
         if (dirty && now - t_draw >= 120) { t_draw = now; dirty = 0; draw(); }
