@@ -54,7 +54,7 @@ static struct sstv_rx *RX;                /* receiver state (25 KB) at the heap'
 static int rx_on, rx_view, rx_h, rx_y, rx_dirty, rx_fd = -1, rx_fdj = -1, rx_num, rx_full, rx_w, rx_jerr; static char rx_file[32], rx_msg[64];
 static int save_fmt = 1;                  /* RX save: 1 JPEG, 2 BMP, 3 both                                   */
 static struct jpge *ENC;                  /* RX JPEG encoder, after the receiver state                         */
-static int page;                          /* 0 main, 1 TX mode list, 2 RX (start a mode now, save format)     */
+static int page;                          /* 0 main, 1 TX mode list, 2 RX (start a mode now, save format), 3 HIST */
 static int prev_ok;                       /* the preview on screen is the current picture                      */
 
 static char *ps(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
@@ -321,13 +321,51 @@ static const uint8_t MODE_ORDER[28] = { 0, 1, 9, 10,  2, 3, 11, 12,  4, 13, 14, 
 static const char *const SAVE_NAME[4] = { "", "JPEG", "BMP", "JPEG+BMP" };
 static const char *const SHORT[28] = { "M1", "M2", "S1", "S2", "SDX", "R36", "PD90", "PD120", "PD180", "M3", "M4", "S3", "S4", "R12", "R24", "R72",
                                        "PD50", "PD160", "PD240", "PD290", "SC2-180", "P3", "P5", "P7", "BW8", "BW12", "BW24", "AVT90" };
+/* ---- history (G49): SSTV.IDX, one line per picture received (and saved) or sent:
+ * "YYMMDD HHMM[Z] MHz MODE RX|TX FILE" (Z: the GPS's UTC, else the radio's clock). HIST shows the newest ten; a touch
+ * loads that picture into the preview and selects it for SEND. ---- */
+#define HN 10
+static char hring[HN][44]; static int hk;
+static char *p2(char *p, unsigned v) { *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); return p; }
+static void hist_add(const char *file, int m, int tx)
+{
+    char t[72], *p = t; const struct bicat_stats *st = bicat_stats(); struct icap_time c; struct icap_radio rs;
+    if (st && st->utc_ok) { const char *d = st->utc_date; *p++ = d[4]; *p++ = d[5]; *p++ = d[2]; *p++ = d[3]; *p++ = d[0]; *p++ = d[1]; *p++ = ' ';
+                            for (int i = 0; i < 4; i++) *p++ = st->utc_time[i]; *p++ = 'Z'; }
+    else if (icap_clock_now(&c) == 0) { p = p2(p, c.year); p = p2(p, c.mon); p = p2(p, c.day); *p++ = ' '; p = p2(p, c.hour); p = p2(p, c.min); *p++ = ' '; }
+    else p = ps(p, "------ ---- ");
+    unsigned f = icap_radio_state(&rs) == 0 ? rs.freq_hz / 100u : 0;
+    *p++ = ' '; p = pu(p, f / 10000u); *p++ = '.'; p = p2(p, f / 100u % 100u); p = p2(p, f % 100u);
+    *p++ = ' '; p = ps(p, SHORT[m]); p = ps(p, tx ? " TX " : " RX ");
+    for (int i = 0; file[i] && file[i] != '+' && i < 17; i++) *p++ = file[i];
+    *p++ = '\r'; *p++ = '\n';
+    int fd = icap_open("SSTV.IDX", ICAP_O_WRITE | BICAT_O_APPEND); if (fd >= 0) { icap_write(fd, t, (uint32_t)(p - t)); icap_close(fd); }
+}
+static void hist_load(void)                        /* the last HN lines into the ring (hk: lines read)          */
+{
+    hk = 0; int fd = icap_open("SSTV.IDX", ICAP_O_READ); if (fd < 0) return;
+    char l[44]; int ln = 0, n; uint8_t b[128];
+    while ((n = icap_read(fd, b, sizeof b)) > 0) for (int i = 0; i < n; i++) {
+        if (b[i] == '\n') { if (ln) { l[ln] = 0; ps(hring[hk % HN], l)[0] = 0; hk++; } ln = 0; }
+        else if (b[i] >= ' ' && ln < 43) l[ln++] = (char)b[i];
+    }
+    icap_close(fd);
+}
+static const char *hist_line(int i) { return hring[(hk - 1 - i) % HN]; }   /* i = 0: the newest              */
+static int hist_n(void) { return hk < HN ? hk : HN; }
 static void draw_page(void)
 {
     gfx_fill(&S, 0, 0, W, H, C_BG);
     gfx_fill(&S, 0, 0, W, 24, C_BAR); gfx_hline(&S, 0, 23, W, C_ACC);
-    gfx_text(&S, 8, 4, page == 1 ? "SSTV  TX mode" : "SSTV  RX: start a mode now", GFX_FONT_S, C_ACC);
-    if (page == 2) { char t[24]; ps(ps(t, "SAVE "), SAVE_NAME[save_fmt])[0] = 0; gfx_fill(&S, 250, 2, 140, 19, C_BTN); gfx_text(&S, 256, 4, t, GFX_FONT_S, C_TXT); }
+    gfx_text(&S, 8, 4, page == 1 ? "SSTV  TX mode" : page == 3 ? "SSTV  history, newest first" : "SSTV  RX: start", GFX_FONT_S, C_ACC);
+    if (page == 2) { char t[24]; ps(ps(t, "SAVE "), SAVE_NAME[save_fmt])[0] = 0; gfx_fill(&S, 250, 2, 140, 19, C_BTN); gfx_text(&S, 256, 4, t, GFX_FONT_S, C_TXT);
+                     gfx_fill(&S, 170, 2, 72, 19, C_BTN); gfx_text(&S, 190, 4, "HIST", GFX_FONT_S, C_TXT); }
     gfx_fill(&S, 400, 2, 72, 19, C_BTN); gfx_text(&S, 410, 4, "BACK", GFX_FONT_S, C_TXT);
+    if (page == 3) {
+        if (!hist_n()) gfx_text(&S, 8, 34, "No pictures yet: received and sent ones go here.", GFX_FONT_S, C_DIM);
+        for (int i = 0; i < hist_n(); i++) gfx_text(&S, 8, 30 + i * 22, hist_line(i), GFX_FONT_S, C_TXT);
+        view_present(&V); return;
+    }
     for (int i = 0; i < 28; i++) {
         int m = MODE_ORDER[i], x = 4 + (i % 4) * 119, y = 28 + (i / 4) * 32;
         int sel = page == 1 ? m == mode : rx_on && RX && RX->mode == m;
@@ -381,7 +419,8 @@ static int hit(const struct bicat_input *e)        /* button index touched, or -
     if (e->type != BICAT_IN_TOUCH_DOWN || !(e->flags & BICAT_INF_GRAB)) return -1;
     int x = e->x, y = e->y - SCR_Y;
     if (page) {                                                         /* mode lists: 100 + position, BACK, SAVE */
-        if (y < 24) return x >= 400 ? 20 : (page == 2 && x >= 250 && x < 390) ? 21 : -1;
+        if (y < 24) return x >= 400 ? 20 : (page == 2 && x >= 250 && x < 390) ? 21 : (page == 2 && x >= 170 && x < 242) ? 22 : -1;
+        if (page == 3) { int r = (y - 28) / 22; return y >= 28 && r < hist_n() ? 200 + r : -1; }
         int c = (x - 4) / 119, r = (y - 28) / 32;
         if (x >= 4 && c < 4 && y >= 28 && r < 7) return 100 + r * 4 + c;
         return -1;
@@ -474,7 +513,7 @@ static void rx_line(void *ctx, int y, const uint8_t *rgb, int w, int h)
     if (y == -2) {                                      /* picture ended                                           */
         rx_close_files();
         char *p = ps(rx_msg, "Received "); p = ps(p, SSTV_MODES[RX->mode].name);
-        if (rx_file[0] && !rx_jerr) { p = ps(p, ", saved "); p = ps(p, rx_file); }
+        if (rx_file[0] && !rx_jerr) { p = ps(p, ", saved "); p = ps(p, rx_file); hist_add(rx_file, RX->mode, 0); }
         else if (rx_full) p = ps(p, ", not saved: SD card full");
         *p = 0; icap_decode_out(rx_msg);
         rx_on = 0; if (!V.half && !page && !sending) rx_button();
@@ -559,6 +598,7 @@ static void send(void)
     icap_tx_end();
     src_close();
     icap_decode_out(tn_abort ? "SSTV stopped" : "SSTV sent");
+    if (!tn_abort) hist_add(img < nimg ? imgn[img] : TEST_NAME[img - nimg] + 6, mode, 1);
     sending = 0; prev_ok = 0;
     if (RX) sstv_rx_init(RX, rx_line, 0);                                 /* listen again from a clean state     */
     { int16_t ab[256]; while (icap_audio_read(ab, 256) > 0) { } }      /* drop what came in while sending      */
@@ -595,6 +635,13 @@ int app_main(const struct icap_svc *svc)
         if (page) {                                                     /* the mode lists                        */
             if (b == 20 || b == 9) { page = 0; prev_ok = 0; gfx_fill(&S, 0, 0, W, H, C_BG); draw(1); }
             else if (b == 21) { save_fmt = save_fmt % 3 + 1; cfg_save(); draw_page(); }
+            else if (b == 22) { hist_load(); page = 3; draw_page(); }
+            else if (b >= 200) {                                        /* HIST: that picture into the preview  */
+                const char *l = hist_line(b - 200), *f = l; for (const char *q = l; *q; q++) if (*q == ' ') f = q + 1;
+                scan_images(); int k = 0; while (k < nimg && !streq_line(imgn[k], f)) k++;
+                page = 0; prev_ok = 0; rx_view = 0; gfx_fill(&S, 0, 0, W, H, C_BG);
+                if (k < nimg) { img = k; draw(1); } else { draw(1); status("That file is no longer on the card.", 0); view_present(&V); }
+            }
             else if (b >= 100 && b < 128) {
                 int m = MODE_ORDER[b - 100];
                 if (page == 1) { mode = m; cfg_save(); }
@@ -613,8 +660,8 @@ int app_main(const struct icap_svc *svc)
         else if (b == 10 || b == 11) { if (!view_open(&V, b == 11)) { S = V.s; prev_ok = 0; gfx_fill(&S, 0, 0, S.w, S.h, C_BG); draw(1); } }   /* FULL / HALF */
         else if (b == 8) {
             static const char *const L[] = { "28 modes RX+TX: Martin M1-M4, Scottie", "S1-S4/DX, Robot 12/24/36/72, B/W 8-24,", "PD 50-290, SC2-180, P3/5/7, AVT 90.",
-                                             "RX: VIS or by hand; SRXnnn.JPG / BMP.", "TX: any .JPG/.BMP in Apps, scaled.", "TX: tx=1, USB-D, DATA MOD = WLAN." };
-            about_show(&S, "SSTV", "0.5", "sstv", L, 6); prev_ok = 0; gfx_fill(&S, 0, 0, W, H, C_BG); draw(1);
+                                             "RX: VIS or by hand; SRXnnn.JPG / BMP;", "RX > HIST: the last ten, touch to view.", "TX: any .JPG/.BMP in Apps, scaled.", "TX: tx=1, USB-D, DATA MOD = WLAN." };
+            about_show(&S, "SSTV", "0.6", "sstv", L, 7); prev_ok = 0; gfx_fill(&S, 0, 0, W, H, C_BG); draw(1);
         }
         { static uint32_t t_last; uint32_t now = icap_ticks();            /* frequency / filter follow the radio  */
           if (now - t_last >= 1000u && !page) { t_last = now; title_radio(); view_present(&V); } }

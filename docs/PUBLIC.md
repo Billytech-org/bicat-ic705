@@ -22,6 +22,8 @@ Files carrying the MIT identifier:
 - `apps/beast/beastlog.h`
 - `apps/beast/beastnav.h`
 - `apps/beast/beastovl.h`
+- `apps/beast/beastui.h`
+- `apps/beast/beastui_scr.h`
 - `apps/beast/nav/navcore.h`
 - `apps/beast/nav/navq.c`
 - `apps/beast/nav/navroads.c`
@@ -30,6 +32,9 @@ Files carrying the MIT identifier:
 - `apps/beast/nav/navset.py`
 - `apps/beast/test/beast_atest.c`
 - `apps/beast/test/beast_decode.c`
+- `apps/beast/test/t_ui.c`
+- `apps/beast/test/t_ui.py`
+- `apps/beast/tools/mkui.py`
 - `apps/common/about.h`
 - `apps/common/imgscale.h`
 - `apps/common/jpeg_dec.h`
@@ -42,6 +47,7 @@ Files carrying the MIT identifier:
 - `apps/common/sstv_tx.h`
 - `apps/common/tone.h`
 - `apps/common/txmem.h`
+- `apps/common/tzgps.h`
 - `apps/common/view.h`
 - `apps/common/viterbi.h`
 - `apps/common/wefax_rx.h`
@@ -62,23 +68,30 @@ Files carrying the MIT identifier:
 - `apps/hell/hell.c`
 - `apps/launch/launch.c`
 - `apps/launch/test/lhost.c`
-- `apps/nixie/nixie.c`
 - `apps/nixie/nixie_draw.c`
 - `apps/nixie/nixie_draw.h`
+- `apps/nixie/nixie_ham.c`
+- `apps/nixie/nixie_ham.h`
 - `apps/nixie/nixie_map.c`
 - `apps/nixie/nixie_map.h`
 - `apps/nixie/nxcfg.h`
 - `apps/nixie/nxgeo.h`
 - `apps/nixie/nxlog.h`
 - `apps/nixie/nxmath.h`
+- `apps/nixie/nxmoon.h`
 - `apps/nixie/nxsun.h`
+- `apps/nixie/test/fetch_usno_moon.py`
+- `apps/nixie/test/ham_preview.c`
 - `apps/nixie/test/map_preview.c`
 - `apps/nixie/test/ref_mask.py`
 - `apps/nixie/test/run.sh`
 - `apps/nixie/test/t_geo.c`
 - `apps/nixie/test/t_log.c`
 - `apps/nixie/test/t_map.c`
+- `apps/nixie/test/t_moon.c`
 - `apps/nixie/test/t_sun.c`
+- `apps/nixie/test/t_tz.c`
+- `apps/nixie/test/tz_cityvec.py`
 - `apps/pocsag/pocsag.c`
 - `apps/sstv/sstv.c`
 - `apps/sysmon/sysmon_ram.h`
@@ -96,6 +109,7 @@ Files carrying the MIT identifier:
 - `bicat/sdk/bicat_tasks.h`
 - `tests/cfgschema/host/nixie_utcoff.c`
 - `tests/installer/e2e_roadpacks.py`
+- `tools/mktz.py`
 - `tools/mkworld.py`
 - `tools/radio_bench.py`
 

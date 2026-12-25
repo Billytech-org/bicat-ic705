@@ -21,6 +21,8 @@
 @ 0x44  b bicat_region_hook     band plan, patched in 705J140 only: Icom's region function entry "mov r0,#0" at
 @                               0x200984a0 (J) (region.c; docs/rewrite/regionscope/DESIGN.md). E140: never branched to
 @ 0x48  b bicat_scope_hook      scope auto level (API 33): Icom's "bl 0x201203b4" (sweep converter) at 0x201204a8
+@ 0x4c  b bicat_micscreen_hook  mic listen (API 35): Icom's "bl 0x200f125c" (Voice TX screen test) at 0x20060f10 in the
+@                               routing's receive branch (miclisten.c; docs/MIC_PATH.md 7.1)
 @
 @ Ready gate (docs/incident/HARDENING.md): every hook below first checks bicat_ready == BICAT_READY_MAGIC
 @ (bicat_ready.h). Until bicat_runtime_init() has finished, each one runs only Icom's original code path and touches
@@ -64,6 +66,7 @@ _bicat_entry:
     b       bicat_irq_hook
     b       bicat_region_hook
     b       bicat_scope_hook
+    b       bicat_micscreen_hook
 
     .text
 @ RX: r1 = 36 mono s16 samples at 48 kHz. Run the producer, then tail-call Icom's original with its arguments.
@@ -307,4 +310,19 @@ bicat_irq_hook:
 2:  msr     cpsr_f, r3
     pop     {r0, r1, r2, r3}
     ldr     pc, =ICOM_ICOM_IRQ          @ Icom's IRQ handler
+    .ltorg
+
+@ API 35 mic listen: r0 = Icom's current screen id. Not ready -> Icom's test as if unpatched. Ready: when mic listen asks
+@ for it (bicat_mic_hook_on: listen on, not keyed, VOX off) answer 1 = "a Voice TX screen is open" (Icom then takes the
+@ mic in receive); otherwise Icom's own test with the screen id.
+    .global bicat_micscreen_hook
+bicat_micscreen_hook:
+    GATE_BL ICOM_VOICE_SCREEN
+    push    {r0, lr}
+    bl      bicat_mic_hook_on
+    cmp     r0, #0
+    pop     {r0, lr}
+    movne   r0, #1
+    bxne    lr
+    ldr     pc, =ICOM_VOICE_SCREEN
     .ltorg

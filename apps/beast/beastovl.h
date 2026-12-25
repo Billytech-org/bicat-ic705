@@ -20,6 +20,12 @@ static uint32_t ovl_crc(const uint8_t *p, int n)                     /* zlib.crc
     for (int i = 0; i < n; i++) { c ^= i >= 4 && i < 8 ? 0u : p[i]; for (int k = 0; k < 8; k++) c = c >> 1 ^ (0xedb88320u & -(c & 1u)); }
     return ~c;
 }
+#ifdef BEAST_WEB                                                     /* web demo (web/): the overlay is linked in, no NAV.OVL file */
+#define OVL_T (&OVL_TAB)
+static const char *ovl_load(void) { if (!ovl_ok) { ovl_ok = 1; RT.msg[0] = 0; } return 0; }
+#include "../../web/shim/hooks.h"                                   /* the page's tour: state + camera */
+#else
+#define OVL_T ((const struct ovl_tab *)OVL_RUN)
 static const char *ovl_load(void)                                    /* 0: ready; else the text for the NAV page */
 {
     if (ovl_ok) return 0;
@@ -40,13 +46,14 @@ static const char *ovl_load(void)                                    /* 0: ready
     __asm__ volatile("dsb\n isb" ::: "memory");
     ovl_ok = 1; RT.msg[0] = 0; return 0;                             /* no stale "NAV.OVL missing" on the NAV page */
 }
+#endif
 static int rt_plan(int32_t la, int32_t lo, int quiet)
 {
     const char *e = ovl_load(); if (e) { scpy(RT.msg, e, sizeof RT.msg); return -1; }
-    return ((const struct ovl_tab *)OVL_RUN)->plan(la, lo, quiet);
+    return OVL_T->plan(la, lo, quiet);
 }
 static int ovl_query(struct nsearch *s, const char *q, int32_t la, int32_t lo, struct ns_hit *h, int maxh)
 {
     const char *e = ovl_load(); if (e) { scpy(RT.msg, e, sizeof RT.msg); return -1; }
-    return ((const struct ovl_tab *)OVL_RUN)->query(s, q, la, lo, h, maxh);
+    return OVL_T->query(s, q, la, lo, h, maxh);
 }

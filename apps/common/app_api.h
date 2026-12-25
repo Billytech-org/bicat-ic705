@@ -48,7 +48,7 @@ struct icap_header {
     uint32_t crc32;          /* 36 image + relocation table                                                       */
     char     name[16];       /* 40 shown name, NUL-terminated (15 characters used)                                */
     uint32_t flags;          /* 56 ICAP_FLAG_*                                                                     */
-    uint32_t rsv1;           /* 60 0                                                                              */
+    uint32_t rsv1;           /* 60 B-ICAT API 35: bits 0-15 the app's own TX limit in s (mkapp_own.py --txmax; 0 none) */
 };
 
 /* ---- return codes (negative = error) ---- */
@@ -68,6 +68,11 @@ struct icap_header {
                                             nothing arrived within the timeout (0 ms = one poll)                 */
 #define ICAP_E_FULL      (-13)           /* B-ICAT API 30: SD card full - the write / new file would reach the reserve
                                             kept free for the radio's own writers; nothing was written (CARD_FULL.md) */
+#define ICAP_E_INUSE     (-14)           /* B-ICAT API 34: net_listen: the port is already in use                 */
+
+/* ---- net_open flags ---- */
+#define ICAP_NET_UDP     0x4             /* B-ICAT API 34: UDP datagram socket to host:port (one send = one datagram,
+                                            <= 1400 B; datagrams from any other address are dropped)              */
 
 /* ---- f_open modes (low nibble), B-ICAT flags above it (bicat.h BICAT_O_APPEND) ---- */
 #define ICAP_O_READ      0
@@ -127,7 +132,7 @@ struct icap_svc {
     int      (*tx_begin)(void);                                  /*  96                                           */
     int      (*tx_audio_write)(const int16_t *buf, int nsamp);   /* 100 samples taken or <0                       */
     void     (*tx_end)(void);                                    /* 104                                           */
-    /* network (bicat/runtime/net.c: TCP, 2 sockets per app; ICAP_E_NOSYS when the NET bind group did not verify) */
+    /* network (bicat/runtime/net.c: TCP, 2 sockets per app, API 34 UDP + bicat_net_listen; ICAP_E_NOSYS when the NET bind group did not verify) */
     int      (*net_status)(void);                                /* 108                                           */
     int      (*net_open)(const char *host, uint32_t port, uint32_t flags, uint32_t timeout_ms);   /* 112        */
     int      (*net_send)(int h, const void *buf, uint32_t len, uint32_t timeout_ms);              /* 116        */

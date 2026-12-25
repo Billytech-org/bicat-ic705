@@ -32,17 +32,33 @@
 #endif
 
 #define BICAT_MAGIC        0x54414342u   /* 'BCAT' little-endian */
-#define BICAT_API_VERSION  33u  /* 33: scope auto level (BICAT.CFG scopeal=1 default; ctl +0x404 scope_al .. +0x408 scope_sweeps) and, 705J140 only, band plans (region=jp|us|eu; ctl +0x402 region, +0x403 region_st) (docs/rewrite/regionscope/DESIGN.md); 32: 32: UI style (BICAT.CFG uistyle=): B-ICAT button on Icom's QUICK MENU, hold the mode box for the digital modes, probe BICAT_F_UI (docs/UI_STYLES.md); 31: tune capability: an app may call tune when its .APP header flags carry BICAT_CAP_TUNE (mkapp_own.py --cap tune; replaces the BEAST.APP name check), tune fmd 3 = AM (airband receive, ACARS); 30: card-full protection: B-ICAT keeps max(4 MiB, 1 %) of the card free for the radio, refused writes / new files return ICAP_E_FULL, half-written files are emptied, SD free space in the statistics block (stats version 3); 29: raw_read (BACKUP.APP: flash, settings EEPROM, power; read-only) + BACKUP\\<folder>\\<file> in icap_open; 28: full screen 480 x 252 from panel line 20 (Icom's whole status bar stays visible); 27: tune (BillyBEAST: its APRS frequency at start, owner's exception 2026-12-03); 26: gfx_tab (apps call B-ICAT's gfx + fonts instead of linking their own copy, gfx_shared.h); 25: dir_list + read-only MAPS\\<folder>\\<file> in icap_open (map packs); 24: rx_panel (B-ICAT's filter / PBT pop-up); 23: sysmon_log (SYSMON.CSV on/off at run time, CI-V 12 30); 22: system statistics block (stats), GPS locator (gpsloc=), SYSMON.CSV (sysmon=); 21: frnk_dv (D-STAR -> DV handoff in FRNK mode); 20: scope_x / scope_panel (app tags on Icom's scope); 19: crash isolation (app faults stop only the app), forced stop after 3 s, TX ring in the carve; 18: FRNK button on Icom's MODE panel; 17: built-in screens (B-ICAT, STATUS, ABOUT pop-up), HOMEBREW without card, quiet start-up; 16: CI-V 12 2e memory read, 12 2d gated write (developer link); 15: mouse cursor, CI-V 12 25 relative mouse, BICAT_IN_WHEEL; 14: CI-V 12 23 start app / 12 24 running app (test bench); 13: log service + cfg_reload (settings); 12: app list / start (launcher);  2: gfx; 3: mod_load; 4: spk/mic/mute; 5: ui_frank_draw, PTT keying; 6: rec_*; 7: icomrec_pause; 8: f_seek; 9: input, full screen, forms; 10: BICAT_O_APPEND; 11: ICAP decoder services, keyboard/mouse over CI-V */
+#define BICAT_API_VERSION  35u  /* 35: runtime release RB (docs/RUNTIME_RB.md): tx_heartbeat (TX dropped by B-ICAT's task when the app stops beating: gate 15) and tx_abort (immediate unkey, no drain: gate 17), a per-app TX limit in the .APP header (mkapp_own.py --txmax, rsv1), txmax in the write path names its reason (gate 7), BICAT.CFG txboot= / txpwr= (gate 18, probe BICAT_F_TX_POWER) / txidle= (gate 19) / miclisten=, mic listen (audio_set_stream(BICAT_STREAM_MIC_DIRECT | BICAT_MICF_LISTEN), probe BICAT_F_MIC; never keys: tx_begin is BUSY meanwhile), tune with USB / LSB / CW / CW-R / FM / LSB-D / AM-D and BICAT_TUNE_SAVE (the user's frequency, mode and filter back at app end), frnk_dv for apps with BICAT_CAP_DV; 34: runtime release RA: scope_read (Icom's own sweep data, probe BICAT_F_SCOPE), scope_win (wide-scope window service: Icom's Fixed scope edges inside the current scope band, at most 995 kHz; the user's settings back on release, app end, app fault and transmit), UDP (net_open ICAP_NET_UDP) and server sockets (net_listen / net_accept), probe BICAT_F_NET (docs/RUNTIME_RA.md); 33: scope auto level (BICAT.CFG scopeal=1 default; ctl +0x404 scope_al .. +0x408 scope_sweeps) and, 705J140 only, band plans (region=jp|us|eu; ctl +0x402 region, +0x403 region_st) (docs/rewrite/regionscope/DESIGN.md); 32: 32: UI style (BICAT.CFG uistyle=): B-ICAT button on Icom's QUICK MENU, hold the mode box for the digital modes, probe BICAT_F_UI (docs/UI_STYLES.md); 31: tune capability: an app may call tune when its .APP header flags carry BICAT_CAP_TUNE (mkapp_own.py --cap tune; replaces the BEAST.APP name check), tune fmd 3 = AM (airband receive, ACARS); 30: card-full protection: B-ICAT keeps max(4 MiB, 1 %) of the card free for the radio, refused writes / new files return ICAP_E_FULL, half-written files are emptied, SD free space in the statistics block (stats version 3); 29: raw_read (BACKUP.APP: flash, settings EEPROM, power; read-only) + BACKUP\\<folder>\\<file> in icap_open; 28: full screen 480 x 252 from panel line 20 (Icom's whole status bar stays visible); 27: tune (BillyBEAST: its APRS frequency at start, owner's exception 2026-12-03); 26: gfx_tab (apps call B-ICAT's gfx + fonts instead of linking their own copy, gfx_shared.h); 25: dir_list + read-only MAPS\\<folder>\\<file> in icap_open (map packs); 24: rx_panel (B-ICAT's filter / PBT pop-up); 23: sysmon_log (SYSMON.CSV on/off at run time, CI-V 12 30); 22: system statistics block (stats), GPS locator (gpsloc=), SYSMON.CSV (sysmon=); 21: frnk_dv (D-STAR -> DV handoff in FRNK mode); 20: scope_x / scope_panel (app tags on Icom's scope); 19: crash isolation (app faults stop only the app), forced stop after 3 s, TX ring in the carve; 18: FRNK button on Icom's MODE panel; 17: built-in screens (B-ICAT, STATUS, ABOUT pop-up), HOMEBREW without card, quiet start-up; 16: CI-V 12 2e memory read, 12 2d gated write (developer link); 15: mouse cursor, CI-V 12 25 relative mouse, BICAT_IN_WHEEL; 14: CI-V 12 23 start app / 12 24 running app (test bench); 13: log service + cfg_reload (settings); 12: app list / start (launcher);  2: gfx; 3: mod_load; 4: spk/mic/mute; 5: ui_frank_draw, PTT keying; 6: rec_*; 7: icomrec_pause; 8: f_seek; 9: input, full screen, forms; 10: BICAT_O_APPEND; 11: ICAP decoder services, keyboard/mouse over CI-V */
 #ifndef ICAP_E_FULL
 #define ICAP_E_FULL        (-13)  /* API 30: SD card full (the reserve for the radio's own writers); nothing written */
+#endif
+#ifndef ICAP_E_INUSE
+#define ICAP_E_INUSE       (-14)  /* API 34: net_listen: the port is already in use                                */
 #endif
 /* API 31: capability bits in the .APP header's flags word (bits 8..15; the loader keeps them for the running app).
  * An app declares what it needs at build time (tools/mkapp_own.py --cap tune, or tools/appcap.py for SDK builds). */
 #define BICAT_CAP_TUNE     0x100u /* may call tune (main receiver frequency and mode): BillyBEAST, ACARS            */
+#define BICAT_CAP_DV       0x200u /* API 35: may hand a D-STAR signal to the radio's DV mode (frnk_dv; FRANKEN.APP always may)  */
 #define BICAT_CAP_MASK     0xff00u
 #define BICAT_TUNE_FMD     1      /* tune fmd: FM-D, FIL1                                                          */
 #define BICAT_TUNE_USBD    2      /*           USB-D, FIL1                                                         */
 #define BICAT_TUNE_AM      3      /*           AM (data off), FIL1 (API 31)                                        */
+#define BICAT_TUNE_USB     4      /* API 35:   USB (data off), FIL1                                               */
+#define BICAT_TUNE_LSB     5      /*           LSB, FIL1                                                          */
+#define BICAT_TUNE_CW      6      /*           CW, FIL1                                                           */
+#define BICAT_TUNE_FM      7      /*           FM (data off), FIL1                                                */
+#define BICAT_TUNE_LSBD    8      /*           LSB-D, FIL1                                                        */
+#define BICAT_TUNE_AMD     9      /*           AM-D, FIL1                                                         */
+#define BICAT_TUNE_CWR     10     /*           CW-R, FIL1                                                         */
+#define BICAT_TUNE_MODES   10     /* highest mode code                                                             */
+#define BICAT_TUNE_SAVE    0x100u /* API 35, OR it into fmd: before the app's first change, B-ICAT saves the frequency,
+                                     mode and filter; they are put back when the app ends (EXIT, fault, forced stop)   */
+#define BICAT_TUNE_RESTORE 0x200u /* API 35: tune(0, BICAT_TUNE_RESTORE) puts the saved settings back now (0, or
+                                     ICAP_E_ARG when nothing is saved)                                                */
 #define BICAT_O_APPEND     0x40   /* API 10: icap_open(name, ICAP_O_WRITE | BICAT_O_APPEND): keep the file, write at its end (created if missing) */
 
 /* ---- features for bicat_probe() ---- */
@@ -59,7 +75,31 @@ enum bicat_feature {
     BICAT_F_INPUT        = 10,  /* value = bitmask BICAT_IN_TOUCH | BICAT_IN_KEYS | BICAT_IN_KEYBOARD       */
     BICAT_F_GFX          = 11,  /* value = formats (BICAT_GFX_ARGB4444), cur = w << 16 | h, max = owner (1 = taken) */
     BICAT_F_UI           = 12,  /* API 32: value = UI style (BICAT_UI_*), cur = how LAUNCH.APP was last opened (BICAT_VIA_*) */
+    BICAT_F_SCOPE        = 13,  /* API 34: value = BICAT_SCOPE_READ | BICAT_SCOPE_WIN, cur = window state (BICAT_SW_*),
+                                   max = widest window in Hz (995000, Icom's limit) */
+    BICAT_F_NET          = 14,  /* API 34: value = BICAT_NET_TCP | _UDP | _SERVER (what the bind check verified), cur = ctl.net_bind */
+    BICAT_F_MIC          = 15,  /* API 35: value = BICAT_MIC_LISTEN when the service is offered (hook bound and BICAT.CFG
+                                   miclisten=1), cur = state (BICAT_ML_*), flags PROBATION (not yet measured on a radio) */
+    BICAT_F_TX_POWER     = 16,  /* API 35: value = Icom's RF POWER setting of the current band in % (0..100), cur = the raw
+                                   setting (0..255), max = BICAT.CFG txpwr= (100 = no ceiling); NOSYS if not readable     */
 };
+#define BICAT_MIC_LISTEN   0x1u
+#define BICAT_ML_OFF       0u    /* mic listen off                                                                   */
+#define BICAT_ML_PENDING   1u    /* asked: B-ICAT's task has Icom route the mic in receive (within about 50 ms)       */
+#define BICAT_ML_ON        2u    /* the mic is on ring B (BICAT_STREAM_MIC_DIRECT) while the radio receives          */
+#define BICAT_ML_VOX       3u    /* held off: Icom's VOX is on (the operator's voice could key the radio)             */
+#define BICAT_ML_LEAVING   4u    /* switching back to Icom's own routing                                              */
+#define BICAT_SCOPE_READ   0x1u  /* scope_read: Icom's own sweeps (475 raw levels) */
+#define BICAT_SCOPE_WIN    0x2u  /* scope_win: window service */
+#define BICAT_SW_OFF       0u    /* no window: the user's own scope settings                                    */
+#define BICAT_SW_PENDING   1u    /* asked; B-ICAT's task applies it within about 50 ms                          */
+#define BICAT_SW_ACTIVE    2u    /* Icom's scope shows the window (Fixed mode, the asked edges read back)        */
+#define BICAT_SW_REFUSED   3u    /* Icom did not take the edges (outside the band / too wide): nothing changed   */
+#define BICAT_SW_TX        4u    /* released because the radio transmitted (the user's settings are back)       */
+#define BICAT_SW_BAND      5u    /* released because the dial left the scope band                               */
+#define BICAT_NET_TCP      0x1u
+#define BICAT_NET_UDP      0x2u
+#define BICAT_NET_SERVER   0x4u
 
 #define BICAT_RATE_8K      0x1u
 #define BICAT_RATE_24K     0x2u
@@ -70,10 +110,17 @@ enum bicat_feature {
                                             DMA tick; in TX it is the transmit-monitor mix, never a clean mic                 */
 #define BICAT_STREAM_MIC_DIRECT 0x8u     /* DX_REC second word (ring B): Icom's "direct" TX audio (TX REC Audio = Direct) and
                                             the mic while the DSP has it on in receive (voice TX record screen). Probe bit. */
+#define BICAT_MICF_LISTEN   0x100u     /* API 35, with BICAT_STREAM_MIC_DIRECT only: mic listen. B-ICAT has Icom's routing take
+                                            the mic in receive (as its Voice TX screen does), so ring B carries the operator's
+                                            voice while the radio stays in receive. Never keys: refused (ICAP_E_BUSY) while
+                                            transmitting or while Icom's VOX is on, and tx_begin is ICAP_E_BUSY while it is on.
+                                            ICAP_E_PERM unless BICAT.CFG miclisten=1. Any other stream (or app end) ends it. */
 #define BICAT_STREAM_NETMIC 0x10u        /* WLAN remote TX audio (RS-MS3A / RS-BA1 / wfview client): fed only while B-ICAT
                                             itself transmits, 48 kHz mono before our modem replaces it. Probe bit.          */
 #define BICAT_KEY_SLOT      0x1u
 #define BICAT_KEY_IMMEDIATE 0x2u
+#define BICAT_KEY_HEARTBEAT 0x8u   /* API 35 (probe BICAT_F_TX_KEYING value): tx_heartbeat is offered      */
+#define BICAT_KEY_ABORT     0x10u  /* API 35 (probe BICAT_F_TX_KEYING value): tx_abort is offered          */
 #define BICAT_KEY_EXTERNAL  0x4u   /* (API 7+) B-ICAT also raises Icom's TX request: the radio stays keyed after PTT
                                       release until tx_end (TX tail for terminators), at most 2 s */
 /* icap_radio.reserved[0] on B-ICAT: what keys the radio (Icom's TX arbiter, 0x203809ac). bit 7 = valid */
@@ -184,6 +231,7 @@ struct bicat_cap {
 #define BICAT_CAPF_FW_141  0x200u   /* BICAT_F_RUNTIME only (runtimes from 2026-12-19): Icom firmware 1.41 (705E141 /
                                       705J141, with FW_JP); 0 = 1.40. Same apps, same API: docs/F141.md */
 
+struct bicat_sweep;
 /* ---- the B-ICAT service table: ICAP's table first, then the extensions ---- */
 struct bicat_svc {
     struct icap_svc icap;                                   /* unchanged ICAP ABI 3                    */
@@ -279,7 +327,52 @@ struct bicat_svc {
      *      Returns len, ICAP_E_BUSY (Icom is writing flash / its EEPROM path is busy: try later), ICAP_E_NOSYS
      *      (not this firmware), ICAP_E_ARG. There is no write counterpart. ---- */
     int (*raw_read)(uint32_t dev, uint32_t off, void *buf, uint32_t len);
+    /* ---- API 34 (runtime release RA, docs/RUNTIME_RA.md) ---- */
+    int (*scope_read)(struct bicat_sweep *s);
+        /* register the app's sweep buffer (4-byte aligned, in app memory): from now on B-ICAT copies every sweep Icom
+         * converts into it (seq odd while writing, even when complete; compare seq before and after reading). NULL
+         * stops it (also done at app end). 0, -2 the scope is not shown (registered anyway: sweeps start when it is),
+         * ICAP_E_ARG */
+    int (*scope_win)(int32_t center_hz, int32_t half_hz);
+        /* show this window on Icom's scope: Fixed mode, edges centre +- half rounded to 1 kHz, inside the scope band
+         * of the dial (BICAT_SCOPE_BAND_*), 5 kHz to 995 kHz wide. B-ICAT saves the user's mode, edge set and edges
+         * first and puts them back on scope_win(0, 0), at app end, on an app fault, when the radio transmits and when
+         * the dial leaves the band. The receiver and the TX frequency are not touched. 0 = queued (probe
+         * BICAT_F_SCOPE cur, or the sweep's centre / half, tell when it is shown), ICAP_E_ARG (outside the band,
+         * width), ICAP_E_BUSY (transmitting), ICAP_E_NOSYS. While a window is active tx_begin returns ICAP_E_BUSY. */
+    int (*net_listen)(uint32_t port, uint32_t flags);
+        /* one listening TCP socket (flags 0): handle 2, or ICAP_E_INUSE / _NONET / _BUSY (already one) / _NOSYS */
+    int (*net_accept)(int lh, uint32_t timeout_ms);
+        /* a connection on handle lh (2): a connection handle (0 / 1, then net_send / net_recv / net_close as a client
+         * socket), ICAP_E_TIMEOUT (nobody yet; timeout 0 = one poll), ICAP_E_BUSY (no free slot), ICAP_E_ARG */
+    /* ---- API 35 (runtime release RB, docs/RUNTIME_RB.md) ---- */
+    int (*tx_heartbeat)(uint32_t ms);
+        /* the transmit heartbeat: from now on (this app run, every transmission) B-ICAT's task unkeys when the app has
+         * not beaten for ms (100..2000; worst case ms + 50). A beat is every tx_audio_write that queues a sample, and every
+         * tx_heartbeat call. 0 turns it off (the default: apps built before API 35). 0, or ICAP_E_ARG. Gate 15. */
+    void (*tx_abort)(void);
+        /* HALT: unkey at once, without sending what is still queued (tx_end drains the ring first). Gate 17. */
 };
+/* API 34: one sweep of Icom's scope as the radio converted it (scope_read). 475 levels of 9 bits, 0.5 dB per unit,
+ * left to right across the window: point k sits at cen_hz + (k - 237) * 2 * half_hz / 474. */
+#define BICAT_SWEEP_N 475
+struct bicat_sweep {
+    volatile uint32_t seq;   /* +1 before and +1 after each copy: odd = being written                          */
+    uint32_t sweeps;         /* sweeps converted since boot (all apps)                                         */
+    int32_t  cen_hz, half_hz;/* the window of this sweep (Fixed / Scroll: Icom's window; Center: dial +- span)  */
+    uint16_t ref;            /* Icom's REF level 0..400 (-20..+20 dB)                                          */
+    uint8_t  ev;             /* 0 normal, 1 transmitting, 2 scope restarted (band / span / mode), 3 window service */
+    uint8_t  win;            /* 1 = the window service's window is active                                      */
+    int16_t  floor;          /* B-ICAT's auto-level floor (raw units), -1 none                                  */
+    uint16_t n;              /* BICAT_SWEEP_N                                                                  */
+    uint32_t raw[238];       /* Icom's raw words: bicat_sweep_level()                                          */
+};
+static inline unsigned bicat_sweep_level(const struct bicat_sweep *s, int i) { return s->raw[i >> 1] >> ((i & 1) ? 17 : 8) & 0x1ffu; }
+/* Icom's scope bands (the allowed Fixed-edge ranges, docs/research/WIDE_SCOPE_10MHZ.md 3.1), 10 kHz units: band b is
+ * BICAT_SCOPE_BANDS[b] .. [b + 1]. A window must lie inside the band that holds the dial. */
+#define BICAT_SCOPE_BANDS { 3, 160, 200, 600, 800, 1100, 1500, 2000, 2200, 2600, 3000, 4500, 6000, 7480, 10800, 13700, 20000 }
+#define BICAT_SCOPE_NBAND 16
+#define BICAT_SCOPE_MAXW  995000
 #define BICAT_RAW_FLASH        0u
 #define BICAT_RAW_EEPROM       1u
 #define BICAT_RAW_POWER        2u
@@ -399,5 +492,13 @@ static inline int bicat_rx_panel(void) { if (!BICAT_HAS(rx_panel)) return ICAP_E
 static inline const struct bicat_stats *bicat_stats(void) { return BICAT_HAS(stats) ? BICAT__S->stats() : 0; }
 static inline int bicat_frnk_dv(void) { return BICAT_HAS(frnk_dv) ? BICAT__S->frnk_dv() : ICAP_E_NOSYS; }
 static inline int bicat_app_prev(char *b, int m) { return BICAT_HAS(app_prev) ? BICAT__S->app_prev(b, m) : ICAP_E_NOSYS; }
+/* API 34 */
+static inline int bicat_scope_read(struct bicat_sweep *s) { return BICAT_HAS(scope_read) ? BICAT__S->scope_read(s) : ICAP_E_NOSYS; }
+static inline int bicat_scope_win(int32_t c, int32_t h) { return BICAT_HAS(scope_win) ? BICAT__S->scope_win(c, h) : ICAP_E_NOSYS; }
+static inline int bicat_net_listen(uint32_t port, uint32_t flags) { return BICAT_HAS(net_listen) ? BICAT__S->net_listen(port, flags) : ICAP_E_NOSYS; }
+static inline int bicat_net_accept(int lh, uint32_t to) { return BICAT_HAS(net_accept) ? BICAT__S->net_accept(lh, to) : ICAP_E_NOSYS; }
+/* API 35 */
+static inline int bicat_tx_heartbeat(uint32_t ms) { return BICAT_HAS(tx_heartbeat) ? BICAT__S->tx_heartbeat(ms) : ICAP_E_NOSYS; }
+static inline int bicat_tx_abort(void) { if (!BICAT_HAS(tx_abort)) return ICAP_E_NOSYS; BICAT__S->tx_abort(); return 0; }
 
 #endif /* BICAT_H */

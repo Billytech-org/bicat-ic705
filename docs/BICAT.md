@@ -197,6 +197,25 @@ docs/SCOPE_AND_OVERLAY.md 7a-7c. Memory: task stack 4 KB (904 B used), console +
 (`0x2082e400`), receive ring length now a variable (`ctl.ring_len`: 8 KB for view-A decoder apps). B-ICAT: 83.4 KB of
 87 KB.
 
+## API 35 (2026-12-25, runtime release RB): transmit heartbeat and HALT, txboot / txpwr / txidle, mic listen, tune with mode
+
+Details, addresses and the test record: docs/RUNTIME_RB.md. For app writers:
+
+| Service / item | Use |
+|---|---|
+| `bicat_tx_heartbeat(ms)` | after `tx_begin`, 100..2000 ms: B-ICAT unkeys when the app has not written audio (or called it again) for `ms` (gate 15). txguard.h does it for you (fill its `heartbeat` op) |
+| `bicat_tx_abort()` | HALT: unkey now, drop what is queued (gate 17); `tx_end` still drains |
+| `mkapp_own.py --txmax S` | the app's own TX limit in its header (B-ICAT takes the shorter of it and BICAT.CFG `txmax`) |
+| `bicat_audio_set_stream(BICAT_STREAM_MIC_DIRECT \| BICAT_MICF_LISTEN)` | the hand mic while the radio receives (network voice). Needs BICAT.CFG `miclisten=1`; refused while transmitting or with VOX on; `tx_begin` is BUSY until another stream is set |
+| `bicat_tune(hz, BICAT_TUNE_USB .. _CWR \| BICAT_TUNE_SAVE)` | more modes (USB, LSB, CW, FM, LSB-D, AM-D, CW-R); SAVE puts the user's frequency, mode and filter back when the app ends; `bicat_tune(0, BICAT_TUNE_RESTORE)` now |
+| `--cap dv` + `bicat_frnk_dv()` | hand a D-STAR signal to the radio's DV mode; B-ICAT starts the app again in FM-D afterwards |
+| `bicat_probe(BICAT_F_TX_POWER)` | Icom's RF POWER of the band in % and the `txpwr=` ceiling (apps no longer need to ask the operator) |
+| `bicat_probe(BICAT_F_MIC)` | whether mic listen is offered, its state |
+| BICAT.CFG `txboot=off` / `txpwr=` / `txidle=` | owner settings: transmit off at power-on until SETTINGS > SAVE, a power ceiling (refusal only), an idle-operator refusal for program keying |
+
+New gate codes: 15 heartbeat missed, 17 HALT, 18 RF POWER above txpwr, 19 no operator (txidle). Apps built for API 34 run
+unchanged: every new behaviour is opt-in, the two new keys that refuse default to off.
+
 ## API 33 (2026-12-13): scope auto level; band plans for the Japanese radio
 
 Design and the Icom addresses (both variants) are in `docs/rewrite/regionscope/DESIGN.md`.

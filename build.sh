@@ -23,7 +23,7 @@ case "$v" in
   *) echo "note: arm-none-eabi-gcc $v is not the release toolchain (Arm GNU Toolchain 13.3.rel1): the files may differ"
      echo "      from the release, and an app may not fit its window." ;;
 esac
-APPS="launch backup sysmon nixie scope3d dtmf pota mail ft8 ft4 wspr q65 jt4pi4 js8 bbit2 cwdx hell sstv wefax navtex pocsag acars freedv2 autoset franken2 beast"
+APPS="launch backup sysmon nixie scope3d dtmf pota contest dxclus wx swlist mail hotspot billyspot sat fox scout morse ft8 ft4 wspr q65 jt4pi4 js8 bbit2 cwdx hell sstv wefax navtex pocsag acars freedv2 autoset franken2 beast"
 mkdir -p build
 one() {   # one build script, its log in build/
   log=build/$(echo "$1" | tr '/' '_').log
@@ -33,7 +33,12 @@ case "${1:-apps}" in
   apps)
     for a in $APPS; do one apps/$a/build.sh; done
     one tools/vox_own/mod/build.sh
-    if strings -a apps/franken2/FRANKEN2.APP tools/vox_own/mod/build/VOXIMBE.MOD | grep -qi ambe; then
+    # No AMBE code in a build. FRANKEN2.APP may only name its bring-your-own slot (docs/AMBE2_BYO_MODULE.md: the
+    # module file name and the "no decoder module" message); no release carries a module for it.
+    if strings -a tools/vox_own/mod/build/VOXIMBE.MOD | grep -qi ambe \
+       || strings -a apps/franken2/FRANKEN2.APP tools/vox_own/mod/build/VOXIMBE.MOD | grep -qiE 'vambe_|mbelib|mbe_[a-z]' \
+       || strings -a apps/franken2/FRANKEN2.APP | grep -i ambe \
+          | grep -v -e 'AMBE2RX\.MOD' -e '^AMBE+2 voice: no decoder module (bring your own)$' | grep -q .; then
       echo "AMBE in a build: stop"; exit 1; fi
     ls -l apps/*/*.APP tools/vox_own/mod/build/VOXIMBE.MOD ;;
   runtime)

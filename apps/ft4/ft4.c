@@ -243,6 +243,7 @@ static void transmit(uint32_t slot_start)
     struct ftx_synth G; ftx_synth_init(&G, 0, RX.pulse, FTX_FT4, TONES, (float)A.tx_hz, 8000.f);
     uint32_t ms = 0;
     while (ms_of_day(&ms) == 0 && ms < slot_start + 200u && ms >= slot_start) { if (tx_poll()) return; icap_sleep_ms(10); }
+    if (ms > slot_start + 500u + AS_FT4_LATE_MS) { as_sent(&A, 0); return; }   /* G48: too late to be decoded: the next slot, no attempt spent */
     abort_req = 0;
     int r = icap_tx_begin();
     if (r < 0) {                                                 /* B-ICAT's reason on screen (and in the log)     */

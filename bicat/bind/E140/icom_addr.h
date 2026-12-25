@@ -50,6 +50,11 @@
 #define ICOM_SL_RECV                0x20257800   /* fn   SimpleLink sl_Recv(sd, buf, len, flags) */
 #define ICOM_SL_SETSOCKOPT          0x20257874   /* fn   SimpleLink sl_SetSockOpt(sd, level, opt, val, len) */
 #define ICOM_SL_DNS                 0x20255d54   /* fn   SimpleLink sl_NetAppDnsGetHostByName(name, len, ip, family) */
+#define ICOM_SL_BIND                0x20256ec8   /* fn   SimpleLink sl_Bind(sd, addr, len) (op 0x9404; checks AF_INET) */
+#define ICOM_SL_LISTEN              0x202574dc   /* fn   SimpleLink sl_Listen(sd, backlog) (op 0x9405) */
+#define ICOM_SL_ACCEPT              0x20257520   /* fn   SimpleLink sl_Accept(sd, addr, *len) (op 0x9403; *len 16) */
+#define ICOM_SL_SENDTO              0x20256f50   /* fn   SimpleLink sl_SendTo(sd, buf, len, flags, to, tolen) (op 0x940d) */
+#define ICOM_SL_RECVFROM            0x2025702c   /* fn   SimpleLink sl_RecvFrom(sd, buf, len, flags, from, *fromlen) (op 0x940b) */
 #define ICOM_SITE_AUDIO             0x2010ff8c   /* site bl audio_callee: 36-sample RX block */
 #define ICOM_SITE_MALLOC_END        0x202d3b44   /* lit  malloc pool end literal (0x20830a40) */
 #define ICOM_SITE_TX_AUDIO          0x2010026c   /* site bl tx_wlan_audio */
@@ -80,6 +85,10 @@
 #define ICOM_LIT_FS_CTX             0x20064b28   /* lit  literal -> FS context 0x203802bc (sd.c) */
 #define ICOM_SCOPE_CONV             0x201203b4   /* fn   sweep converter: 475 raw levels + REF/5-80 -> 0..160 bytes */
 #define ICOM_SITE_SCOPE_CONV        0x201204a8   /* site bl scope_conv (its only call, DSP comms handler) */
+#define ICOM_VOICE_SCREEN           0x200f125c   /* fn   screen id is a Voice TX screen (0x98 / 0xd7): routing turns the mic on in RX */
+#define ICOM_SITE_MICSCREEN         0x20060f10   /* site bl voice_screen in the routing's RX branch (FUN_20060b84; docs/MIC_PATH.md 7.1) */
+#define ICOM_VOX_ON                 0x2002f0ac   /* fn   VOX on and the VFO not in data mode (routing, VOX trip) */
+#define ICOM_RF_BAND                0x201041b0   /* fn   RF POWER band class of a band index (CI-V 14 0A read handler) */
 #define ICOM_SITE_REGION            0x20098408   /* reg  region function entry; J140: "mov r0,#0" (Japan only) */
 #define ICOM_BAND_BUILD             0x20098c10   /* reg  builds the RX / TX range lists 0x203dabd8 / 0x203dac4c */
 #define ICOM_TX_PTR_TAB             0x20300908   /* reg  TX range list pointer per region (J140: 1..4 empty) */

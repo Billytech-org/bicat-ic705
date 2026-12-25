@@ -49,3 +49,16 @@ over the empty lower part of the main screen, from the radio's own clock.
 - Start it from `BICAT.CFG` (`run=NIXIE.APP`) or, later, from the B-ICAT launcher.
 
 ![preview](preview.png)
+
+## v0.4 (2026-12-25): local time from the position, HAM face
+
+- **Local time** comes from the GPS position (else the locator) and **`NIXTZ.BIN`** on the card (25,699 B,
+  `tools/mktz.py`: Natural Earth borders + the IANA tz database's POSIX rules, 0.25 degree cells; reader
+  `apps/common/tzgps.h`). `tz=manual` in NIXIE.CFG (SETTINGS > LOCAL TIME) goes back to the hand-set `utcoff=`. With a
+  GPS time the radio clock's offset is measured for the logs, so `utcoff=` is only the fallback there.
+- **HAM face** (`nixie_ham.c`, preview `preview_ham.png`): UTC and local tubes, half-size gray-line map with the Sun
+  and the Moon (`nxmoon.h`), next sunrise / sunset and moonrise / moonset, the Moon's phase. Touch cycle HALF -> FULL
+  -> MAP -> HAM -> HALF; `start=ham`.
+- Tests: `test/run.sh` adds `t_tz.c` (every zone.tab point, each rule vs zoneinfo 2027-2031, 100 cities) and
+  `t_moon.c` (USNO: declination 0.12 degree, rise / set 1.5 min, lit fraction 0.4 % worst).
+

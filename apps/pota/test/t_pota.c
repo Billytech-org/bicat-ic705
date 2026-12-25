@@ -109,7 +109,7 @@ static void test_bands_and_modes(void)
     pl_mode_of_radio(9, 0, 145000000u, m, s); CHECK(strcmp(m, "DIGITALVOICE") == 0 && strcmp(s, "DSTAR") == 0, "DV");
     CHECK(pl_ref_ok("US-1234") && pl_ref_ok("VP2V-0001") && pl_ref_ok("K-0001") && pl_ref_ok("VE-12345") && pl_ref_ok("DA-0001") && pl_ref_ok("9A-0123"), "refs ok");
     CHECK(!pl_ref_ok("US1234") && !pl_ref_ok("US-12") && !pl_ref_ok("USABC-12345") && !pl_ref_ok("us-1234") && !pl_ref_ok("US-123456") && !pl_ref_ok(""), "refs refused");
-    char a[2][PL_REFLEN]; CHECK(pl_parse_parks("us-1234, US-5678", a) == 2 && strcmp(a[0], "US-1234") == 0 && strcmp(a[1], "US-5678") == 0, "two-fer list");
+    char a[PL_NREF][PL_REFLEN]; CHECK(pl_parse_parks("us-1234, US-5678", a) == 2 && strcmp(a[0], "US-1234") == 0 && strcmp(a[1], "US-5678") == 0, "two-fer list");
     CHECK(pl_parse_parks("US-1234 US-5678", a) == 2, "two-fer list with a blank");
     CHECK(pl_parse_parks("US-1234,US-1234", a) == 1, "the same park twice is one");
     CHECK(pl_parse_parks("US-1234,XX", a) < 0, "bad second park");
@@ -328,6 +328,109 @@ static void test_export(const char *dir)
     rm(PL_LOG); CHECK(pl_export(&P, E, PL_NEXP) == 0, "no log: nothing");
 }
 
+
+/* ---- SOTA (G26): summit references, the 4-station rule, chaser dupes, ADIF SOTA fields, one file per summit-day */
+static void test_sota(const char *dir)
+{
+    CHECK(pl_sota_ok("W4C/CM-001") && pl_sota_ok("G/LD-001") && pl_sota_ok("VK3/VC-012") && pl_sota_ok("W7W/KG-001") && pl_sota_ok("9A/DH-001")
+          && pl_sota_ok("HB0/LI-001") && pl_sota_ok("EA1/BU-001"), "summit refs ok");
+    CHECK(!pl_sota_ok("W4C/CM-01") && !pl_sota_ok("W4C/CM-0001") && !pl_sota_ok("W4CCM-001") && !pl_sota_ok("/CM-001") && !pl_sota_ok("W4C/C-001")
+          && !pl_sota_ok("W4C/CMX-001") && !pl_sota_ok("w4c/cm-001") && !pl_sota_ok("ABCDE/CM-001") && !pl_sota_ok("US-1234") && !pl_sota_ok(""), "summit refs refused");
+    CHECK(pl_ref_kind("US-1234") == PL_POTA && pl_ref_kind("W4C/CM-001") == PL_SOTA && pl_ref_kind("XX") == 0, "ref kinds");
+    CHECK(pl_need("US-1234") == 10 && pl_need("W4C/CM-001") == 4, "10 for a park, 4 for a summit");
+    char a[PL_NREF][PL_REFLEN];
+    CHECK(pl_parse_parks("w4c/cm-001", a) == 1 && strcmp(a[0], "W4C/CM-001") == 0, "a summit alone");
+    CHECK(pl_parse_parks("W4C/CM-001,US-1234,US-5678", a) == 3, "a summit and a two-fer");
+    CHECK(pl_parse_parks("W4C/CM-001,W4C/CM-002", a) < 0, "two summits at once: refused");
+    CHECK(pl_parse_parks("US-1,US-0002,US-0003", a) < 0 && pl_parse_parks("US-0001,US-0002,US-0003", a) < 0, "three parks still refused");
+    CHECK(pl_same_station("N0ABC", "N0ABC/P") && pl_same_station("N0ABC/QRP", "n0abc") && pl_same_station("N0ABC/4", "N0ABC")
+          && !pl_same_station("N0ABC", "N0ABD") && !pl_same_station("VE3/N0ABC", "N0ABC"), "same station");
+
+    /* activator on a summit: 4 different stations; another band is logged and not a dupe, but not a fifth station */
+    fresh(); CHECK(pl_start(&P, "W4C/CM-001", 20261224, 150000) == 0, "SOTA start");
+    int s = pl_park_idx(&P, "W4C/CM-001", 0);
+    add(PL_ACT, "N0AAA", 0, 20261224, 150100, 14285, "SSB", "USB");
+    int b2 = add(PL_ACT, "N0AAA", 0, 20261224, 150200, 7185, "SSB", "LSB");
+    add(PL_ACT, "N0AAA/P", 0, 20261224, 150300, 14062, "CW", "");
+    CHECK(!P.q[b2].dupe && pl_count(&P, s, 20261224) == 1, "one station on three bands/modes counts once: %d", pl_count(&P, s, 20261224));
+    CHECK(pl_worked(&P, "N0AAA", 20261224) && !pl_worked(&P, "N0BBB", 20261224), "worked today (typing hint)");
+    add(PL_ACT, "N0BBB", 0, 20261224, 150400, 14285, "SSB", "USB");
+    add(PL_ACT, "N0CCC", 0, 20261224, 150500, 14285, "SSB", "USB");
+    CHECK(pl_count(&P, s, 20261224) == 3, "3 stations");
+    int s2s = add(PL_ACT, "N0DDD", "W7W/KG-001", 20261224, 150600, 14285, "SSB", "USB");   /* summit to summit */
+    CHECK(pl_count(&P, s, 20261224) == 4 && pl_count(&P, s, 20261224) >= pl_need(P.parks[s]), "4 stations: the summit counts");
+    char b[600], v[64]; pl_adif(&P, &P.q[s2s], -1, b, sizeof b);
+    field(b, 0, "MY_SOTA_REF", v); CHECK(strcmp(v, "W4C/CM-001") == 0, "MY_SOTA_REF '%s'", v);
+    field(b, 0, "SOTA_REF", v); CHECK(strcmp(v, "W7W/KG-001") == 0, "S2S SOTA_REF '%s'", v);
+    CHECK(field(b, 0, "MY_SIG", v) == 0 && field(b, 0, "MY_POTA_REF", v) == 0 && field(b, 0, "POTA_REF", v) == 0 && field(b, 0, "SIG", v) == 0,
+          "a summit: no POTA fields\n%s", b);
+    pl_stop(&P);
+
+    /* summit and park together: each counts by its own rule */
+    fresh(); pl_start(&P, "W4C/CM-001,US-1234", 20261224, 160000);
+    int ks = pl_park_idx(&P, "W4C/CM-001", 0), kp = pl_park_idx(&P, "US-1234", 0);
+    int r = add(PL_ACT, "N0AAA", 0, 20261224, 160100, 14285, "SSB", "USB");
+    add(PL_ACT, "N0AAA", 0, 20261224, 160200, 7185, "SSB", "LSB");
+    CHECK(pl_count(&P, kp, 20261224) == 2 && pl_count(&P, ks, 20261224) == 1, "park 2 (bands), summit 1 (station): %d %d", pl_count(&P, kp, 20261224), pl_count(&P, ks, 20261224));
+    pl_adif(&P, &P.q[r], -1, b, sizeof b);
+    field(b, 0, "MY_SOTA_REF", v); CHECK(strcmp(v, "W4C/CM-001") == 0, "both: MY_SOTA_REF");
+    field(b, 0, "MY_POTA_REF", v); CHECK(strcmp(v, "US-1234") == 0, "both: MY_POTA_REF only the park ('%s')", v);
+    field(b, 0, "MY_SIG_INFO", v); CHECK(strcmp(v, "US-1234") == 0, "both: MY_SIG_INFO only the park");
+    pl_adif(&P, &P.q[r], ks, b, sizeof b);
+    CHECK(field(b, 0, "MY_POTA_REF", v) == 0 && field(b, 0, "MY_SOTA_REF", v) == 1, "the summit's own record: no park");
+    pl_stop(&P);
+
+    /* chaser: one summit once a UTC day, any band (the chaser's points); a park still per band */
+    fresh();
+    int c1 = add(PL_HUNT, "N0SUM", "W4C/CM-001", 20261224, 170000, 14285, "SSB", "USB");
+    int c2 = add(PL_HUNT, "N0SUM", "W4C/CM-001", 20261224, 170500, 7032, "CW", "");
+    int c3 = add(PL_HUNT, "N0SUM", "W4C/CM-001", 20261225, 100, 7032, "CW", "");
+    int c4 = add(PL_HUNT, "N0PRK", "US-0042", 20261224, 171000, 7185, "SSB", "LSB");
+    CHECK(!P.q[c1].dupe && P.q[c2].dupe && !P.q[c3].dupe && !P.q[c4].dupe, "chaser dupes: %d%d%d%d", P.q[c1].dupe, P.q[c2].dupe, P.q[c3].dupe, P.q[c4].dupe);
+    CHECK(pl_is_dupe(&P, PL_HUNT, "N0ZZZ", "W4C/CM-001", 21285, "SSB", 20261224), "chaser dupe while typing (another band)");
+    pl_adif(&P, &P.q[c1], -1, b, sizeof b);
+    field(b, 0, "SOTA_REF", v); CHECK(strcmp(v, "W4C/CM-001") == 0, "chaser SOTA_REF");
+    CHECK(field(b, 0, "SIG", v) == 0 && field(b, 0, "POTA_REF", v) == 0 && field(b, 0, "MY_SOTA_REF", v) == 0, "chaser: no POTA fields, no MY_SOTA_REF");
+
+    /* read back: summit refs and chaser refs survive */
+    fresh(); pl_start(&P, "W4C/CM-001,US-1234", 20261224, 160000);
+    add(PL_ACT, "N0AAA", 0, 20261224, 160100, 14285, "SSB", "USB");
+    add(PL_HUNT, "N0SUM", "W7W/KG-001", 20261224, 160200, 14285, "SSB", "USB");
+    pl_init(&P, REC, PL_NREC, "N0TEST", "", "EM73AB"); pl_load(&P, 20261224);
+    ks = pl_park_idx(&P, "W4C/CM-001", 0); kp = pl_park_idx(&P, "US-1234", 0);
+    CHECK(ks >= 0 && kp >= 0 && P.nq == 2 && (P.q[0].pk >> ks & 1) && (P.q[0].pk >> kp & 1), "both refs read back");
+    CHECK(strcmp(P.q[1].ref, "W7W/KG-001") == 0, "chaser ref read back '%s'", P.q[1].ref);
+    pl_init(&P, REC, PL_NREC, "N0TEST", "", "EM73AB");
+    CHECK(pl_resume(&P) == 1 && P.nact == 2, "SOTA + POTA activation resumed from POTA.CFG");
+
+    /* export: the summit-day file (S prefix), the park-day file (P prefix), each with its own fields */
+    fresh(); pl_start(&P, "W4C/CM-001,US-1234", 20261224, 160000);
+    char call[12];
+    for (int i = 0; i < 5; i++) { snprintf(call, sizeof call, "N%dSS", i & 7); add(PL_ACT, call, 0, 20261224, 160100 + i * 100, 14285, "SSB", "USB"); }
+    add(PL_ACT, "N0SS", 0, 20261224, 161000, 7185, "SSB", "LSB");          /* the same station again: 6 for POTA, 5 for SOTA */
+    pl_stop(&P);
+    struct pl_exp E[PL_NEXP]; int n = pl_export(&P, E, PL_NEXP);
+    CHECK(n == 2, "2 ref-days: %d", n);
+    int es = -1, ep = -1; for (int i = 0; i < n; i++) { if (strcmp(E[i].park, "W4C/CM-001") == 0) es = i; if (strcmp(E[i].park, "US-1234") == 0) ep = i; }
+    CHECK(es >= 0 && ep >= 0, "both");
+    if (es < 0 || ep < 0) return;
+    printf("  export %-13s %-30s %3d QSOs %3d counted\n", E[es].file, E[es].longname, E[es].n, E[es].valid);
+    CHECK(strncmp(E[es].file, "LOGS\\S261224", 12) == 0 && strncmp(E[ep].file, "LOGS\\P261224", 12) == 0, "S / P names: %s %s", E[es].file, E[ep].file);
+    CHECK(strcmp(E[es].longname, "N0TEST@W4C-CM-001-20261224.adi") == 0, "summit long name: %s", E[es].longname);
+    CHECK(E[es].n == 6 && E[es].valid == 4 && E[ep].n == 6 && E[ep].valid == 6, "summit 6 QSOs, 4+ stations (valid %d); park 6 (%d)", E[es].valid, E[ep].valid);
+    CHECK(E[es].kind == PL_SOTA && E[ep].kind == PL_POTA, "export kinds");
+    const char *t = get(E[es].file);
+    CHECK(t && count(t, "<EOR>") == 6 && !strstr(t, "MY_POTA_REF") && !strstr(t, "US-1234") && strstr(t, "<MY_SOTA_REF:10>W4C/CM-001"), "summit file:\n%s", t ? t : "-");
+    t = get(E[ep].file); CHECK(t && !strstr(t, "MY_SOTA_REF") && !strstr(t, "W4C/CM-001"), "park file without the summit");
+    const char *ix = get(PL_EXPIDX); CHECK(ix && strstr(ix, "N0TEST@W4C-CM-001-20261224.adi") && strstr(ix, "SOTA"), "index names the summit file:\n%s", ix ? ix : "-");
+    /* two summits the same day: S261224A, S261224B; a park the same day keeps its P..A */
+    pl_start(&P, "W4C/CM-002", 20261224, 180000); add(PL_ACT, "N0XX", 0, 20261224, 180100, 14285, "SSB", "USB"); pl_stop(&P);
+    n = pl_export(&P, E, PL_NEXP);
+    int sa = 0, sb = 0, pa = 0; for (int i = 0; i < n; i++) { sa |= strcmp(E[i].file, "LOGS\\S261224A.ADI") == 0; sb |= strcmp(E[i].file, "LOGS\\S261224B.ADI") == 0; pa |= strcmp(E[i].file, "LOGS\\P261224A.ADI") == 0; }
+    CHECK(n == 3 && sa && sb && pa, "letters per prefix and day (%d %d %d %d)", n, sa, sb, pa);
+    if (dir) { char p2[256]; snprintf(p2, sizeof p2, "%s/sota", dir); dump(p2); }
+}
+
 static void test_adifrd(void)
 {
     struct adr r; static char got[2048]; got[0] = 0;
@@ -349,7 +452,7 @@ void on(void *ctx, const char *tag, const char *val, int vl)
 
 int main(int argc, char **argv)
 {
-    test_adifrd(); test_bands_and_modes(); test_records(); test_dupes_and_count(); test_reload(); test_pickup(); test_export(argc > 1 ? argv[1] : 0);
+    test_adifrd(); test_bands_and_modes(); test_records(); test_dupes_and_count(); test_reload(); test_pickup(); test_export(argc > 1 ? argv[1] : 0); test_sota(argc > 1 ? argv[1] : 0);
     printf("t_pota: %d checks, %s\n", checks, fails ? "FAILED" : "ALL PASS");
     return fails != 0;
 }

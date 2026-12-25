@@ -136,6 +136,17 @@ READERS = {'BICAT.CFG': ('bicat/runtime/cfg.c', 'int bicat_cfg_load(', 'for (cha
            'SCOPE3D.CFG': ('apps/scope3d/scope3d.c', 'static void cfg_load(void)', 'for ('),
            'DTMF.CFG': ('apps/common/dtmf.h', 'DT_FN int dt_cfg_val(', 'for ('),
            'MAIL.CFG': ('apps/mail/mail.c', 'static void cfg_load(void)', 'for (char *l = b;'),
+           'CONTEST.CFG': ('apps/common/kvstr.h', 'KVS_FN int kvs_find(', 'for ('),
+           'DXCLUS.CFG': ('apps/common/kvstr.h', 'KVS_FN int kvs_find(', 'for ('),
+           'HOTSPOT.CFG': ('apps/hotspot/hotspot.c', 'static void cfg_load(void)', 'for (char *l = b;'),
+           'BILLYSPT.CFG': ('apps/common/kvstr.h', 'KVS_FN int kvs_find(', 'for ('),         # BillySpot (kvstr.h)
+           'WX.CFG': ('apps/common/kvstr.h', 'KVS_FN int kvs_find(', 'for ('),               # WX (work/bfgap, kvstr.h)
+           'BILLYSPT.KEY': ('apps/common/kvstr.h', 'KVS_FN int kvs_find(', 'for ('),
+           'SAT.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
+           'FOX.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
+           'SCOUT.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
+           'MORSE.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
+           'SWLIST.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
            ('JT4.CFG', 'sub'): ('apps/jt4pi4/digi4.c', 'static void read_cfg(void)', 'for (')}
 for _f in ('FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG'):
     READERS[_f] = ('apps/common/autoseq.h', 'AS_FN int as_cfg_get(', 'for (')
@@ -507,6 +518,11 @@ def test_beast_drift():
 # these values has to change this table too, with its reason, in the same commit.
 SCHEMA_ONLY = {
     ('FRNK.CFG', 'dmrid', 'min'): (1, 'DMR ID 0 is no radio; RadioID.net issues 1 and up'),
+    # BillySpot (work/billyspot): bounds its reader leaves to the network (the C takes any digits)
+    ('BILLYSPT.CFG', 'p25id', 'min'): (1, 'P25 unit ID 0 is no radio'),
+    ('BILLYSPT.CFG', 'p25id', 'max'): (16777215, 'a P25 unit ID is 24 bits'),
+    ('BILLYSPT.CFG', 'dmr_tg', 'min'): (1, 'talk group 0 is none (leave it empty)'),
+    ('BILLYSPT.CFG', 'dmr_tg', 'max'): (16777215, 'a DMR address is 24 bits'),
     ('FRNK.CFG', 'dmrid', 'max'): (16776415, 'the highest individual DMR ID (ETSI TS 102 361-2; above it are reserved)'),
     ('FRNK.CFG', 'tg', 'min'): (0, 'the field takes digits only'),
     ('FRNK.CFG', 'tg', 'max'): (16777215, 'a DMR address is 24 bits'),
@@ -521,6 +537,14 @@ SCHEMA_ONLY = {
     ('FRNK.CFG', 'nxdntg', 'min'): (0, 'the field takes digits only'),
     ('FRNK.CFG', 'ran', 'min'): (0, 'the field takes digits only'),
     ('FRNK.CFG', 'ran', 'max'): (63, 'an NXDN RAN is 6 bits'),
+    ('FRNK.CFG', 'rxcc', 'min'): (0, 'the field takes digits only'),
+    ('FRNK.CFG', 'rxcc', 'max'): (15, 'a DMR colour code is 4 bits'),
+    ('FRNK.CFG', 'rxdg', 'min'): (0, 'the field takes digits only'),
+    ('FRNK.CFG', 'rxdg', 'max'): (99, 'YSF DG-ID is 00 to 99'),
+    ('FRNK.CFG', 'rxran', 'min'): (0, 'the field takes digits only'),
+    ('FRNK.CFG', 'rxran', 'max'): (63, 'an NXDN RAN is 6 bits'),
+    ('FRNK.CFG', 'rxcan', 'min'): (0, 'the field takes digits only'),
+    ('FRNK.CFG', 'rxcan', 'max'): (15, 'an M17 CAN is 4 bits'),
     ('BEAST.CFG', 'interval', 'max'): (86400, 'cfg_set has no upper bound; one beacon a day is the slowest that makes sense'),
     ('BEAST.CFG', 'home', 'maxlen'): (22, 'cfg_load2 reads 47; 22 holds -dd.dddddd,-ddd.dddddd with a spare'),
     ('MAIL.KEY', 'password', 'maxlen'): (64, 'mail.c reads 79 bytes: password= + 64 + CR LF fit; Winlink passwords are shorter'),
@@ -794,6 +818,12 @@ def test_cwdx_drift():
     for k, x in sch.items():
         if k == 'eng': eq('eng default', x['default'], eng[int(C['eng'])]); continue
         if k == 'pitch': eq('pitch default (0 = the radio\'s)', (x['default'], C['pitch']), ('', '0')); continue
+        if k == 'alert':                                   # text: char alert[CC_W], empty by default, upper-cased
+            eq('alert default (empty: no alert)', x['default'], '')
+            ccw = int(found('CC_W', re.search(r'#define CC_W +(\d+)', src('apps/common/cwcall.h'))).group(1))
+            eq('alert fits alert[CC_W] and the CWDXSET field', (x['maxlen'] <= ccw - 1, x['maxlen']),
+               (True, int(re.search(r'\{ "alert", "[^"]*", BICAT_FK_TEXT, (\d+),', es).group(1))))
+            continue
         eq(f'{k} default', x['default'], C[k])
     eq('eng values', [v[0] for v in sch['eng']['choices']], eng)
     eq('lo min', sch['lo']['min'], int(re.search(r'if \(C.lo < (\d+)\)', c).group(1)))
@@ -847,9 +877,14 @@ def test_nixie_drift():
         int(re.search(r'v_utcoff, (\d+), BICAT_FK_TEXT', n).group(1))))
     eq('utcoff buffer holds maxlen + NUL', int(re.search(r'v_utcoff\[(\d+)\]', n).group(1)), sch['utcoff']['maxlen'] + 1)
     eq('idle digits (k < 5)', sch['idle']['maxlen'], int(re.search(r'k < (\d+)\) \{ v_idle\[k\]', load).group(1)))
-    eq('start values (m or 2 = map, f or 1 = full; cfg_save writes map / full / half)', [c[0] for c in sch['start']['choices']],
-       ['half', 'full', 'map'] if 'v_start[0] == \'2\' ? "map" : v_start[0] == \'1\' ? "full" : "half"' in n and
-       "*v == 'm' || *v == '2' ? '2' : *v == 'f' || *v == '1' ? '1' : '0'" in load else [])
+    eq('start values (h or 3 = ham, m or 2 = map, f or 1 = full; cfg_save writes ham / map / full / half)',
+       [c[0] for c in sch['start']['choices']],
+       ['half', 'full', 'map', 'ham'] if 'v_start[0] == \'3\' ? "ham" : v_start[0] == \'2\' ? "map" : v_start[0] == \'1\' ? "full" : "half"' in n and
+       "*v == 'h' || *v == '3' ? '3' : *v == 'm' || *v == '2' ? '2' : *v == 'f' || *v == '1' ? '1' : '0'" in load else [])
+    eq('tz values (m = manual, else auto; cfg_save writes manual / auto)', [c[0] for c in sch['tz']['choices']],
+       ['auto', 'manual'] if "v_tz[0] = *v == 'm' ? '1' : '0'" in load and 'v_tz[0] == \'1\' ? "manual" : "auto"' in n else [])
+    eq('tz default ("0" = auto)', sch['tz']['default'], 'auto' if v['tz'] == '0' else 'manual')
+    eq('tz labels (the form)', [c[1] for c in sch['tz']['choices']], form['tz'].split('|'))
     eq('start labels (the form)', [c[1] for c in sch['start']['choices']], dict(re.findall(r'\{ "[^"]+", v_(\w+), \d+, BICAT_FK_OPT, 0, "([^"]+)" \}', n))['start'].split('|'))
     for k in ('shows', 'h12'):
         eq(f'{k} values (*v == \'1\')', [c[0] for c in sch[k]['choices']], ['0', '1'] if f"v_{k}[0] = *v == '1' ? '1' : '0'" in load else [])
@@ -907,15 +942,22 @@ def test_freedv_drift():
 def test_dtmf_drift():
     h = src('apps/common/dtmf.h'); c = src('apps/dtmf/dtmf.c'); sch = keys('DTMF.CFG')
     ck = re.findall(r'\{ "(\w+)", (\d+), (\d+), (\d+) \}', between(h, 'static const struct dt_ck DT_CK['))
-    eq('DTMF.CFG keys = DT_CK order', list(sch), [k for k, *_ in ck])
+    cs = re.findall(r'\{ "(\w+)", (\d+) \}', between(h, 'static const struct dt_cs DT_CS['))   # v1.1 text keys
+    eq('DTMF.CFG keys = DT_CK order, then DT_CS', list(sch), [k for k, *_ in ck] + [k for k, _ in cs])
+    eq('DT_NCK / DT_NCS', (int(re.search(r'#define DT_NCK (\d+)', h).group(1)), int(re.search(r'#define DT_NCS (\d+)', h).group(1))), (len(ck), len(cs)))
+    for k, mx in cs:
+        eq(f'{k} maxlen (DT_CS)', sch[k]['maxlen'], int(mx))
+        eq(f'{k}: empty allowed (no value = not used)', (sch[k]['blank'], sch[k]['default']), (True, ''))
+    found('dt_cfg_str: a value longer than max - 1 is dropped, not cut', 'if (n > max - 1) return 0;' in body_of(h, 'DT_FN int dt_cfg_str('))
+    found('dt_rules_init reads every DT_CS key with dt_cfg_str', 'dt_cfg_str(cfg, DT_CS[i].key, t[i], DT_CS[i].max + 1)' in body_of(h, 'DT_FN void dt_rules_init('))
     for k, d, lo, hi in ck:
         eq(f'{k} default', sch[k]['default'], d)
         eq(f'{k} range', (sch[k]['min'], sch[k]['max']), (int(lo), int(hi)))
     init = body_of(h, 'DT_FN void dt_rules_init(')
     found('dt_rules_init: a value outside min..max keeps the default', 'v >= DT_CK[i].min && v <= DT_CK[i].max ? (uint8_t)v : DT_CK[i].def' in init)
     nd = int(found('dt_cfg_val digit count', re.search(r"while \(\*p >= '0' && \*p <= '9' && d < (\d+)\)", body_of(h, 'DT_FN int dt_cfg_val('))).group(1))
-    eq('values fit the digits dt_cfg_val reads', all(len(str(k['max'])) <= nd for k in sch.values()), True)
-    eq('uint8_t fields hold every max', all(k['max'] <= 255 for k in sch.values()), True)
+    eq('values fit the digits dt_cfg_val reads', all(len(str(k['max'])) <= nd for k in sch.values() if k['type'] == 'int'), True)
+    eq('uint8_t fields hold every max', all(k['max'] <= 255 for k in sch.values() if k['type'] == 'int'), True)
     m = found('load() reads DTMF.CFG into b[N] with read_file(.., sizeof b)', re.search(r'static char b\[(\d+)\]; int fd;[^\n]*\n\s*if \(read_file\("DTMF.CFG", b, sizeof b\)', c))
     eq('limit (read_file reads sizeof b - 1)', S.FILES['DTMF.CFG']['limit'], int(m.group(1)) - 1)
     eq('reader', S.FILES['DTMF.CFG']['reader'], 'apps/dtmf/dtmf.c' if 'dt_rules_init(&R, b)' in c else '?')
@@ -932,9 +974,24 @@ def test_mail_drift():
     loc = dict(re.findall(r'(\w+) = num\((v_\w+)\)', clamp))
     rng = {loc[a]: (int(lo), int(hi), d) for a, lo, hi, v, d in re.findall(r'if \((\w+) < (\d+) \|\| \1 > (\d+)\) scpy\((v_\w+), "(\d+)", sizeof \4\);', clamp)}
     form = {v: int(n) for v, n in re.findall(r'\{ "[^"]*", (v_\w+), (\d+), BICAT_FK_(?:TEXT|NUM), 0, 0 \}', between(m, 'static struct bicat_field F[] = {'))}
+    opts = {v: (int(n), o) for v, n, o in re.findall(r'\{ "[^"]*", (v_\w+), (\d+), BICAT_FK_OPT, 0, "([^"]*)" \}', between(m, 'static struct bicat_field F[] = {'))}
     for key, k in sch.items():
         v = var[key]; size, dflt = buf[v]
         eq(f'{key} default ({v})', k['default'], dflt)
+        if k['type'] == 'bool':                                    # MAIL 1.1 pmstx: an Off|On option, only "1" arms
+            eq(f'{key} in the SETUP form as Off|On', opts.get(v), (1, 'Off|On'))
+            eq(f'{key}: anything but exactly "1" goes back to "0"', f"if ({v}[0] != '1' || {v}[1]) scpy({v}, \"0\", sizeof {v});" in clamp, True)
+            eq(f'{key} buffer holds one character', size, 2)
+            continue
+        if k['type'] == 'choice':                          # an OPT row (fec=): options 0..n-1, cfg_clamp keeps them
+            n, o = found(f'{key} OPT row in the SETUP form', opts.get(v)); ol = o.split('|')
+            eq(f'{key} OPT row holds its buffer', n, size - 1)
+            lo, hi, back = found(f'{key} clamp in cfg_clamp', rng.get(v))
+            eq(f'{key} values = the form options (0..n-1)', [c[0] for c in k['choices']], [str(i) for i in range(len(ol))])
+            eq(f'{key} clamp range', (lo, hi), (0, len(ol) - 1))
+            eq(f'{key}: out of range goes back to the default', back, dflt)
+            eq(f'{key} labels (the form)', [c[1] for c in k['choices']], ol)
+            continue
         eq(f'{key} in the SETUP form with its buffer\'s length', form.get(v), size - 1)
         if k['type'] == 'int':
             lo, hi, back = found(f'{key} clamp in cfg_clamp', rng.get(v))
@@ -954,10 +1011,175 @@ def test_mail_drift():
     eq('MAIL.KEY: the buffer is wiped', 'for (int i = 0; i < (int)sizeof b; i++) ((volatile char *)b)[i] = 0;' in kp, True)
 
 
+def test_hotspot_drift():
+    """HOTSPOT.CFG: CK[] order and buffers, defaults, cfg_clamp ranges (out of range back to the default), the SETUP
+    form's lengths and option lists, the read limit"""
+    m = src('apps/hotspot/hotspot.c'); sch = keys('HOTSPOT.CFG')
+    ck = re.findall(r'\{ "(\w+)", (v_\w+), sizeof \2 \}', between(m, 'static struct { const char *key; char *v; int n; } CK[] = {'))
+    eq('HOTSPOT.CFG keys = CK[] order', list(sch), [k for k, _ in ck])
+    var = dict(ck)
+    decl = found('v_* buffers', re.search(r'static char (v_call\[.*?);\n', m, re.S)).group(1)
+    buf = {n: (int(z), d) for n, z, d in re.findall(r'(v_\w+)\[(\d+)\] = "([^"]*)"', decl)}
+    eq('every CK[] buffer declared', sorted(buf), sorted(var.values()))
+    clamp = body_of(m, 'static void cfg_clamp(void)')
+    loc = dict(re.findall(r'(\w+) = num\((v_\w+)\)', clamp))
+    rng = {loc[a]: (int(lo), int(hi), d) for a, lo, hi, v, d in re.findall(r'if \((\w+) < (\d+) \|\| \1 > (\d+)\) scpy\((v_\w+), "(\d+)", sizeof \4\);', clamp)}
+    form = {v: int(n) for v, n in re.findall(r'\{ "[^"]*", (v_\w+), (\d+), BICAT_FK_(?:TEXT|NUM|OPT), 0, (?:0|OPT_\w+) \}', between(m, 'static struct bicat_field F[] = {'))}
+    opts = dict(re.findall(r'static const char \*const (OPT_\w+) = "([^"]*)";', m))
+    for key, k in sch.items():
+        v = var[key]; size, dflt = buf[v]
+        eq(f'{key} default ({v})', k['default'], dflt)
+        eq(f"{key} in the SETUP form with its buffer's length", form.get(v), size - 1)
+        if k['type'] == 'int':
+            lo, hi, back = found(f'{key} clamp in cfg_clamp', rng.get(v))
+            eq(f'{key} range (cfg_clamp)', (k['min'], k['max']), (lo, hi))
+            eq(f'{key}: out of range goes back to the default', back, dflt)
+            eq(f'{key}: the largest value fits {v}[{size}]', len(str(hi)) <= size - 1, True)
+        elif k['type'] == 'choice':
+            eq(f'{key}: every choice fits {v}[{size}]', max(len(c[0]) for c in k['choices']) <= size - 1, True)
+        else: eq(f'{key} maxlen ({v}[{size}])', k['maxlen'], size - 1)
+    eq('mute: cfg_clamp keeps 0..2, else the default', 'if (mu < 0 || mu > 2 || !v_mute[0]) scpy(v_mute, "2", sizeof v_mute);' in clamp, True)
+    eq('mute: the form options are 0 Never, 1 Always, 2 While playing', opts['OPT_MUTE'].split('|'), [c[1] for c in sorted(sch['mute']['choices'])])
+    eq('listen: anything but 0 is 1 (listen only)', 'if (v_listen[0] != \'0\') scpy(v_listen, "1", sizeof v_listen);' in clamp, True)
+    eq('listen: form option 0 CONN, 1 LSTN', [o.split(' ')[0] for o in opts['OPT_LISTEN'].split('|')], ['CONN', 'LSTN'])
+    eq('module: A-Z after upper-casing, else the default', 'if (v_mod[0] < \'A\' || v_mod[0] > \'Z\') scpy(v_mod, "A", sizeof v_mod);' in clamp, True)
+    eq('HOTSPOT.CFG limit', S.FILES['HOTSPOT.CFG']['limit'], read_limit(body_of(m, 'static void cfg_load(void)'), 'b', 'icap_read'))
+    eq('call: link to BICAT.CFG mycall, N0CALL refused (m17_call_ok)', (sch['call']['link'], sch['call']['refuse']), (['BICAT.CFG', 'mycall'], ['N0CALL']))
+
+
 def test_secret_keys():
-    """secret keys (never shown by the wizard): the APRS-IS passcode and the Winlink password, nothing else"""
+    """secret keys (never shown by the wizard): the APRS-IS passcode, the Winlink password, BillySpot's DMR passwords, nothing else"""
     eq('secret keys', sorted((f, k['key']) for f in S.FILES for k in S.FILES[f]['keys'] if k['secret']),
-       [('BEAST.CFG', 'passcode'), ('MAIL.KEY', 'password')])
+       [('BEAST.CFG', 'passcode')] + [('BILLYSPT.KEY', k) for k in ('bm', 'dmrplus', 'fdmr', 'hbp', 'tgif', 'xlx')] +   # BillySpot passwords
+       [('MAIL.KEY', 'password')])
+
+
+# ---------------------------------------------------------------- kvstr.h files: CONTEST.CFG (contest.c CT_CK), DXCLUS.CFG (dxclus.c DX_CK)
+def kvs_drift(f, path, table):
+    """a kvstr.h table against the schema: keys in order, kinds, defaults, ranges, text lengths, choices; the bytes
+    kvs_load reads (static char cfgb[N]), and kvstr.h's own rules (values fit KVS_VMAX, 6 digits at most)"""
+    c, h = src(path), src('apps/common/kvstr.h'); sch = keys(f)
+    rows = re.findall(r'\{ "(\w+)", \'(.)\', "([^"]*)", (-?\d+), (-?\d+), "([^"]*)" \}', between(c, f'static const struct kvs_ck {table}[] = {{'))
+    eq(f'{f} keys = {table} order', list(sch), [r[0] for r in rows])
+    vmax = int(found('KVS_VMAX', re.search(r'#define KVS_VMAX (\d+)', h)).group(1))
+    nd = int(found('kvs_get digit limit', re.search(r'\+\+d > (\d+)', body_of(h, 'KVS_FN void kvs_get('))).group(1))
+    for key, kind, d, lo, hi, ch in rows:
+        k = sch[key]
+        eq(f'{f} {key} default', k['default'], d)
+        if kind == 'i':
+            eq(f'{f} {key} type', k['type'], 'int'); eq(f'{f} {key} range', (k['min'], k['max']), (int(lo), int(hi)))
+            eq(f'{f} {key}: kvs_get reads {nd} digits', len(str(k['max'])) <= nd and len(str(abs(k['min']))) <= nd, True)
+        elif kind == 't':
+            eq(f'{f} {key} type', k['type'], 'text'); eq(f'{f} {key} maxlen', k['maxlen'], int(hi))
+            eq(f'{f} {key}: fits KVS_VMAX', int(hi) < vmax, True)
+        elif kind == 'c':
+            eq(f'{f} {key} type', k['type'] in ('choice', 'bool'), True)
+            eq(f'{f} {key} choices', [x[0] for x in k['choices']], ch.split())
+        else: eq(f'{f} {key} kind', kind, 'i, t or c')
+        eq(f'{f} {key} default valid in C', kind != 'c' or d in ch.split(), True)
+    m = found(f'kvs_load("{f}", {table}, .., cfgb, sizeof cfgb)', re.search(r'kvs_load\("%s", %s, \w+, V, cfgb, sizeof cfgb\)' % (re.escape(f), table), c))
+    eq(f'{f} limit (static char cfgb[N]: N - 1)', S.FILES[f]['limit'], int(found('cfgb', re.search(r'static char cfgb\[(\d+)\];', c)).group(1)) - 1)
+    eq(f'{f} reader', S.FILES[f]['reader'], path)
+    eq(f'{f}: kvs_find stops at the first line of a key', loop_dup(h, 'KVS_FN int kvs_find(', 'for ('), 'first')
+
+
+def test_contest_drift():
+    kvs_drift('CONTEST.CFG', 'apps/contest/contest.c', 'CT_CK')
+    k = src('apps/contest/ctlog.h')
+    ids = re.findall(r'\{ "(\w+)", "[^"]*", "[^"]*", "[^"]*", "[^"]*" \}', between(k, 'static const struct ct_kind CT_KIND[CT_NKIND] = {'))
+    eq('CONTEST.CFG contest choices = ctlog.h CT_KIND ids', [c[0] for c in S.key('CONTEST.CFG', 'contest')['choices']], ids)
+
+
+def test_dxclus_drift():
+    kvs_drift('DXCLUS.CFG', 'apps/dxclus/dxclus.c', 'DX_CK')
+    p = src('apps/pota/potalog.h')
+    bands = re.findall(r'\{ "([^"]*)", \d+, \d+ \}', between(p, 'static const struct { const char *name; uint32_t lo, hi; } PL_BANDS[] = {'))
+    named = [c[0] for c in S.key('DXCLUS.CFG', 'band')['choices']][2:]
+    eq('DXCLUS.CFG band choices are potalog.h band names', all(b in bands for b in named), True)
+    eq('DXCLUS.CFG mode choices = DXM_ANY .. DXM_DG order', [c[0] for c in S.key('DXCLUS.CFG', 'mode')['choices']], ['all', 'cw', 'ph', 'dg'])
+    eq('dxclus.c mode_i is the DXM_ group', 'static int fmode(void) { return mode_i; }' in src('apps/dxclus/dxclus.c'), True)
+
+
+def test_wx_drift():
+    """WX.CFG (work/bfgap): kvstr.h table = schema; the default url is plain http and parses; units are the service's names"""
+    kvs_drift('WX.CFG', 'apps/wx/wx.c', 'WX_CK')
+    eq('WX.CFG url default is http:// (no TLS on the radio)', S.key('WX.CFG', 'url')['default'].startswith('http://'), True)
+    eq('WX.CFG on default 0 (off until the user turns it on, O23)', S.key('WX.CFG', 'on')['default'], '0')
+    eq('WX.CFG wind choices = the service\'s wind_speed_unit names', [c[0] for c in S.key('WX.CFG', 'wind')['choices']], ['kmh', 'mph', 'ms', 'kn'])
+    eq('wxcore.h asks the service in those units', all(t in src('apps/wx/wxcore.h') for t in ('&wind_speed_unit=', '&temperature_unit=fahrenheit', '&precipitation_unit=inch')), True)
+
+
+# ---------------------------------------------------------------- BillySpot (work/billyspot, 2026-12-25): BILLYSPT.CFG / .KEY
+def test_billyspot_drift():
+    """BILLYSPT.CFG against billyspot.c's kvstr.h table BS_CK[]: keys in order, kinds, defaults, ranges, text lengths,
+    choices; the bytes kvs_load reads (cfgb); every key in the SETUP form (FD[]) with its choices in the same order; the
+    owner's 2026-12-25 limit defaults and the "705 only" default; BILLYSPT.KEY = the password names key_load reads"""
+    c = src('apps/billyspot/billyspot.c'); sch = keys('BILLYSPT.CFG')
+    rows = re.findall(r'\{ "(\w+)", \'(.)\', "([^"]*)", (-?\d+), (-?\d+), "([^"]*)" \}', between(c, 'static const struct kvs_ck BS_CK[] = {'))
+    eq('BILLYSPT.CFG keys = BS_CK order', list(sch), [r[0] for r in rows])
+    vmax = int(found('KVS_VMAX', re.search(r'#define KVS_VMAX (\d+)', src('apps/common/kvstr.h'))).group(1))
+    for key, kind, d, lo, hi, ch in rows:
+        k = sch[key]
+        eq(f'BILLYSPT.CFG {key} default', k['default'], d)
+        if kind == 'i':
+            eq(f'{key} type', k['type'], 'int'); eq(f'{key} range', (k['min'], k['max']), (int(lo), int(hi)))
+        elif kind == 'c':
+            eq(f'{key} type', k['type'] in ('choice', 'bool'), True); eq(f'{key} choices', [x[0] for x in k['choices']], ch.split())
+        else:
+            eq(f'{key} type', k['type'] in ('text', 'call', 'digits', 'hex'), True); eq(f'{key} maxlen', k['maxlen'], int(hi))
+            eq(f'{key}: fits KVS_VMAX', int(hi) < vmax, True)
+            if k['type'] == 'digits': eq(f'{key}: the largest value fits', len(str(k['max'])) <= int(hi), True)
+    eq('BILLYSPT.CFG limit (cfgb)', S.FILES['BILLYSPT.CFG']['limit'], int(found('cfgb', re.search(r'static char cfgb\[(\d+)\];', c)).group(1)) - 1)
+    eq('BILLYSPT.CFG read by kvs_load into cfgb', 'kvs_load("BILLYSPT.CFG", BS_CK, K_N, V, cfgb, sizeof cfgb)' in c, True)
+    enum = ['CALL'] + re.findall(r'\bK_(\w+)', between(c, 'enum { K_CALL,', '};'))
+    eq('the K_ enum names one key each, in BS_CK order', len(enum), len(rows) + 1)
+    kmap = dict(zip(['K_' + e for e in enum], [r[0] for r in rows]))
+    form = re.findall(r'\{ "[^"]*", (K_\w+), BICAT_FK_(\w+), (?:0|"([^"]*)") \}', between(c, 'static const struct fd FD[] = {'))
+    eq('every key in the SETUP form, once', sorted(kmap[f[0]] for f in form), sorted(r[0] for r in rows))
+    for kk, kind, opts in form:
+        k = sch[kmap[kk]]
+        if kind == 'OPT': eq(f'{kmap[kk]}: SETUP options in the choices order', len(opts.split('|')), len(k['choices']))
+    want = {'pwrcap': '10', 'satguard': '1', 'cwid': '10', 'attend': '1', 'tot': '180', 'rfside': '0', 'rftx_on': '0', 'hhtx': '0', 'hhrx': '0'}
+    eq('owner defaults 2026-12-25 (limits on, 705 only, RF transmit off)', {k: sch[k]['default'] for k in want}, want)
+    eq('rftx_on is the auto (transmits by itself) class', sch['rftx_on']['cls'], 'auto')
+    kd = re.findall(r'"(\w+)"', found('kdef', re.search(r'kdef\[6\] = \{([^}]*)\}', c)).group(1))
+    dm = found('the DMR ID check', re.search(r'c->dmrid >= (\d+)u && c->dmrid <= (\d+)u', src('apps/common/spot_core.h')))
+    eq('dmrid range = spot_core.h sp__id_ok', (sch['dmrid']['min'], sch['dmrid']['max']), (int(dm.group(1)), int(dm.group(2))))
+    es = found('the suffix check', re.search(r'num\(V\[K_ESSID\]\) >= (\d+) && num\(V\[K_ESSID\]\) <= (\d+)', c))
+    eq('essid range = settings_apply', (sch['essid']['min'], sch['essid']['max']), (int(es.group(1)), int(es.group(2))))
+    pwn = int(found('pw[N]', re.search(r'static char pw\[(\d+)\];', c)).group(1))
+    for k in S.FILES['BILLYSPT.KEY']['keys']:
+        eq(f'BILLYSPT.KEY {k["key"]}: maxlen = pw[] - 1, empty default', (k['maxlen'], k['default']), (pwn - 1, ''))
+    eq('BILLYSPT.KEY keys = billyspot.c kdef', [k['key'] for k in S.FILES['BILLYSPT.KEY']['keys']], kd)
+    eq('BILLYSPT.KEY limit (key_load b[512])', S.FILES['BILLYSPT.KEY']['limit'], read_limit(body_of(c, 'static void key_load(const char *name)'), 'b', 'icap_read'))
+
+
+# ---------------------------------------------------------------- SAT / FOX / SCOUT / MORSE.CFG: the kvcfg.h tables
+W1RX = {'SAT.CFG': ('apps/sat/satfile.h', 'SAT_CK', 'apps/sat/sat.c'), 'FOX.CFG': ('apps/fox/foxcalc.h', 'FOX_CK', 'apps/fox/fox.c'),
+        'SCOUT.CFG': ('apps/scout/scout.h', 'SCOUT_CK', 'apps/scout/scout.c'), 'MORSE.CFG': ('apps/morse/morsetrain.h', 'MORSE_CK', 'apps/morse/morse.c'),
+        'SWLIST.CFG': ('apps/swlist/swl.h', 'SWL_CK', 'apps/swlist/swlist.c')}
+
+
+def test_w1rx_drift():
+    kv = body_of(src('apps/common/kvcfg.h'), 'static void kv_load(')
+    found('kv_load: a value outside min..max keeps the default', 'x >= k[i].min && x <= k[i].max) v[i] = x;' in kv)
+    found('kv_load: comment lines skipped', "*p != '#'" in kv)
+    for f, (hdr, tab, app) in W1RX.items():
+        rows = re.findall(r'\{ "(\w+)", (-?\d+), (-?\d+), (-?\d+) \}', between(src(hdr), 'static const struct kv_key %s[] = {' % tab))
+        sch = keys(f)
+        eq(f'{f} keys = {tab} order', list(sch), [r[0] for r in rows])
+        for k, d, lo, hi in rows:
+            eq(f'{f} {k} default', sch[k]['default'], d)
+            if sch[k]['type'] == 'int': eq(f'{f} {k} range', (sch[k]['min'], sch[k]['max']), (int(lo), int(hi)))
+            else: eq(f'{f} {k} choices = the table range', [c[0] for c in sch[k]['choices']], [str(i) for i in range(int(lo), int(hi) + 1)])
+        eq(f'{f} values fit kv__num (9 digits)', all(len(str(abs(int(x)))) <= 9 for r in rows for x in r[1:]), True)
+        c = src(app)
+        m = found(f'{app} reads {f} into b[N] with read_file(.., sizeof b) and kv_load(b, {tab}',
+                  re.search(r'static char b\[(\d+)\];[^\n]*\n?\s*(?:\{ )?(?:static char b\[\d+\]; )?if \(read_file\("%s", b, sizeof b\) < 0\) b\[0\] = 0;\s*kv_load\(b, %s,' % (re.escape(f), tab), c)
+                  or re.search(r'static char b\[(\d+)\]; if \(read_file\("%s", b, sizeof b\) < 0\) b\[0\] = 0; kv_load\(b, %s,' % (re.escape(f), tab), c))
+        eq(f'{f} limit (read_file reads sizeof b - 1)', S.FILES[f]['limit'], int(m.group(1)) - 1)
+        eq(f'{f} reader', S.FILES[f]['reader'], app)
+    eq('MORSE.CFG writer: kv_text over the same table', 'kv_text(b, sizeof b, ' in src('apps/morse/morse.c') and 'MORSE_CK, MORSE_NCK, CFG)' in src('apps/morse/morse.c'), True)
 
 
 def run(argv):

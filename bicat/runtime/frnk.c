@@ -40,7 +40,7 @@ void bicat_frnk_task(struct bicat_ctl *c)
     if (wait < 0) { wait++; return; }                                                          /* settle 0.6 s */
     if (wait) { if (--wait == 0) { bicat_inj_x = 9999; bicat_inj_y = 9999; wait = -12; } return; }   /* hold 0.2 s  */
     if (c->frnk_req) {
-        c->frnk_req = 0; c->frnk_presses++; c->frnk_dv = 0;
+        c->frnk_req = 0; c->frnk_presses++; c->frnk_dv = 0; c->dv_app[0] = 0;   /* FRNK: always FRANKEN */
         if (!c->frnk_ok || !sd_ready()) { bicat_icom_key_inject(BICAT_KEYC_EXIT); rt_builtin_open(2); return; }
         step = 5; wait = -12;                                   /* the finger is still on FRNK: let it go first */
         return;
@@ -69,7 +69,7 @@ void bicat_frnk_task(struct bicat_ctl *c)
             if (++dv_try > 3) { c->frnk_dv = 8; return; }
             tap(30, 40); return;                                              /* (re)open the panel, try again  */
     case 8: if (bicat_mode_panel()) { bicat_icom_key_inject(BICAT_KEYC_EXIT); wait = -12; }   /* from DV the panel */
-            c->frnk_dv = 0; step = 4; return;                                 /* stays open; then FRANKEN (step 4) */
+            c->frnk_dv = 0; step = 4; return;                                 /* stays open; then the app (step 4) */
     }
     switch (step) {
     case 5:
@@ -84,9 +84,10 @@ void bicat_frnk_task(struct bicat_ctl *c)
     case 4: {
         step = 0;
         if (m != M_FMD) c->frnk_mode_err++;
-        const char *a = "FRANKEN.APP";
+        const char *a = c->dv_app[0] ? c->dv_app : "FRANKEN.APP";   /* API 35: the app that handed over to DV */
         int same = 1; for (int i = 0; a[i]; i++) if (c->app_file[i] != a[i]) same = 0;
-        if (!(same && c->app_state == 2)) { for (int i = 0; i < 12; i++) c->app_req[i] = a[i]; c->app_stop = 1; }
+        if (!(same && c->app_state == 2)) { for (int i = 0; i < 13; i++) c->app_req[i] = a[i]; c->app_stop = 1; }
+        c->dv_app[0] = 0;
         break; }
     }
 }

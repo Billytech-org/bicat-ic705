@@ -29,6 +29,11 @@ Rules
   third party  files listed in third_party/README.md (first table column, `path`) skip the e-mail, IPv4 and call
                rules; the deny and private rules still apply.
   AMBE         AMBE in a path, vambe_* or vox_ambe2*.h in C outside #if VOXOWN_AMBE2, AMBE symbols in binaries.
+               Exempt from the path rule: SLOT_PUBLIC, the own-code documents of FRANKEN's bring-your-own slot.
+  private vocoder  the owner's private AMBE+2 receive module and mbelib (2026-12-25): a path naming AMBE2RX or mbelib,
+               a .MOD whose export table says "A2RX" (FRANKEN's slot: no release carries any module for it), mbelib
+               code in C (an mbelib include, a call of an mbe_ decoder or encoder function), "mbelib" or an mbe_
+               symbol in a binary. FRANKEN's slot itself (a2rx_*, the stub, the ABI document) passes.
   firmware     forbidden file types (.dat .img .elf .hex .exe .o .out .iq .env, flash*.bin, main*.bin), Icom's .dat
                container magic, the MD5s of Icom's official files and main images (bicat/bind/fwaddr.py).
   size         a file over 2 MiB, a binary over 1 MiB, a HEAD tree over 60 MiB.
@@ -74,6 +79,44 @@ CALL = re.compile(r'(?<![A-Za-z0-9])((?:[A-Z]{1,2}|[0-9][A-Z]{1,2}|[A-Z][0-9])[0
 TEST_CALL = re.compile(r'N0[A-Z]{1,4}')
 C_EXT = ('.c', '.h', '.S', '.s', '.cpp', '.hpp')
 AMBE_CODE = re.compile(r'\bvambe_\w+|vox_ambe2\w*\.h')
+# FRANKEN's bring-your-own AMBE+2 slot (own code, public): its ABI document may carry "AMBE" in its name
+SLOT_PUBLIC = frozenset({'docs/AMBE2_BYO_MODULE.md'})
+# the owner's private AMBE2RX.MOD (mbelib-neo, kept in a private folder outside every repository) and mbelib
+# itself: never published
+PRIVATE_VOCODER_PATH = re.compile(r'ambe2rx|mbelib|(?:^|/)mbe[-_]neo', re.I)
+MBELIB_CODE = re.compile(r'#\s*include\s*[<"][^>"]*mbelib|\bmbe_(?:process|decode|ecc|demodulate|initMbeParms|moveMbeParms|'
+                         r'encode|synthesize|setThreadRngSeed|initProcessResult)\w*\s*\(')
+MBELIB_BIN = re.compile(rb'(?i:mbelib)|(?<![A-Za-z0-9_])mbe_[a-z][A-Za-z0-9_]{3,}')
+A2RX_MAGIC_LE = b'A2RX'                                 # apps/common/a2rx_abi.h A2RX_MAGIC, as it sits in memory
+
+
+def a2rx_module(data):
+    """True when data is a B-ICAT code module (tools/mkmod_own.py) whose export table starts with the A2RX magic"""
+    if len(data) < 64 or data[:4] != b'ICAP' or not int.from_bytes(data[56:60], 'little') & 0x80000000:
+        return False
+    entry = int.from_bytes(data[24:28], 'little')          # header: magic abi hsz models _ img bss entry ...
+    return data[64 + entry:64 + entry + 4] == A2RX_MAGIC_LE
+
+
+def private_vocoder(path, data):
+    """the private-vocoder rule on one file: a list of reasons (empty = passes). Used by this scan and by
+    tools/mkrepo_public.py, tools/mkrelease_prj.py and tools/mksite_ic705.py, which refuse on any reason."""
+    why = []
+    if PRIVATE_VOCODER_PATH.search(path):
+        why.append('the private AMBE+2 module or mbelib named in the path')
+    if a2rx_module(data):
+        why.append('an AMBE2RX module (export table "A2RX")')
+    text = None if b'\0' in data[:65536] else data.decode('utf-8', 'replace')
+    if text is not None:
+        if path.endswith(C_EXT):
+            m = MBELIB_CODE.search(text)
+            if m:
+                why.append('mbelib code: ' + m.group(0).strip()[:40])
+    else:
+        m = MBELIB_BIN.search(data)
+        if m:
+            why.append('mbelib symbol in a binary: ' + m.group(0).decode('ascii', 'replace')[:40])
+    return why
 DIRECTIVE = re.compile(r'\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)')
 
 
@@ -272,14 +315,19 @@ def scan_path(p, rules, res, history=False):
     tag = ' (history)' if history else ''
     if FORBID_NAME.search(p):
         res.fail(p, 'forbidden file type' + tag)
-    if AMBE_NAME.search(p):
+    if AMBE_NAME.search(p) and p not in SLOT_PUBLIC:
         res.fail(p, 'AMBE material (file name)' + tag)
+    if PRIVATE_VOCODER_PATH.search(p):
+        res.fail(p, 'private vocoder (file name)' + tag)
     deny(p, p, rules, res)
 
 
 def scan_blob(path, data, rules, res, icom_md5=frozenset(), ocr=True):
     """every rule on one file; returns its kind (text, pdf, image, binary)"""
     scan_path(path, rules, res)
+    for why in private_vocoder(path, data):
+        if not why.startswith('the private AMBE+2 module or mbelib named'):     # scan_path said that already
+            res.fail(path, 'private vocoder', why)
     if len(data) > MAX_FILE:
         res.fail(path, f'file over 2 MiB ({len(data)} bytes)')
     if data[:4] == ICOM_MAGIC:
@@ -441,6 +489,8 @@ def sweep(dirs, rules):
                     continue
                 rp = os.path.relpath(p, d); data = open(p, 'rb').read(); n += 1
                 deny(rp, rp, rules, res)
+                for why in private_vocoder(rp, data):
+                    res.fail(rp, 'private vocoder', why)
                 t = as_text(data)
                 if t is None:
                     scan_text(strings_of(data), rp, rules, res, source='strings')

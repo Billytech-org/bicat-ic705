@@ -5,6 +5,7 @@
 #include "icom_addr.h"                       /* Icom addresses of this firmware variant */
 #include "bicat.h"
 #include "bind_table_idx.h"
+int bicat_scopewin_state(void);            /* scopeal.c */
 
 int bicat_probe_impl(uint32_t feature, struct bicat_cap *out)
 {
@@ -35,7 +36,8 @@ int bicat_probe_impl(uint32_t feature, struct bicat_cap *out)
         r.flags = c->tx_armed ? 0 : BICAT_CAPF_PROBATION; break;     /* probation flag = not armed by the owner */
     case BICAT_F_TX_KEYING:
         if (!(c->bind_ok & BIND_G_TX)) return ICAP_E_NOSYS;
-        r.value = BICAT_KEY_IMMEDIATE | BICAT_KEY_EXTERNAL; r.cur = BICAT_KEY_IMMEDIATE; r.max = c->tx_max_s; r.flags = 0; break;
+        r.value = BICAT_KEY_IMMEDIATE | BICAT_KEY_EXTERNAL | BICAT_KEY_HEARTBEAT | BICAT_KEY_ABORT; r.cur = c->tx_hb_ms;   /* API 35 */
+        r.max = c->app_txmax && c->app_txmax < c->tx_max_s ? c->app_txmax : c->tx_max_s; r.flags = 0; break;
     case BICAT_F_TX_MODES:
         if (!(c->bind_ok & BIND_G_TX)) return ICAP_E_NOSYS;
         r.value = BICAT_TXM_USBD | BICAT_TXM_FMD; r.cur = (uint32_t)rt_tx_gate(); r.max = 0; r.flags = 0; break;
@@ -43,6 +45,18 @@ int bicat_probe_impl(uint32_t feature, struct bicat_cap *out)
         r.value = BICAT_GFX_ARGB4444; r.cur = 480u << 16 | 120u; r.max = c->gfx_owner; r.flags = 0; break;
     case BICAT_F_UI:                               /* API 32: UI style, and how the launcher was opened           */
         r.value = c->ui_style; r.cur = c->launch_via; r.max = 2; r.flags = 0; break;
+    case BICAT_F_SCOPE:                            /* API 34: scope_read always; the window needs Icom's setters  */
+        r.value = BICAT_SCOPE_READ | (c->bind_ok & BIND_G_TUNE ? BICAT_SCOPE_WIN : 0u); r.cur = (uint32_t)bicat_scopewin_state();
+        r.max = BICAT_SCOPE_MAXW; r.flags = 0; break;
+    case BICAT_F_NET:                              /* API 34: what the NET / NETSRV bind check verified           */
+        r.value = (c->net_bind & 1u ? BICAT_NET_TCP : 0u) | ((c->net_bind & 3u) == 3u ? BICAT_NET_UDP | BICAT_NET_SERVER : 0u);
+        r.cur = c->net_bind; r.max = 3; r.flags = 0; break;
+    case BICAT_F_MIC:                              /* API 35: mic listen (miclisten.c)                            */
+        r.value = (c->rb_bind & 1u) && c->mic_cfg ? BICAT_MIC_LISTEN : 0u; r.cur = c->mic_state; r.max = 0;
+        r.flags = BICAT_CAPF_PROBATION; break;     /* until the radio check MC1                                    */
+    case BICAT_F_TX_POWER: {                       /* API 35: Icom's RF POWER of the band, the txpwr= ceiling       */
+        int p = rt_tx_power_raw(); if (p < 0) return ICAP_E_NOSYS;
+        r.value = ((uint32_t)p * 100u + 127u) / 255u; r.cur = (uint32_t)p; r.max = c->tx_pwr ? c->tx_pwr : 100u; r.flags = 0; break; }
     default:
         return ICAP_E_NOSYS;                       /* TX (M4), input (M7)                                         */
     }

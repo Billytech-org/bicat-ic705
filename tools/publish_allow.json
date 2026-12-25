@@ -1,7 +1,7 @@
 {
  "_note": "Call-shaped tokens allowed in the public tree (tools/publish_scan.py). tech: not call signs; credits: authors and public projects credited by name; vectors: protocol examples and test vectors; owner: real stations heard or listed, the owner decides (REVIEW). emails / ips: exceptions with a reason.",
  "tech": {
-  "A0ATS": "ACARS label", "A1H": "ACARS / emission label", "A6ADS": "ACARS label (ADS-C)", "A9ATIS": "ACARS label",
+  "A0ATS": "ACARS label", "A1H": "ACARS / emission label", "A2RX": "FRANKEN-Verter bring-your-own AMBE+2 receive slot: module magic and name prefix (apps/common/a2rx_abi.h)", "A6ADS": "ACARS label (ADS-C)", "A9ATIS": "ACARS label",
   "B0ATS": "ACARS label", "B6ADS": "ACARS label (ADS-C)", "BB2CORE": "B-BIT 2 core header name", "C2D": "Codec 2 decoder name",
   "C2DEC": "Codec 2 decoder name", "C2DSP": "Codec 2 DSP name", "C2E": "Codec 2 encoder name", "C2ENC": "Codec 2 encoder name",
   "C4FM": "Yaesu digital voice modulation", "C7E": "P25 NAC value in a test table", "DC2DEC": "Codec 2 decoder name",
@@ -21,7 +21,31 @@
   "N1TB": "RZ/A1H DMAC next-1 transfer byte register",
   "B0S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B1S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B2S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B3S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B4S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B5S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B6S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B7S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B8S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B9S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B10S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B11S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B12S": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)",
   "B11TXS": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)", "B12TXS": "RF-unit filter latch signal name in the emulator GPIO model (gpio.c shift-register decode)",
-  "B2F": "Winlink B2 forwarding protocol name (Open B2F)", "B2FHM": "B2F SID feature letters (the [BICAT-1.0-B2FHM$] SID)", "WL2K": "Winlink 2000 SID name ([WL2K-5.0-B2FWIHJM$], Open B2F)", "S3D": "SCOPE3D code prefix (s3d_*, S3D_*)", "H3D": "horizon3d.h code prefix (h3d_*, H3D_*)", "D2R": "degrees-to-radians macro (NIXIE)", "R2D": "radians-to-degrees macro (NIXIE)", "P2P": "POTA park-to-park contact (UI label)", "VP2V": "POTA program prefix of a park reference (VP2V-0001, British Virgin Islands)"
+  "B2F": "Winlink B2 forwarding protocol name (Open B2F)", "B2FHM": "B2F SID feature letters (the [BICAT-1.0-B2FHM$] SID)", "WL2K": "Winlink 2000 SID name ([WL2K-5.0-B2FWIHJM$], Open B2F)", "S3D": "SCOPE3D code prefix (s3d_*, S3D_*)", "H3D": "horizon3d.h code prefix (h3d_*, H3D_*)", "D2R": "degrees-to-radians macro (NIXIE)", "R2D": "radians-to-degrees macro (NIXIE)", "P2P": "POTA park-to-park contact (UI label)", "VP2V": "POTA program prefix of a park reference (VP2V-0001, British Virgin Islands)",
+  "IL2P": "Improved Layer 2 Protocol, the packet radio FEC framing (protocol name)",
+  "M17K": "prefix of the M17 packet-kind constants in apps/common/m17ip.h",
+  "M17IP": "M17 internet interface header name (apps/common/m17ip.h)",
+  "M17P": "packet-mode magic of the M17 internet interface",
+  "M17F": "Python variable in the BillySpot tests: path of the fake M17 reflector",
+  "M17HOST": "BillySpot setting key in apps/billyspot/billyspot.c (M17 reflector host)",
+  "M17PORT": "BillySpot setting key in apps/billyspot/billyspot.c (M17 reflector port)",
+  "M17MOD": "BillySpot setting key in apps/billyspot/billyspot.c (M17 reflector module)",
+  "M17CAN": "BillySpot setting key in apps/billyspot/billyspot.c (M17 channel access number)",
+  "P25ID": "BillySpot setting key in apps/billyspot/billyspot.c (P25 radio id)",
+  "P25HOST": "BillySpot setting key in apps/billyspot/billyspot.c (P25 reflector host)",
+  "P25PORT": "BillySpot setting key in apps/billyspot/billyspot.c (P25 reflector port)",
+  "P25TG": "BillySpot setting key in apps/billyspot/billyspot.c (P25 talk group)",
+  "P25NAC": "BillySpot setting key in apps/billyspot/billyspot.c (P25 network access code)",
+  "A2STUB": "FRANKEN-Verter bring-your-own slot test stub module name (apps/franken2/test)",
+  "A2X": "variable name in the FRANKEN host test (the slot module export table)",
+  "DA2RX": "compiler option -D in front of an A2RX macro name (build lines of the bring-your-own slot)",
+  "RP3C": "Icom RS-RP3C gateway software name",
+  "W1RX": "Python variable name in tests/cfgschema (the wave 1 receive apps)",
+  "R5NN": "CW contest exchange (R 5NN)",
+  "5NN5NN": "CW contest exchange (5NN 5NN)",
+  "S2S": "summit to summit (SOTA term)",
+  "W4C": "SOTA association code (the Carolinas), the summit reference example",
+  "W7W": "SOTA association code (Washington), a summit reference example"
  },
  "credits": {
   "JJ1BBY": "author of the public JJ1BBY/ic705-emulator, named where the emulator publication compares with it",
@@ -35,7 +59,14 @@
   "SV1GRB": "band-plan list author", "UT2UZ": "Contestia author", "VE3NEA": "CW Skimmer author credited",
   "VK5DGR": "Codec 2 / FreeDV author", "WA8LMF": "TNC test CD author credited (BillyBEAST decoder tests)",
   "WB4APR": "APRS author (Bob Bruninga); the APRS 1.0.1 item example", "ZL1BPU": "DominoEX / MFSK author",
-  "F6FBB": "FBB BBS (Jean-Paul Roubelat): the forwarding protocol and LZHUF B2F compression credited", "KN6KB": "ARDOP specification author (Rick Muething), cited in docs/provenance.json", "W9CR": "the W9CR DMR ID wiki, a source of the FRNKCC.BIN MCC list", "N6JET": "N6JET's DMR MCC / prefix guide, a source of the FRNKCC.BIN MCC list", "TA3HX": "the public TA3HX/ivy705 IC-705 project, cited by name in docs/provenance.json"
+  "F6FBB": "FBB BBS (Jean-Paul Roubelat): the forwarding protocol and LZHUF B2F compression credited", "KN6KB": "ARDOP specification author (Rick Muething), cited in docs/provenance.json", "W9CR": "the W9CR DMR ID wiki, a source of the FRNKCC.BIN MCC list", "N6JET": "N6JET's DMR MCC / prefix guide, a source of the FRNKCC.BIN MCC list", "TA3HX": "the public TA3HX/ivy705 IC-705 project, cited by name in docs/provenance.json",
+  "KD4HBO": "station of the published FX.25 example codeblock (Dire Wolf documentation), the cited source of a test vector",
+  "DL5DI": "published author of the cited Homebrew Repeater Protocol specification (BrandMeister wiki)",
+  "KE3Z": "published author of the cited Farnsworth Morse timing standard (J. Bloom, ARRL QEX)",
+  "KK4HEJ": "published author of the cited IL2P specification draft (N. Carrillo, tarpn.net)",
+  "M0NKA": "author of the mcHF and its MarsChat format, credited where MARSCHAT receive is described",
+  "LX3JL": "author of the public xlxd reflector project, cited in docs/provenance.json",
+  "IZ0JNY": "author of the public CWKey project, cited in docs/provenance.json (feature comparison)"
  },
  "vectors": {
   "2E0ABC": "call-shape example", "3Y0J": "prefix test vector", "9A1A": "prefix test vector", "9A1AA": "prefix test vector",
@@ -53,13 +84,20 @@
   "W9AAA": "test vector", "W9XYZ": "test vector", "W4XYZ": "map label example in a BillyBEAST comment", "WU2Z": "APRS 1.0.1 message example",
   "ZE8XIB": "a false decode quoted as nonsense", "ZL1ABC": "test vector",
   "ZS6AA": "test vector", "ZS6XYZ": "FT4 / WSPR synthetic test signal",
-  "DL0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "G0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "K0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "VE3CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "VK2CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "3DA0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "3DN0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "KP4CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "VP9CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "PJ2CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "2E0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "4U1CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "BX0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "HV0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "E40CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "Q0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "DL0NXDN": "synthetic NXDN registry row (apps/franken2/test/nxdn_fixture.csv): the NXDN suffix is a form no licensing office issues", "G0NXDN": "synthetic NXDN registry row (apps/franken2/test/nxdn_fixture.csv): the NXDN suffix is a form no licensing office issues"
+  "DL0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "G0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "K0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "VE3CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "VK2CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "3DA0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "3DN0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "KP4CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "VP9CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "PJ2CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "2E0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "4U1CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "BX0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "HV0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "E40CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "Q0CALL": "synthetic country-prefix vector for FRANKEN's caller country (tools/mkfrankcc.py, fkhost.sh): the prefix is the test, the CALL suffix is a form no licensing office issues", "DL0NXDN": "synthetic NXDN registry row (apps/franken2/test/nxdn_fixture.csv): the NXDN suffix is a form no licensing office issues", "G0NXDN": "synthetic NXDN registry row (apps/franken2/test/nxdn_fixture.csv): the NXDN suffix is a form no licensing office issues",
+  "W4CCM": "malformed SOTA reference, a negative test vector",
+  "A0AAA": "call-list search test vector below the range of the list",
+  "ZZ9ZZ": "call-list search test vector above the range of the list",
+  "EE5E": "negative call-shape test vector (not a call)",
+  "AB1CD": "the M17 specification address example (test vector)"
  },
  "owner": {},
  "emails": {
   "aprs-symbols-24-2@2x.png": "a file name (the double-size picture of the aprs.fi symbol set), not an address",
   "joe@example.com": "APRS e-mail example in the BillyBEAST parser corpus (example.com, RFC 2606)",
-  "someone@example.com": "B2F / MAIL test recipient (example.com, RFC 2606)", "friend@example.com": "B2F / MAIL test recipient (example.com, RFC 2606)", "friend%d@example.com": "fake CMS test recipient format string (example.com, RFC 2606)", "N0TEST@US-1234-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "N0TEST@US-5678-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "N0TEST-P@US-1234-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "N0ABC@US-1234-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "call@park-yyyymmdd.adi": "the POTA upload file-name pattern, not an address"
+  "someone@example.com": "B2F / MAIL test recipient (example.com, RFC 2606)", "friend@example.com": "B2F / MAIL test recipient (example.com, RFC 2606)", "friend%d@example.com": "fake CMS test recipient format string (example.com, RFC 2606)", "N0TEST@US-1234-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "N0TEST@US-5678-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "N0TEST-P@US-1234-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "N0ABC@US-1234-20261224.adi": "a POTA upload file name (call, park and date .adi), not an address; N0 test call", "call@park-yyyymmdd.adi": "the POTA upload file-name pattern, not an address",
+  "n0abc@example.com": "MAIL PMS test address (example.com, RFC 2606; N0 test call)",
+  "N0TEST@W4C-CM-001-20261224.adi": "a SOTA upload file name (call, summit and date .adi), not an address; N0 test call"
  },
  "ips": {
   "10.1.2.3": "placeholder server address in a BillyBEAST APRS-IS test",
@@ -68,6 +106,18 @@
   "4.3.2.2": "section number of NXDN TS 1-A", "4.5.2.1": "section number of NXDN TS 1-A",
   "4.5.2.2": "section number of NXDN TS 1-A", "3.2.1.2": "section number of ITU-R M.476",
   "4.6.7.1": "section number of ITU-R M.625", "4.6.7.2": "section number of ITU-R M.625",
-  "4.3.3.1": "section number of the AX.25 2.2 specification (TAPR)"
+  "4.3.3.1": "section number of the AX.25 2.2 specification (TAPR)",
+  "3.1.2.1": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.1.2.2": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.1.2.3": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.1.2.6": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.1.2.7": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.1.2.9": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.1.3.1": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.2.2.3": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.3.1.1": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.3.1.2": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.3.2.1": "section number of the MQTT 3.1.1 specification (OASIS)",
+  "3.3.2.2": "section number of the MQTT 3.1.1 specification (OASIS)"
  }
 }

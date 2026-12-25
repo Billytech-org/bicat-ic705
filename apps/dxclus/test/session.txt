@@ -1,0 +1,19 @@
+ÿûWelcome to N0NODE DX Spider (a test node, N0 calls only)
+
+login: N0TEST
+Hello N0TEST, this is N0NODE in Testland running DXSpider V1.57
+Cluster: 12 nodes, 3 local / 40 total users  Max users 99  Uptime 2 01:02
+N0TEST de N0NODE 25-Dec-2026 1800Z dxspider >
+  14025.0  N0SH1       25-Dec-2026 1759Z  CW 599                         <N0SPT>
+   7185.0  N0SH2       25-Dec-2026 1755Z  tnx QSO                        <N0SPT>
+  21074.0  N0OLD1      25-Dec-2026 1740Z  FT8 -10dB                      <N0SKM-#>
+N0TEST de N0NODE 25-Dec-2026 1800Z dxspider >
+DX de N0SPT:     14025.5  N0LV1        CW 22 dB 24 WPM CQ             1801Z
+DX de N0SKM-#:    7074.0  N0LV2        FT8 -12 dB                     1802Z EM73
+WWV de N0WWV <18Z> :   SFI=120, A=8, K=2, No Storms -> No Storms
+To ALL de N0SPT: test announcement, not a spot
+DX de N0SPT:     28450.0  N0LV3        59 in AL                       1803Z
+DX de N0OTH:     14025.9  N0LV1        CW up 1                        1804Z
+DX de N0SPT:     50313.0  N0LV5        FT8 JN58 EM73 tropo            1805Z
+DX de N0SPT:    144200.0  N0LV6        SSB FN42                       1806Z
+DX de N0SPT:      3530.0  N0LAST       CW                             1807Z

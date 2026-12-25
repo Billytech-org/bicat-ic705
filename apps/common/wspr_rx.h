@@ -642,7 +642,11 @@ static int wspr__one(struct wspr_rx *R, float f, struct wspr_calls *T, struct ws
     (void)how;
     if (fr != 0 || *no >= maxo) return 0;
     struct wspr_dec *d = &out[*no];
+#ifdef WSPR_ALT_UNPACK                                          /* the app reads other formats first (WSPR's     */
+    if (!WSPR_ALT_UNPACK(data, &d->m) && !wspr_unpack(data, T, &d->m)) return 0;   /* own MarsChat: marschat.h) */
+#else
     if (!wspr_unpack(data, T, &d->m)) return 0;
+#endif
     uint8_t tn[WSPR_NSYM]; wspr_encode_tones(data, tn);         /* checks: the decoded tones must fit the signal */
     float es = 0; int n = 0;
     float sr[4] = { 0, 0, 0, 0 }, si[4] = { 0, 0, 0, 0 };

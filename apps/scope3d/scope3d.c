@@ -11,7 +11,10 @@
  *   touch     left third: tilt (3 angles); right third: depth; a call: its decode line; hold 0.7 s: SETTINGS (mode
  *             FT8 / FT4, source, colours, SAVE to SCOPE3D.CFG); EXIT: quit
  *   logs      every decode to B-ICAT's daily log (decode_out "FT8 ...") and SPOTS.TXT (@SPOT), as FT4.APP
- * v1: the audio source only. Icom's own sweep (source RADIO) needs the runtime service scope_read (release RA): v2.
+ *   source    AUDIO (v1), RADIO (v2: Icom's own sweep of the scope's window, B-ICAT API 34 scope_read) or WIDE (v2: the
+ *             whole scope band of the dial, stitched from 995 kHz windows the runtime's window service steps across Icom's
+ *             Fixed scope, scope_win; s3d_radio.h). RADIO / WIDE show their span in the title; calls sit at dial + tone.
+ *             Without the services (an older runtime) the app stays on AUDIO and says why.
  * Memory: classic 12 KB stack (BICAT.CFG t2exec=1: the 248 KB heap). Heap: the sweeps (31 KB), FFT (14 KB), channel
  * (12 KB) and two period buffers (96 KB each; one when the heap is smaller). Window (bss): the decoder work (27 KB),
  * the receivers and the decodes, so that two period buffers fit (decode one period while the next is captured). */
@@ -27,8 +30,9 @@
                                                            path and app_main stay ARM (target("arm") below)     */
 #define ARM_FN __attribute__((target("arm")))
 #include "s3d_draw.h"
+#include "s3d_radio.h"
 
-#define VERSION "1.0"
+#define VERSION "2.0"
 #define LONG_MS 700u
 #define NDEC 40
 #define CAP_MAX 46720                                  /* FT8: 14.6 s at 3200 Hz (FT4: 30000 at 4000 Hz)              */
@@ -43,6 +47,9 @@ static uint32_t sec_ms, last_sec = 99;
 static int quit, dirty = 1, want_mode = -1;
 static uint8_t tr[S3D_NB];
 static int16_t ab[256];
+static struct bicat_sweep *SW; static struct s3d_wide *WD;            /* heap (v2 sources)                        */
+static int src_ok, cfg_src;                                            /* bit S3D_SRC_*: offered by this runtime   */
+static uint32_t sw_seq, t_push, t_step; static int w_skip;
 
 static char *ps(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
 static char *pu(char *p, uint32_t v) { char t[12]; int n = 0; do { t[n++] = (char)('0' + v % 10u); v /= 10u; } while (v); while (n) *p++ = t[--n]; *p = 0; return p; }
@@ -67,15 +74,17 @@ static void cfg_load(void)
             else if (seq(l, "tilt")) { int t = num(v); if (t >= 1 && t <= 3) S->tilt = t - 1; }
             else if (seq(l, "depth")) { int d = num(v); for (int i = 0; i < 3; i++) if (d == S3D_DEPTHS[i]) S->depth_i = i; }
             else if (seq(l, "colours")) { int c = num(v); if (c >= 0 && c < S3D_NCOL) S->col = c; }
+            else if (seq(l, "source")) cfg_src = seq(v, "WIDE") ? S3D_SRC_WIDE : seq(v, "RADIO") ? S3D_SRC_RADIO : S3D_SRC_AUDIO;
         }
         *e = sv; l = *e ? e + 1 : e;
     }
 }
 static int cfg_save(void)
 {
-    char b[160], *p = ps(b, "# SCOPE3D settings (written by SCOPE3D's SETTINGS). mode FT8|FT4, tilt 1-3, depth 20|40|60, colours 0-2\r\n");
+    char b[200], *p = ps(b, "# SCOPE3D settings (written by SCOPE3D's SETTINGS). mode FT8|FT4, tilt 1-3, depth 20|40|60, colours 0-2, source AUDIO|RADIO|WIDE\r\n");
     p = ps(p, "mode="); p = ps(p, S->mode ? "FT4" : "FT8"); p = ps(p, "\r\ntilt="); p = pu(p, (uint32_t)S->tilt + 1u);
-    p = ps(p, "\r\ndepth="); p = pu(p, (uint32_t)s3d_depth(S)); p = ps(p, "\r\ncolours="); p = pu(p, (uint32_t)S->col); p = ps(p, "\r\n");
+    p = ps(p, "\r\ndepth="); p = pu(p, (uint32_t)s3d_depth(S)); p = ps(p, "\r\ncolours="); p = pu(p, (uint32_t)S->col);
+    p = ps(p, "\r\nsource="); p = ps(p, S->src == S3D_SRC_WIDE ? "WIDE" : S->src ? "RADIO" : "AUDIO"); p = ps(p, "\r\n");
     int fd = icap_open("SCOPE3D.CFG", ICAP_O_WRITE); if (fd < 0) return -1;
     int w = icap_write(fd, b, (uint32_t)(p - b)); icap_close(fd);
     return w == p - b ? 0 : -1;
@@ -115,7 +124,7 @@ static void pump(void)                                  /* the receive ring -> t
         if (n == 0) break;
         if (n < 0) { if (n == ICAP_E_OVERRUN) { fill_to_now(); continue; } break; }
         if (cap >= 0 && !ready[cap]) feed(ab, n);
-        for (int u = 0; u < n; ) { int done; u += s3d_spec_feed(P, ab + u, n - u, tr, &done); if (done) { s3d_push(S, tr); dirty = 1; } }
+        for (int u = 0; u < n; ) { int done; u += s3d_spec_feed(P, ab + u, n - u, tr, &done); if (done && !S->src) { s3d_push(S, tr); dirty = 1; } }
     }
 }
 static void tick_capture(void)
@@ -129,6 +138,58 @@ static void tick_capture(void)
     for (int b = 0; b < nbuf; b++) if (b != busy_buf && !ready[b]) { cap_start(b, per); return; }
 }
 
+/* ---------------------------------------------------------------- v2 sources: RADIO and WIDE (API 34) */
+static void zero_acc(void) { for (int b = 0; b < S3D_NB; b++) WD->acc[b] = 0; }
+static int32_t dial_hz(void) { const struct bicat_stats *st = bicat_stats(); return st ? (int32_t)st->freq_hz : 0; }
+static void w_request(void) { bicat_scope_win(s3d_wide_centre(WD, WD->i), S3D_WHALF); w_skip = 1; t_step = icap_ticks(); }
+static void set_source(int s)
+{
+    if (s && !(src_ok >> s & 1)) { say(s == S3D_SRC_WIDE ? "WIDE needs B-ICAT API 34 (scope_win): AUDIO" : "RADIO needs B-ICAT API 34 (scope_read): AUDIO", 4000); s = S3D_SRC_AUDIO; }
+    if (S->src == S3D_SRC_WIDE && s != S3D_SRC_WIDE) bicat_scope_win(0, 0);   /* the user's scope settings back */
+    S->src = s; S->have = 0; S->f0 = S->f1 = 0; WD->n = 0; t_step = icap_ticks() - 1000u;
+    if (s) { if (bicat_scope_read(SW) == -2) say("Icom's scope is off: press M.SCOPE", 4000); sw_seq = SW->seq; }
+    else bicat_scope_read(0);
+    dirty = 1;
+}
+static void radio_poll(void)
+{
+    if (!S->src) return;
+    uint32_t now = icap_ticks();
+    if (S->src == S3D_SRC_WIDE) {
+        struct bicat_cap c;
+        if (WD->n && bicat_probe(BICAT_F_SCOPE, &c) == 0 && c.cur >= BICAT_SW_REFUSED) {
+            if (c.cur == BICAT_SW_REFUSED) { say("WIDE: Icom refused the window: RADIO", 4000); set_source(S3D_SRC_RADIO); return; }
+            say(c.cur == BICAT_SW_TX ? "WIDE paused: transmitting" : "WIDE: the dial left the band", 3000);
+            WD->n = 0; t_step = now;                                         /* plan again in 1 s                   */
+        }
+        if (!WD->n) {
+            if (now - t_step < 1000u) return;
+            if (!s3d_wide_plan(WD, (uint32_t)dial_hz())) { say("WIDE: the dial is in no scope band: RADIO", 4000); set_source(S3D_SRC_RADIO); return; }
+            S->f0 = WD->lo; S->f1 = WD->hi; zero_acc(); w_request(); dirty = 1; return;
+        }
+        if (now - t_step > 3000u) w_request();                             /* no sweep of the window in 3 s: again */
+    }
+    uint32_t q = SW->seq;
+    if (q == sw_seq || (q & 1)) return;
+    sw_seq = q;
+    uint32_t *raw = WD->raw;                                               /* a stable copy (seqlock), in the heap  */
+    for (int i = 0; i < 238; i++) raw[i] = SW->raw[i];
+    int32_t cen = SW->cen_hz, half = SW->half_hz; int win = SW->win;
+    if (SW->seq != q) return;                                              /* overwritten while copying            */
+    S->dial = dial_hz();
+    if (S->src == S3D_SRC_RADIO) {
+        if (now - t_push < 100u) return;
+        t_push = now; S->f0 = cen - half; S->f1 = cen + half;
+        zero_acc(); s3d_acc(WD->acc, S->f0, S->f1, cen, half, raw); s3d_acc_levels(WD->acc, tr); s3d_push(S, tr); dirty = 1;
+        return;
+    }
+    if (!win || cen != s3d_wide_centre(WD, WD->i) || half != S3D_WHALF) return;   /* not this step's window yet  */
+    if (w_skip) { w_skip = 0; return; }                                    /* the first sweep after a move: dropped */
+    s3d_acc(WD->acc, WD->lo, WD->hi, cen, half, raw);
+    if (++WD->i >= WD->n) { s3d_acc_levels(WD->acc, tr); s3d_push(S, tr); dirty = 1; zero_acc(); WD->i = 0; }
+    if (WD->n > 1) w_request(); else t_step = now;
+}
+
 /* ---------------------------------------------------------------- input and drawing */
 static int down, long_done; static uint32_t t_down; static int down_x, down_y;
 static void tap(int x, int y)
@@ -136,7 +197,7 @@ static void tap(int x, int y)
     if (S->settings) {
         int b = s3d_btn_at(x, y);
         if (b == 0) want_mode = !S->mode;
-        else if (b == 1) say("RADIO source (Icom's sweep): v2, needs runtime RA", 4000);
+        else if (b == 1) set_source((S->src + 1) % 3);
         else if (b == 2) { S->col = (S->col + 1) % S3D_NCOL; s3d_colours(S); }
         else if (b == 3) say(cfg_save() == 0 ? "Saved to SCOPE3D.CFG" : "SD card: not saved", 3000);
         else if (b == 4) S->settings = 0;
@@ -177,7 +238,7 @@ static void service(void)                               /* input + a redraw at m
 /* ---------------------------------------------------------------- decode */
 static int poll_cb(void *arg)                           /* between candidates: audio, sweeps and the screen go on     */
 {
-    (void)arg; pump();
+    (void)arg; pump(); radio_poll();
     if (nbuf > 1) tick_capture();
     service();
     return quit || icap_should_stop() || want_mode >= 0;
@@ -229,7 +290,8 @@ ARM_FN int app_main(const struct icap_svc *svc)
 #define TAKE(n) (h + (((uint32_t)(n) + a8) & ~a8))
     uint8_t *h0 = (uint8_t *)icap_heap(), *h = h0; uint32_t hs = icap_heap_size();
     uint32_t fixed = (((uint32_t)sizeof(struct s3d_view) + a8) & ~a8) + (((uint32_t)sizeof(struct s3d_spec) + a8) & ~a8) +
-                     (((uint32_t)FTX_NZ * 4u + a8) & ~a8);
+                     (((uint32_t)FTX_NZ * 4u + a8) & ~a8) + (((uint32_t)sizeof(struct bicat_sweep) + a8) & ~a8) +
+                     (((uint32_t)sizeof(struct s3d_wide) + a8) & ~a8);
     uint32_t per = (((uint32_t)CAP_MAX * 2u + (uint32_t)(CAP_MAX / FTX_BLK + 1) * 4u) + a8) & ~a8;
     if (!h0 || hs < fixed + per) {
         char l[64], *p = ps(l, "SCOPE3D needs "); p = pu(p, (fixed + per + 1023u) / 1024u); p = ps(p, " KB of app heap, has "); p = pu(p, hs / 1024u); ps(p, " KB");
@@ -239,20 +301,30 @@ ARM_FN int app_main(const struct icap_svc *svc)
     S = (struct s3d_view *)h; h = TAKE(sizeof(struct s3d_view));
     P = (struct s3d_spec *)h; h = TAKE(sizeof(struct s3d_spec));
     W->z = (int16_t *)h; h = TAKE(FTX_NZ * 4u);
+    SW = (struct bicat_sweep *)h; h = TAKE(sizeof(struct bicat_sweep));
+    WD = (struct s3d_wide *)h; h = TAKE(sizeof(struct s3d_wide));
     nbuf = hs >= fixed + 2u * per ? 2 : 1;
     for (int b = 0; b < nbuf; b++) { BB[b] = h; h += per; }
     S->depth_i = 1; S->tilt = 1;
     cfg_load();
     s3d_view_setup(S); s3d_spec_init(P); rx_setup();
+    {   struct bicat_cap c;                                                  /* v2 sources: what this runtime offers */
+        if (BICAT_HAS(scope_read) && bicat_probe(BICAT_F_SCOPE, &c) == 0) {
+            src_ok |= 1 << S3D_SRC_RADIO;
+            if ((c.value & BICAT_SCOPE_WIN) && BICAT_HAS(scope_win)) src_ok |= 1 << S3D_SRC_WIDE;
+        }
+        set_source(cfg_src); }
     { char l[48], *p = ps(l, "heap "); p = pu(p, (uint32_t)(h - h0) / 1024u); p = ps(p, " KB, period buffers "); pu(p, (uint32_t)nbuf); icap_set_line(1, l); }
     bicat_scope_panel(1);                                                    /* stay shown under Icom's scope       */
     while (!quit && !icap_should_stop()) {
         if (want_mode >= 0) { S->mode = want_mode; want_mode = -1; rx_setup(); dirty = 1; }
-        tick_capture(); pump();
+        tick_capture(); pump(); radio_poll();
         for (int b = 0; b < nbuf; b++) if (ready[b] && want_mode < 0) { decode(b); tick_capture(); }
         service();
         icap_sleep_ms(10);
     }
+    if (S->src == S3D_SRC_WIDE) bicat_scope_win(0, 0);                   /* (B-ICAT also does it at app end)     */
+    bicat_scope_read(0);
     bicat_scope_panel(0);
     bicat_gfx_close();
     return 0;

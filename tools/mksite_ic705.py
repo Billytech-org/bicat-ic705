@@ -82,15 +82,36 @@ APPS = [
     ('pocsag', 'POCSAG', 'receive', ['POCSAG.APP', 'POCSAG.BIC'], 'pocsag', False, False),
     ('acars', 'ACARS', 'receive', ['ACARS.APP', 'ACARS.BIC'], 'acars', False, False),
     ('freedv', 'FreeDV', 'voice', ['FREEDV.APP'], 'freedv', False, False),
-    # FRANKEN-Verter 2 (owner 2026-12-18): no AMBE+2 (VOXIMBE.MOD = IMBE + Codec 2), transmit behind tx=1
+    # FRANKEN-Verter 2 (owner 2026-12-18): VOXIMBE.MOD = IMBE + Codec 2, transmit behind tx=1. AMBE+2 voice only with a
+    # decoder module the user brings (owner 2026-12-25): no AMBE2RX.MOD is ever in this list (private_vocoder STOPs)
     ('franken', 'FRANKEN-Verter', 'voice', ['FRANKEN.APP', 'FRANKEN.BIC', 'VOXIMBE.MOD', 'FRNK.CFG', 'FRANKLOG.BIC', 'FRNK.BIC', 'FRNKCC.BIN',
                                             'DMR.BIC', 'P25.BIC', 'NXDN.BIC', 'YSF.BIC', 'M17.BIC', 'DSTAR.BIC'], 'franken', False, False),
     ('sysmon', 'SYSMON', 'tools', ['SYSMON.APP', 'SYSMON.BIC'], 'sysmon', True, False),
-    ('nixie', 'NIXIE clock', 'tools', ['NIXIE.APP', 'NIXIE.BIC', 'NIXWORLD.BIC'], 'nixie', True, False),
+    ('nixie', 'NIXIE clock', 'tools', ['NIXIE.APP', 'NIXIE.BIC', 'NIXWORLD.BIC', 'NIXTZ.BIN'], 'nixie', True, False),
     # 2026-12-24 (work/f8-dtmfpota): not ticked by default - DTMF is clear text on the air (the page and the manual say
     # so); POTA needs the full screen (t2exec=1). DTMF.CFG is the wizard's (cfgschema), DTMF.TXT the starter code list.
     ('dtmf', 'DTMF automation', 'tools', ['DTMF.APP', 'DTMF.BIC', 'DTMF.TXT'], 'dtmf', False, False),
-    ('pota', 'POTA log', 'tools', ['POTA.APP', 'POTA.BIC'], 'pota', False, False),
+    ('pota', 'POTA/SOTA log', 'tools', ['POTA.APP', 'POTA.BIC'], 'pota', False, False),
+    # 2026-12-25 (work/w1log): full screen (t2exec=1); CONTEST.CFG / DXCLUS.CFG are the wizard's (cfgschema)
+    ('contest', 'CONTEST log', 'tools', ['CONTEST.APP', 'CONTEST.BIC'], 'contest', False, False),
+    ('dxclus', 'DX cluster', 'tools', ['DXCLUS.APP', 'DXCLUS.BIC'], 'dxclus', False, False),
+    # 2026-12-25 (work/bfgap, G45): weather over plain HTTP; not ticked by default, and off until turned on in the app
+    # (WX.CFG on=0: the wizard's, cfgschema). Open-Meteo credit in CREDITS.
+    ('wx', 'WX weather + propagation', 'tools', ['WX.APP', 'WX.BIC'], 'wx', False, False),
+    # 2026-12-25 (work/bfgap, G56): EiBi broadcast list; SWLIST.BIN is made by tools/mkswlist.py (not shipped by the site)
+    ('swlist', 'SWLIST broadcast list', 'receive', ['SWLIST.APP', 'SWLIST.BIC'], 'swlist', False, False),   # PROP map: NIXIE's NIXWORLD.BIC (NIXIE is ticked by default)
+    # 2026-12-25 (work/hotspot): M17 reflector listener over Wi-Fi, never RF; needs a runtime with API 34 (release RA).
+    # Not ticked by default (it needs the reflector's address); HOTSPOT.CFG is the wizard's (cfgschema).
+    ('hotspot', 'HOTSPOT (M17 reflector, listen)', 'voice', ['HOTSPOT.APP', 'HOTSPOT.BIC'], 'hotspot', False, False),
+    # 2026-12-25 (work/billyspot): BillySpot, the multi-mode hotspot and bridge; needs API 34 (release RA). Not ticked by
+    # default (it needs a network address); BILLYSPT.CFG / BILLYSPT.KEY are the wizard's (cfgschema): 705 only by default.
+    ('billyspot', 'BillySpot (DMR / YSF / P25 / NXDN / M17 hotspot)', 'voice', ['BILLYSPT.APP', 'BILLYSPT.BIC'], 'billyspot', False, False),
+    # 2026-12-25 (work/w1rx, wave 1 receive apps): not ticked by default. SAT ships no element sets (TLE.TXT is the
+    # user's: CelesTrak); SCOUT and SAT tune the receiver (tune capability); MORSE is speaker only.
+    ('sat', 'SAT passes', 'receive', ['SAT.APP', 'SAT.BIC'], 'sat', False, False),
+    ('fox', 'FOX hunting', 'receive', ['FOX.APP', 'FOX.BIC'], 'fox', False, False),
+    ('scout', 'SCOUT band watch', 'weak', ['SCOUT.APP', 'SCOUT.BIC'], 'scout', False, False),
+    ('morse', 'MORSE trainer', 'tools', ['MORSE.APP', 'MORSE.BIC'], 'morse', False, False),
 ]
 # Apps from outside the own-code release (owner 2026-12-18: "include the BillyBEAST as an option"). Built here from
 # main's committed tree (git archive HEAD, never uncommitted work) with their own licence shown on the page.
@@ -111,12 +132,20 @@ EXTRA_ROLES = {
     'NAV.OVL': 'BillyBEAST-NAV route planner and place search, loaded by BEAST.APP when you plan a route or search',
 }
 LICENCE = {'beast': 'MIT'}
-CREDITS = {'beast': [
+CREDITS = {'wx': [['Weather data by Open-Meteo.com, CC BY 4.0 (free API for non-commercial use; WX.CFG url= for a paid plan)', 'https://open-meteo.com/'],
+                  ['Solar numbers: NOAA Space Weather Prediction Center, wwv.txt (US Government work, public domain)', 'https://www.swpc.noaa.gov/'],
+                  ['World map NIXWORLD.BIC: Natural Earth 1:110m (public domain)', 'https://www.naturalearthdata.com/']],
+           'swlist': [['Broadcast schedule: EiBi (Eike Bierwirth), free to download, use, copy and distribute', 'http://www.eibispace.de/']],
+           'beast': [
     ['aprs.fi APRS symbol set by Heikki Hannikainen OH7LZB (SYMAPRS.PAK; sources and terms in SYMAPRS.TXT)', 'https://github.com/hessu/aprs-symbols'],
     ['APRS device identification list by OH7LZB / aprs.fi, CC BY-SA 2.0 (BEASTDEV.TXT)', 'https://github.com/aprsorg/aprs-deviceid']]}
 # apps that need BICAT.CFG t2exec=1 (module region) for the part named; the page warns when one is ticked and t2exec is off
 NEEDS_T2 = {'franken': 'voice (VOXIMBE.MOD)', 'scope3d': 'its decoder heap: without it SCOPE3D only says "needs t2exec=1"', 'beast': 'its full screen: without it BillyBEAST does not open',
-            'pota': 'its full screen: without it POTA does not open'}
+            'pota': 'its full screen: without it POTA does not open',
+            'contest': 'its full screen: without it CONTEST does not open', 'dxclus': 'its full screen: without it DXCLUS does not open',
+            'wx': 'its full screen: without it WX does not open', 'swlist': 'its full screen: without it SWLIST does not open',
+            'fox': 'its full view (without it FOX runs on the half panel)', 'scout': 'its FT8 decoder heap (without it activity only)',
+            'morse': 'its full screen: without it MORSE does not open', 'sat': 'its full view (without it SAT runs on the half panel)'}
 APRSFI = '<work>/research_thirdparty/aprs_symbols/hessu'
 TC = '<work>/tools/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin'
 
@@ -280,6 +309,14 @@ def run_gate(dat, card, app):
     return {'result': m.group(1), 'runs': runs, 'tool': 'tools/gate_randomram.sh'}
 
 
+def vocoder_stop(files):
+    """STOP when a card file {name: bytes} is the owner's private AMBE+2 module or carries mbelib
+    (publish_scan.private_vocoder). FRANKEN.APP names AMBE2RX.MOD for its bring-your-own slot: that passes."""
+    for n, d in sorted(files.items()):
+        why = publish_scan.private_vocoder(n, d)
+        if why: sys.exit(f'STOP: {n}: {"; ".join(why)} (the private AMBE+2 module is never on the site)')
+
+
 def scan_private(path, private, deny=()):
     """STOP on a built-in private string, an IPv4 address (not loopback / any / broadcast), an item of the owner's
     private list or an entry of the private deny list [(regex, label)] (both named by number, never printed)"""
@@ -334,6 +371,7 @@ def main():
         cfiles = {n[len('IC-705/Apps/'):]: z.read(n) for n in z.namelist() if not n.endswith('/')}
     for n, d in cfiles.items():
         if n in man and man[n]['size'] != len(d): sys.exit(f'{n}: zip size {len(d)} != MANIFEST {man[n]["size"]}')
+    vocoder_stop(cfiles)                              # the owner's private AMBE+2 module never reaches the site
     for n, d in build_beast(work).items():            # outside the release: own licence, not in its MANIFEST
         if n in cfiles: sys.exit(f'{n}: in the release and in EXTRA_APPS')
         cfiles[n] = d; man[n] = {'size': len(d), 'role': EXTRA_ROLES[n]}

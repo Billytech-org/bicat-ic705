@@ -30,9 +30,18 @@ FILES = {
     'IMBE.MOD':    (A('vocoder', 'IMBE.MOD'), 'fallback: IMBE combined codec'),
     'NIXIE.APP':   (A('nixie', 'NIXIE.APP'), 'app: nixie tube clock with the gray-line world map (MAP face)'),
     'NIXWORLD.BIC': (A('nixie', 'NIXWORLD.BIC'), 'NIXIE MAP world map, 480 x 240 (tools/mkworld.py, Natural Earth 1:110m, public domain)'),
+    'NIXTZ.BIN':   (A('nixie', 'NIXTZ.BIN'), 'NIXIE local time zones, 0.25 degree (tools/mktz.py, Natural Earth + IANA tz, public domain)'),
     'SCOPE3D.APP': (A('scope3d', 'SCOPE3D.APP'), 'RX app: 3D band scope of the receive audio, FT8 / FT4 call signs over their signals (t2exec=1)'),
     'DTMF.APP':    (A('dtmf', 'DTMF.APP'), 'RX app: DTMF automation (* PIN CODE # -> HTTP webhook; clear text on air: lights / pings only)'),
-    'POTA.APP':    (A('pota', 'POTA.APP'), 'app: Parks on the Air log (activator / hunter, ADIF per park and UTC day; full screen)'),
+    'POTA.APP':    (A('pota', 'POTA.APP'), 'app: Parks and Summits on the Air log (POTA/SOTA: activator / hunter / chaser, ADIF per park or summit and UTC day; full screen)'),
+    'CONTEST.APP': (A('contest', 'CONTEST.APP'), 'app: contest log (Field Day, serial, state, zone, grid; dupes, score, rate; Cabrillo 3.0 + ADIF; full screen)'),
+    'DXCLUS.APP':  (A('dxclus', 'DXCLUS.APP'), 'app: DX cluster client over Wi-Fi (spots by band / mode, a touch tunes; sends no spots; full screen)'),
+    'WX.APP':      (A('wx', 'WX.APP'), 'app: weather now + 6 hours over Wi-Fi, plain HTTP (Open-Meteo by default; off until turned on; full screen)'),   # work/bfgap G45
+    'SWLIST.APP':  (A('swlist', 'SWLIST.APP'), 'app: shortwave broadcasts on the air now from EiBi (SWLIST.BIN: tools/mkswlist.py), touch tunes AM; full screen'),   # work/bfgap G56
+    'SAT.APP':     (A('sat', 'SAT.APP'), 'RX app: satellite passes and Doppler from TLE.TXT (yours: no element sets ship), TRACK tunes the RX'),
+    'FOX.APP':     (A('fox', 'FOX.APP'), 'RX app: fox hunting - S-meter chart, MARK / SWEEP bearings, crossings (full screen)'),
+    'SCOUT.APP':   (A('scout', 'SCOUT.APP'), 'RX app: band watch - hops a band list, S-meter / audio activity, FT8 decodes (t2exec=1)'),
+    'MORSE.APP':   (A('morse', 'MORSE.APP'), 'app: Morse trainer - Koch, Farnsworth, copy score; speaker only, never transmits (full screen)'),
     'SSTV.APP':    (A('sstv', 'SSTV.APP'), 'SSTV: receive + send in 9 modes (Martin, Scottie, Robot 36, PD); cards SSTV1..5.BMP'),
     'HELL.APP':    (A('hell', 'HELL.APP'), 'TX app: Feld-Hellschreiber (TXMEM.TXT, keyboard)'),
     'NAVTEX.APP':  (A('navtex', 'NAVTEX.APP'), 'RX app: NAVTEX / SITOR-B maritime safety messages'),
@@ -82,24 +91,32 @@ FILES = {
     'JT4.APP':     (A('jt4pi4', 'JT4.APP'), 'JT4 A-G (own code, apps/jt4pi4): decoder panel + QSO automation (AUTOSET); owner switch 2026-12-08'),
     'PI4.APP':     (A('jt4pi4', 'PI4.APP'), 'PI4 beacon RX / TX (own code, apps/jt4pi4); owner switch 2026-12-10'),
     'MAIL.APP':    (A('mail', 'MAIL.APP'), 'MAIL: packet BBS mailbox + Winlink over telnet (full screen; connect out needs tx=1)'),
+    'HOTSPOT.APP': (A('hotspot', 'HOTSPOT.APP'), 'HOTSPOT: M17 reflector listener over Wi-Fi (needs B-ICAT API 34; never transmits on RF)'),
+    # BillySpot (work/billyspot, 2026-12-25)
+    'BILLYSPT.APP': (A('billyspot', 'BILLYSPT.APP'), 'BillySpot: DMR / YSF / P25 / NXDN / M17 hotspot and bridge over Wi-Fi (API 34; 705 only = never transmits, the default)'),
     'WSPR.APP':    (A('wspr', 'WSPR.APP'), 'WSPR-2 RX + beacon (own code, apps/wspr; RX 16/16 + TX round trip, TX campaign 2026-12-11); owner switch 2026-12-11'),
 }
 PROFILES = {
     'minimal': ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD'],
-    'full':    ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD', 'AMBE2.MOD', 'IMBE.MOD', 'NIXIE.APP', 'NIXWORLD.BIC',
+    'full':    ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD', 'AMBE2.MOD', 'IMBE.MOD', 'NIXIE.APP', 'NIXWORLD.BIC', 'NIXTZ.BIN',
                 'AUDMON.APP', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'BBIT.APP', 'NAVTEX.APP', 'FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC', 'Q65.APP', 'FREEDV.APP', 'SCOPE3D.APP',
-                'DTMF.APP', 'POTA.APP'],
+                'DTMF.APP', 'POTA.APP', 'CONTEST.APP', 'DXCLUS.APP', 'WX.APP', 'SWLIST.APP',
+                'HOTSPOT.APP', 'SAT.APP', 'FOX.APP', 'SCOUT.APP', 'MORSE.APP',
+                'BILLYSPT.APP'],   # BillySpot (work/billyspot)
 }
-PROFILES['digi'] = ['LAUNCH.APP', 'BBIT.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'NIXIE.APP', 'NIXWORLD.BIC', 'AUDMON.APP']
+PROFILES['digi'] = ['LAUNCH.APP', 'BBIT.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'NIXIE.APP', 'NIXWORLD.BIC', 'NIXTZ.BIN', 'AUDMON.APP']
 PROFILES['cwlab'] = ['CWDX.APP', 'CWDXSET.APP', 'CWMF.APP', 'CWFIT.APP', 'CWSKIM.APP', 'CWBAYES.APP', 'CWNN.APP', 'CWNN.BIN']
 # public: what a public release carries (owner decisions 2026-12-04, docs/PUBLIC_RELEASE_PLAN.md): no FRANKEN / vocoder
 # modules (source only, the user builds them), no utilities except SYSMON (no AUDMON, no CW lab engines, no bench apps).
-PROFILES['public'] = ['LAUNCH.APP', 'NIXIE.APP', 'NIXWORLD.BIC', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP',
+PROFILES['public'] = ['LAUNCH.APP', 'NIXIE.APP', 'NIXWORLD.BIC', 'NIXTZ.BIN', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP',
                       'SSTV.APP', 'HELL.APP', 'BBIT.APP', 'NAVTEX.APP', 'FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC',
-                      'Q65.APP', 'FREEDV.APP', 'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'CWDX.APP', 'CWDXSET.APP', 'CWNN.BIN', 'SCOPE3D.APP', 'DTMF.APP', 'POTA.APP']
+                      'Q65.APP', 'FREEDV.APP', 'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'CWDX.APP', 'CWDXSET.APP', 'CWNN.BIN', 'SCOPE3D.APP', 'DTMF.APP', 'POTA.APP', 'HOTSPOT.APP',
+                      'SAT.APP', 'FOX.APP', 'SCOUT.APP', 'MORSE.APP', 'CONTEST.APP', 'DXCLUS.APP', 'WX.APP', 'SWLIST.APP',
+                      'BILLYSPT.APP']   # BillySpot (work/billyspot)
 # owner: the owner's own radio - everything that works on it (full + BillyBEAST + the CW decoders), no bench tests
 PROFILES['owner'] = PROFILES['full'] + ['FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC', 'Q65.APP', 'FREEDV.APP', 'NAVTEX.APP',
-                                        'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT', 'MAIL.APP'] + PROFILES['cwlab']
+                                        'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT', 'MAIL.APP', 'HOTSPOT.APP',
+                                        'BILLYSPT.APP'] + PROFILES['cwlab']   # BillySpot (work/billyspot)
 PROFILES['owner'] = list(dict.fromkeys(PROFILES['owner']))
 for _p in ('full', 'public', 'owner'):                     # BACKUP.APP: every card gets the backup tool (2026-12-06)
     PROFILES[_p].append('BACKUP.APP')
@@ -174,7 +191,8 @@ def write_cfgs(apps, names, a):
     """the settings and data files of the card (BICAT.CFG, FRNK.CFG, JT4.CFG, TXMEM.TXT, BEAST.CFG); their MANIFEST rows"""
     prof, rows = card_profile(a), []
     try:
-        cfg = {f: cfgwrite.render(prof, f) for f in ('BICAT.CFG', 'BEAST.CFG', 'DTMF.CFG')}
+        cfg = {f: cfgwrite.render(prof, f) for f in ('BICAT.CFG', 'BEAST.CFG', 'DTMF.CFG', 'CONTEST.CFG', 'DXCLUS.CFG', 'HOTSPOT.CFG', 'WX.CFG',
+                                                      'BILLYSPT.CFG')}   # BILLYSPT.CFG: BillySpot (work/billyspot)
     except cfgwrite.CfgError as e:
         sys.exit(f'mkcard: {e}')
     with open(os.path.join(apps, 'BICAT.CFG'), 'wb') as f: f.write(cfg['BICAT.CFG'])
@@ -199,6 +217,25 @@ def write_cfgs(apps, names, a):
         if not os.path.exists(os.path.join(apps, 'DTMF.TXT')):
             with open(os.path.join(apps, 'DTMF.TXT'), 'w', newline='\r\n') as f: f.write(DTMF_STARTER)
         rows += [('DTMF.CFG', 'DTMF rules (wrong PINs, lock, gaps, timeout)'), ('DTMF.TXT', 'DTMF codes (starter: every example commented out; no DTMF.KEY = disabled)')]
+    if 'HOTSPOT.APP' in names and not os.path.exists(os.path.join(apps, 'HOTSPOT.CFG')):   # call from mycall; no reflector set
+        with open(os.path.join(apps, 'HOTSPOT.CFG'), 'wb') as f: f.write(cfg['HOTSPOT.CFG'])
+        rows.append(('HOTSPOT.CFG', 'HOTSPOT settings (your call from BICAT.CFG mycall=; set the reflector in SETUP)'))
+    # ---- BillySpot (work/billyspot): the wizard's start values (705 only, every limit on); no BILLYSPT.KEY (yours to write)
+    if 'BILLYSPT.APP' in names and not os.path.exists(os.path.join(apps, 'BILLYSPT.CFG')):
+        with open(os.path.join(apps, 'BILLYSPT.CFG'), 'wb') as f: f.write(cfg['BILLYSPT.CFG'])
+        rows.append(('BILLYSPT.CFG', 'BillySpot settings (705 only: never transmits; set the network and the hotspot frequency in SETUP)'))
+    for app, f, what in (('CONTEST.APP', 'CONTEST.CFG', 'CONTEST settings (kind, your exchange, Cabrillo header values)'),
+                         ('DXCLUS.APP', 'DXCLUS.CFG', 'DX cluster settings (node empty: type it in SETUP)'),   # 2026-12-25 w1log
+                         ('WX.APP', 'WX.CFG', 'WX settings (off until TURN ON; position rounded to 0.1 degree)')):   # work/bfgap G45
+        if app in names:
+            if not os.path.exists(os.path.join(apps, f)):
+                with open(os.path.join(apps, f), 'wb') as fp: fp.write(cfg[f])
+            rows.append((f, what))
+    # SWLIST (work/bfgap G56): the season's schedule when it was built (tools/mkswlist.py; EiBi allows copying)
+    swl = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'apps', 'swlist', 'SWLIST.BIN')
+    if 'SWLIST.APP' in names and os.path.exists(swl) and not os.path.exists(os.path.join(apps, 'SWLIST.BIN')):
+        shutil.copyfile(swl, os.path.join(apps, 'SWLIST.BIN'))
+        rows.append(('SWLIST.BIN', 'SWLIST schedule (EiBi, eibispace.de; free to copy and distribute; tools/mkswlist.py)'))
     rows.append(('FRNK.CFG', 'FRANKEN settings' + (' (given)' if a.frnk else ' (starter: set call / IDs in SETUP)')))
     return rows
 

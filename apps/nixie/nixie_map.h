@@ -24,6 +24,7 @@ struct nx_face {
     int32_t now; int hours;              /* UTC minutes from 2000; dots of the last hours                     */
     uint8_t cls_mask;                    /* 1 << NX_C_*: the classes shown                                   */
     int own; double own_lat, own_lon;    /* own station                                                      */
+    int moon; double moon_lat, moon_lon; /* the sub-lunar point (HAM face, v0.4)                              */
     int sel;                             /* touched dot (index in dot[]) or -1                               */
     const char *t_utc, *t_line1, *t_line2;   /* top band: big UTC, two small lines at the right              */
     const char *t_hint;                  /* bottom band, right                                               */
@@ -34,6 +35,11 @@ int nx_dot_xy(const struct nx_face *f, int i, int *x, int *y);
 int nx_dot_at(const struct nx_face *f, int x, int y, int r);
 /* draw map rows [r0, r1) and everything over them (dots, markers, bands, text, the selection box) */
 void nx_map_draw(struct gfx_surf *s, const struct nx_face *f, int r0, int r1);
+/* the HAM face's half-size map (v0.4): 240 x 120 at x0, y0 (every second pixel of every second row), the same
+ * shading, the Sun, the Moon, the own station and the dots; no bands, no text */
+#define NX_MINI_W 240
+#define NX_MINI_H 120
+void nx_map_mini(struct gfx_surf *s, int x0, int y0, const struct nx_face *f);
 /* number of dots shown */
 int nx_dots_shown(const struct nx_face *f);
 extern const uint32_t nx_cls_rgb[NX_NCLS];

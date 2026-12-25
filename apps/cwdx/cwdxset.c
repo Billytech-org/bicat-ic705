@@ -3,12 +3,12 @@
  *
  * CWDXSET: the CWDX settings form (full screen, B-ICAT's form). Started by CWDX's SET button; SAVE writes CWDX.CFG
  * (lines of the file it does not know are kept), EXIT starts CWDX again. The last line, ABOUT, shows the ABOUT
- * screen. Keys: lo hi det sql maxch eng tag pitch spots (docs/manual, chapter "CW Decoders"). */
+ * screen. Keys: lo hi det sql maxch eng tag pitch spots alert scp trust pile (docs/manual, chapter "CW: CWDX"). */
 #include "bicat.h"
 #include "gfx.h"
 #include "../common/about.h"
 
-#define VERSION "1.0"
+#define VERSION "1.1"
 struct sk { const char *key, *label; uint8_t kind, max; const char *opts, *def; };
 static const struct sk SK[] = {
     { 0, "DECODE WINDOW  (audio, Hz)", BICAT_FK_HEAD, 0, 0, 0 },
@@ -25,6 +25,11 @@ static const struct sk SK[] = {
     { "pitch", "CW pitch (Hz, empty: radio)", BICAT_FK_NUM, 4, 0, "" },
     { 0, "SPOTS", BICAT_FK_HEAD, 0, 0, 0 },
     { "spots", "CQ / TEST to SPOTS.TXT", BICAT_FK_OPT, 1, "Off|On", "1" },
+    { 0, "CALLS AND PILE-UPS", BICAT_FK_HEAD, 0, 0, 0 },
+    { "alert", "DX alert: the call", BICAT_FK_TEXT, 10, 0, "" },
+    { "scp", "Call list MASTER.SCP", BICAT_FK_OPT, 1, "Off|On", "1" },
+    { "trust", "Hide lanes of noise", BICAT_FK_OPT, 1, "Off|On", "1" },
+    { "pile", "Pile-up line (PILE)", BICAT_FK_OPT, 1, "Off|On", "0" },
     { 0, "ABOUT", BICAT_FK_HEAD, 0, 0, 0 },
     { "", "About CWDX (touch)", BICAT_FK_OPT, 1, "-|-", "0" },
 };
@@ -110,7 +115,7 @@ int app_main(const struct icap_svc *svc)
             static const char *const L[] = { "Settings of CWDX, the multi-signal", "CW decoder: decode window, finding",
                                              "threshold, squelch, signals at once,", "second decoder, tags, CW pitch, spots.",
                                              "SAVE writes CWDX.CFG; EXIT: CWDX." };
-            about_show(&s, "CWDXSET", VERSION, "cwdx", L, 5);
+            about_show(&s, "CWDXSET", VERSION, "cwdx", L, 6);
             f.redraw = 1;
         }
         if (r == BICAT_FORM_SAVE) { if (cfg_put() == 0) f.status = "saved: CWDX.CFG"; else { f.status = "SD card: not saved"; f.dirty = 1; } }

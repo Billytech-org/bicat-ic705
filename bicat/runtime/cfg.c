@@ -13,6 +13,14 @@
  *                      REF sets its height (default), 0 = Icom's REF only
  *   region=jp          705J140 only: band plan jp (Japan, default), us (USA), eu (Europe); applied once per start
  *                      (region.c). 705E140 ignores it.
+ * API 35 (runtime release RB, docs/RUNTIME_RB.md 4); a key left out of the file takes its default at every read:
+ *   txboot=keep        off = transmit is off after every power-on whatever tx= says (the file is not changed); SETTINGS
+ *                      > SAVE (a reload from LAUNCH.APP) arms it for this session. keep (default) = tx= as written
+ *   txpwr=100          ceiling, % of Icom's RF POWER setting of the band: above it every app transmission is refused
+ *                      (gate 18; B-ICAT never changes RF POWER). 100 = no ceiling
+ *   txidle=0           minutes: program keying (not the operator's own PTT keying) is refused when nobody touched the
+ *                      radio, pressed a key or the PTT for that long (gate 19). 0 = off (default)
+ *   miclisten=0        1 = apps may use mic listen (miclisten.c; experimental until the radio check MC1)
  * Unknown keys are ignored; a missing file changes nothing. */
 #include <stdint.h>
 #include "bicat_ctl.h"
@@ -33,6 +41,8 @@ int bicat_cfg_load(struct bicat_ctl *c)
     sd_close(fh);
     if (n <= 0) return -3;
     buf[n] = 0;
+    int txv = -1;                                                       /* tx= of this file (applied at the end)   */
+    c->tx_boot_off = 0; c->tx_pwr = 100; c->tx_idle_min = 0; c->mic_cfg = 0;   /* API 35 keys: defaults        */
     for (char *l = buf; *l; ) {
         char *e = l; while (*e && *e != '\n' && *e != '\r') e++;
         char save = *e; *e = 0;
@@ -43,7 +53,11 @@ int bicat_cfg_load(struct bicat_ctl *c)
                 c->app_req[i] = 0;
             } else if (eq(l, "overlay=", 8)) c->ov_req = num(l + 8) ? 1 : 0;
             else if (eq(l, "t2exec=", 7)) c->mod_t2exec = num(l + 7) ? 1 : 0;   /* dev: module region in tier 2 */
-            else if (eq(l, "tx=", 3)) c->tx_armed = num(l + 3) ? 1 : 0;
+            else if (eq(l, "tx=", 3)) txv = num(l + 3) ? 1 : 0;
+            else if (eq(l, "txboot=", 7)) c->tx_boot_off = eq(l + 7, "off", 3);   /* API 35: off / keep          */
+            else if (eq(l, "txpwr=", 6)) { uint32_t p = num(l + 6); if (p >= 1 && p <= 100) c->tx_pwr = (uint8_t)p; }
+            else if (eq(l, "txidle=", 7)) { uint32_t t = num(l + 7); if (t <= 600) c->tx_idle_min = (uint16_t)t; }
+            else if (eq(l, "miclisten=", 10)) c->mic_cfg = num(l + 10) == 1;
             else if (eq(l, "txgain=", 7)) { uint32_t g = num(l + 7); if (g >= 1 && g <= 100) c->tx_gain = g * 32767u / 100u; }
             else if (eq(l, "txmax=", 6)) { uint32_t m = num(l + 6); if (m >= 5 && m <= 600) c->tx_max_s = m; }
             else if (eq(l, "mycall=", 7)) bicat_digi_cfg("m", l + 7);        /* @MYCALL / @MYLOC for ICAP decoders */
@@ -70,5 +84,7 @@ int bicat_cfg_load(struct bicat_ctl *c)
         *e = save;
         l = *e ? e + 1 : e;
     }
+    /* tx=: txboot=off never arms at power-on; afterwards only SETTINGS > SAVE (cfg_src 2) arms, any reload may disarm */
+    if (txv >= 0) c->tx_armed = txv && (!c->tx_boot_off || c->cfg_src == 2 || c->tx_armed) ? 1u : 0u;
     return 0;
 }

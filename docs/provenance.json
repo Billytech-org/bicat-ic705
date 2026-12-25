@@ -159,7 +159,8 @@
    "note": "BM_MINFRAME knob 2026-12-24 (default 18: BEAST.APP unchanged byte for byte; MAIL sets 17)",
    "linked_into": [
     "BEAST",
-    "MAIL"
+    "MAIL",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -174,7 +175,8 @@
    "evidence": "Text fields point into the frame (keep it while using the result) except the copied calls / names.",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -190,7 +192,8 @@
    "note": "",
    "linked_into": [
     "BEAST",
-    "MAIL"
+    "MAIL",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -205,7 +208,8 @@
    "evidence": "SPDX-License-Identifier: MIT */",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -220,7 +224,8 @@
    "evidence": "beasthist.h - BillyBEAST station history on the card (owner's request 2026-12-03: \"keep everything heard; the map",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -235,7 +240,8 @@
    "evidence": "SPDX-License-Identifier: MIT */",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -250,7 +256,8 @@
    "evidence": "SPDX-License-Identifier: MIT */",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -265,7 +272,8 @@
    "evidence": "beastx.h - BillyBEAST APRS extras (docs/APRS_FEATURE_COMPARISON.md, items 1-7, 9, 10; 2026-12-03):",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -332,7 +340,8 @@
    "evidence": "SPDX-License-Identifier: MIT */",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -399,7 +408,8 @@
    "evidence": "SPDX-License-Identifier: MIT */",
    "note": "",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -801,7 +811,7 @@
   },
   {
    "path": "apps/common/autoseq.h",
-   "lines": 800,
+   "lines": 808,
    "kind": "source",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -860,7 +870,8 @@
    "evidence": "inflate.h - our own freestanding raw DEFLATE decoder (RFC 1951), streaming, small.",
    "note": "method of Mark Adler's puff, \"written fresh here\"",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -1172,24 +1183,24 @@
    "lines": 38,
    "kind": "build/tool",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
   {
    "path": "apps/cwdx/cwdx.c",
-   "lines": 472,
+   "lines": 571,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "GPL-3.0 label inherited from B-Bit (includes ../bbit/dsp.h, modem_cw.h); no third-party code found",
+   "note": "GPL-3.0 label inherited from B-Bit (includes ../bbit/dsp.h, modem_cw.h); no third-party code found; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "CWDX"
    ],
@@ -1197,14 +1208,14 @@
   },
   {
    "path": "apps/cwdx/cwdxset.c",
-   "lines": 123,
+   "lines": 128,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "CWDXSET"
    ],
@@ -1212,14 +1223,14 @@
   },
   {
    "path": "apps/cwdx/test/run.sh",
-   "lines": 14,
+   "lines": 29,
    "kind": "test/host",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander (no notice in file)",
    "upstream": "",
    "evidence": "CWDX decoder host tests: 5 CW signals (12-40 WPM, 600-2200 Hz, -3..+3 dB relative) + white noise.",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -1599,11 +1610,11 @@
    "lines": 317,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT4"
    ],
@@ -1655,11 +1666,11 @@
    "lines": 261,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "JS8 0.2 own (docs/rewrite/js8.md)",
-   "note": "GPL label (built with the derived js8.h / js8tab.h); no third-party code found",
+   "note": "GPL label (built with the derived js8.h / js8tab.h); no third-party code found; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "JS8"
    ],
@@ -1680,7 +1691,7 @@
   },
   {
    "path": "apps/launch/launch.c",
-   "lines": 707,
+   "lines": 713,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
@@ -1698,11 +1709,11 @@
    "lines": 17,
    "kind": "build/tool",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander (no notice in file)",
    "upstream": "",
    "evidence": "Build NAVTEX.APP (B-ICAT NAVTEX / SITOR-B receiver). Big stack so the full screen can open.",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -1711,11 +1722,11 @@
    "lines": 115,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander (no notice in file)",
    "upstream": "",
    "evidence": "rewritten 2026-12-04 (NAVTEX 0.2, own receiver), docs/rewrite/navtex.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "NAVTEX"
    ],
@@ -1889,13 +1900,13 @@
   },
   {
    "path": "apps/pota/pota.c",
-   "lines": 345,
+   "lines": 369,
    "kind": "source",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander",
    "upstream": "",
-   "evidence": "own code 2026-12-24: POTA.APP. Sources: ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app). No park list shipped (owner decision D15)",
+   "evidence": "own code 2026-12-24: POTA.APP. Sources: ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app). No park list shipped (owner decision D15); SOTA 2026-12-25 (work/w1log): SOTA General Rules (sota.org.uk: summit reference form, 4 QSOs with different stations, chaser once per summit and UTC day); ADIF 3.1.4 SOTA_REF / MY_SOTA_REF. No summit list shipped",
    "note": "",
    "linked_into": [
     "POTA"
@@ -1904,13 +1915,13 @@
   },
   {
    "path": "apps/pota/potalog.h",
-   "lines": 540,
+   "lines": 621,
    "kind": "source",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander",
    "upstream": "",
-   "evidence": "own code 2026-12-24: POTA log, dupes, counter, FT pick-up, export. Sources: ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app)",
+   "evidence": "own code 2026-12-24: POTA log, dupes, counter, FT pick-up, export. Sources: ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app); SOTA 2026-12-25 (work/w1log): SOTA General Rules (sota.org.uk: summit reference form, 4 QSOs with different stations, chaser once per summit and UTC day); ADIF 3.1.4 SOTA_REF / MY_SOTA_REF. No summit list shipped",
    "note": "",
    "linked_into": [
     "POTA"
@@ -1919,7 +1930,7 @@
   },
   {
    "path": "apps/pota/test/adif_check.py",
-   "lines": 125,
+   "lines": 150,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -1932,7 +1943,7 @@
   },
   {
    "path": "apps/pota/test/run_tests.sh",
-   "lines": 11,
+   "lines": 12,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -1945,13 +1956,13 @@
   },
   {
    "path": "apps/pota/test/t_pota.c",
-   "lines": 355,
+   "lines": 458,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander",
    "upstream": "",
-   "evidence": "own host test 2026-12-24 (ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app))",
+   "evidence": "own host test 2026-12-24 (ADIF 3.1.4 (adif.org: ADI format, Band / Mode enumerations, MY_SIG / SIG / POTA_REF); POTA rules (docs.pota.app)); SOTA 2026-12-25 (work/w1log): SOTA General Rules (sota.org.uk: summit reference form, 4 QSOs with different stations, chaser once per summit and UTC day); ADIF 3.1.4 SOTA_REF / MY_SOTA_REF. No summit list shipped",
    "note": "",
    "linked_into": [],
    "public_blocker": false
@@ -1961,11 +1972,11 @@
    "lines": 22,
    "kind": "build/tool",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander (no notice in file)",
    "upstream": "",
    "evidence": "Build Q65.APP (B-ICAT Q65). Big stack (20 KB): the loader then gives the 96 KB window (code + the decoder's 56 KB of",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -1974,11 +1985,11 @@
    "lines": 308,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/q65.md",
-   "note": "GPL label (built with the derived q65.h / q65rx.h)",
+   "note": "GPL label (built with the derived q65.h / q65rx.h); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "Q65"
    ],
@@ -1999,13 +2010,13 @@
   },
   {
    "path": "apps/sstv/sstv.c",
-   "lines": 628,
+   "lines": 675,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
-   "evidence": "138.24 ms scans, 9 ms sync before R. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
+   "evidence": "138.24 ms scans, 9 ms sync before R. SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */; 2026-12-25 (work/bfgap G49): HIST page, SSTV.IDX",
    "note": "",
    "linked_into": [
     "SSTV"
@@ -2362,7 +2373,8 @@
    "evidence": "own design 2026-12-05 (clean-room rewrite, docs/rewrite/font.md): glyphs hand-drawn as text art in bicat/gfx/font_src/, generated by tools/mkfont_own.py; no bitmap from DejaVu / Vera or any other font",
    "note": "generated from the own text art (source of record bicat/gfx/font_src/own_8x16.txt, own_12x24.txt); same interface and metrics as the DejaVu-derived font it replaces",
    "linked_into": [
-    "B-ICAT runtime (firmware patch)"
+    "B-ICAT runtime (firmware patch)",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -2408,7 +2420,8 @@
    "evidence": "B-ICAT gfx (see gfx.h). SPDX-License-Identifier: MIT  (c) 2026 Hellbilly project */",
    "note": "",
    "linked_into": [
-    "B-ICAT runtime (firmware patch)"
+    "B-ICAT runtime (firmware patch)",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -2441,7 +2454,8 @@
     "SSTV",
     "SYSMON",
     "WEFAX",
-    "ACARS"
+    "ACARS",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -2502,7 +2516,8 @@
     "SSTV",
     "SYSMON",
     "WEFAX",
-    "ACARS"
+    "ACARS",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -3173,7 +3188,8 @@
     "SSTV",
     "SYSMON",
     "WEFAX",
-    "ACARS"
+    "ACARS",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -3198,11 +3214,11 @@
    "lines": 190,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
-   "note": "own app glue (replaces icap-sdk glue)",
+   "note": "own app glue (replaces icap-sdk glue); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "HELL",
     "LAUNCH",
@@ -3211,7 +3227,8 @@
     "SSTV",
     "SYSMON",
     "WEFAX",
-    "ACARS"
+    "ACARS",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -3220,11 +3237,11 @@
    "lines": 22,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
-   "note": "own app glue (replaces icap-sdk glue)",
+   "note": "own app glue (replaces icap-sdk glue); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "HELL",
     "LAUNCH",
@@ -3242,11 +3259,11 @@
    "lines": 39,
    "kind": "build/tool",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
-   "note": "own app glue (replaces icap-sdk glue)",
+   "note": "own app glue (replaces icap-sdk glue); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "HELL",
     "LAUNCH",
@@ -3264,11 +3281,11 @@
    "lines": 233,
    "kind": "build/tool",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
-   "note": "own app glue (replaces icap-sdk glue)",
+   "note": "own app glue (replaces icap-sdk glue); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "HELL",
     "LAUNCH",
@@ -3285,11 +3302,11 @@
    "lines": 317,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "NAVTEX"
    ],
@@ -3300,11 +3317,11 @@
    "lines": 82,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3313,11 +3330,11 @@
    "lines": 25,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3326,11 +3343,11 @@
    "lines": 36,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3339,11 +3356,11 @@
    "lines": 17,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 from ITU-R M.476-5 / M.625-4 / M.540-2, docs/rewrite/navtex.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3352,11 +3369,11 @@
    "lines": 757,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3365,11 +3382,11 @@
    "lines": 84,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3378,11 +3395,11 @@
    "lines": 98,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3391,11 +3408,11 @@
    "lines": 91,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3404,11 +3421,11 @@
    "lines": 22,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3417,11 +3434,50 @@
    "lines": 25,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/call_score.py",
+   "lines": 72,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "scores the calls CWDX would show and the pile-up tracker",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/callset.py",
+   "lines": 79,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "call sign test set generator (N0 calls, pile-ups, split pile-ups, MASTER.SCP of random N0 calls)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/cwdx/test/t_call.c",
+   "lines": 121,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "host model of CWDX core + call assistant + pile-up tracker + spot finder",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3430,11 +3486,11 @@
    "lines": 297,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3443,11 +3499,11 @@
    "lines": 364,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3456,11 +3512,11 @@
    "lines": 245,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3469,11 +3525,11 @@
    "lines": 43,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3482,11 +3538,11 @@
    "lines": 104,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3495,11 +3551,11 @@
    "lines": 103,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3508,11 +3564,11 @@
    "lines": 294,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3521,11 +3577,11 @@
    "lines": 728,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3534,11 +3590,11 @@
    "lines": 338,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3547,11 +3603,11 @@
    "lines": 483,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3560,11 +3616,11 @@
    "lines": 289,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3575,11 +3631,11 @@
    "lines": 265,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3590,11 +3646,11 @@
    "lines": 121,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3605,11 +3661,11 @@
    "lines": 126,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3620,11 +3676,11 @@
    "lines": 143,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3635,11 +3691,11 @@
    "lines": 166,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3650,11 +3706,11 @@
    "lines": 902,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: DMR mid-call colour code (a766259), receive polarity as configuration (7ac5351 R1), YSF destination check (ecf3f7b); reimplemented",
+   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: DMR mid-call colour code (a766259), receive polarity as configuration (7ac5351 R1), YSF destination check (ecf3f7b); reimplemented; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3665,11 +3721,11 @@
    "lines": 38,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3680,11 +3736,11 @@
    "lines": 377,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: NXDN preamble (9ad6a4a); reimplemented",
+   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: NXDN preamble (9ad6a4a); reimplemented; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3695,11 +3751,11 @@
    "lines": 44,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3710,11 +3766,11 @@
    "lines": 151,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3722,14 +3778,14 @@
   },
   {
    "path": "apps/franken2/franken2.c",
-   "lines": 862,
+   "lines": 934,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: rxpol=, NXDNID.BIN (edff051), the caller's country (49f471c, 1c9e41b); reimplemented",
+   "note": "ported 2026-12-24 (work/frankport) from the TH-D74 FrankenVerter, own code of the same owner: rxpol=, NXDNID.BIN (edff051), the caller's country (49f471c, 1c9e41b); reimplemented; 2026-12-25: AMBE2RX bring-your-own slot (own; work/ambe2); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FRANKEN2"
    ],
@@ -3755,11 +3811,11 @@
    "lines": 92,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3768,11 +3824,11 @@
    "lines": 235,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3781,11 +3837,11 @@
    "lines": 119,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3794,11 +3850,11 @@
    "lines": 221,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04 (docs/rewrite/franken.md, docs/rewrite/vocoder/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3807,11 +3863,11 @@
    "lines": 155,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4"
@@ -3823,11 +3879,11 @@
    "lines": 142,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4"
@@ -3839,11 +3895,11 @@
    "lines": 64,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4"
@@ -3855,11 +3911,11 @@
    "lines": 18,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4",
@@ -3872,11 +3928,11 @@
    "lines": 732,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4"
@@ -3888,11 +3944,11 @@
    "lines": 507,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4"
@@ -3904,11 +3960,11 @@
    "lines": 60,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4"
@@ -3920,11 +3976,11 @@
    "lines": 360,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 from QEX Jul/Aug 2020, docs/rewrite/ftx.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FT8",
     "FT4"
@@ -3936,11 +3992,11 @@
    "lines": 261,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05, docs/rewrite/vocoder/JOURNAL.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3949,11 +4005,11 @@
    "lines": 156,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3962,11 +4018,11 @@
    "lines": 99,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3975,11 +4031,11 @@
    "lines": 99,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -3988,11 +4044,11 @@
    "lines": 33,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4001,11 +4057,11 @@
    "lines": 59,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4014,11 +4070,11 @@
    "lines": 63,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4027,11 +4083,11 @@
    "lines": 22,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04/05 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4118,11 +4174,11 @@
    "lines": 45,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 (docs/rewrite/vocoder/JOURNAL.md B12)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4144,11 +4200,11 @@
    "lines": 31,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 (docs/rewrite/vocoder/JOURNAL.md B12)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4157,11 +4213,11 @@
    "lines": 122,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-05 (docs/rewrite/vocoder/JOURNAL.md B12)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4556,7 +4612,7 @@
   },
   {
    "path": "tools/mksite_ic705.py",
-   "lines": 255,
+   "lines": 473,
    "kind": "build/tool",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -4814,11 +4870,11 @@
    "lines": 32,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "written in-project 2026-12-06 (docs/incident/HARDENING.md, docs/rewrite/bootkey, docs/rewrite/backup, docs/CARD_FULL.md)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4827,11 +4883,11 @@
    "lines": 42,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "written in-project 2026-12-06 (docs/incident/HARDENING.md, docs/rewrite/bootkey, docs/rewrite/backup, docs/CARD_FULL.md)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4866,11 +4922,11 @@
    "lines": 69,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4879,11 +4935,11 @@
    "lines": 64,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4892,11 +4948,11 @@
    "lines": 101,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4905,11 +4961,11 @@
    "lines": 506,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4918,11 +4974,11 @@
    "lines": 119,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4931,11 +4987,11 @@
    "lines": 264,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4944,11 +5000,11 @@
    "lines": 371,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4957,11 +5013,11 @@
    "lines": 82,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4970,11 +5026,11 @@
    "lines": 329,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4983,11 +5039,11 @@
    "lines": 213,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -4996,11 +5052,11 @@
    "lines": 83,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5009,11 +5065,11 @@
    "lines": 306,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5022,11 +5078,11 @@
    "lines": 442,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5035,11 +5091,11 @@
    "lines": 66,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5048,11 +5104,11 @@
    "lines": 204,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5061,11 +5117,11 @@
    "lines": 612,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5074,11 +5130,11 @@
    "lines": 70,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5100,11 +5156,11 @@
    "lines": 229,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5126,11 +5182,11 @@
    "lines": 468,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5139,11 +5195,11 @@
    "lines": 34,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5152,11 +5208,11 @@
    "lines": 56,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5165,11 +5221,11 @@
    "lines": 65,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5204,11 +5260,11 @@
    "lines": 45,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5217,11 +5273,11 @@
    "lines": 32,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5230,11 +5286,11 @@
    "lines": 49,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5243,11 +5299,11 @@
    "lines": 22,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5256,11 +5312,11 @@
    "lines": 72,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5269,11 +5325,11 @@
    "lines": 32,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5282,11 +5338,11 @@
    "lines": 17,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07 (docs/rewrite/)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5295,11 +5351,11 @@
    "lines": 363,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/js8.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "JS8"
    ],
@@ -5310,11 +5366,11 @@
    "lines": 361,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/js8.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "JS8"
    ],
@@ -5325,11 +5381,11 @@
    "lines": 581,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-07, docs/rewrite/js8.md",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "JS8"
    ],
@@ -5601,11 +5657,11 @@
    "lines": 512,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "FreeDV 700D / 700E OFDM modem (TX, RX); structure measured from golden data",
+   "note": "FreeDV 700D / 700E OFDM modem (TX, RX); structure measured from golden data; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FREEDV (apps/freedv2)"
    ],
@@ -5616,11 +5672,11 @@
    "lines": 136,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "the two repeat-accumulate LDPC codes (tables measured) + min-sum decoder",
+   "note": "the two repeat-accumulate LDPC codes (tables measured) + min-sum decoder; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FREEDV (apps/freedv2)"
    ],
@@ -5631,11 +5687,11 @@
    "lines": 415,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "Codec 2 700C decoder + encoder; VQ values NOT in the file (FDV700C.BIN)",
+   "note": "Codec 2 700C decoder + encoder; VQ values NOT in the file (FDV700C.BIN); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FREEDV (apps/freedv2)"
    ],
@@ -5646,11 +5702,11 @@
    "lines": 110,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "FreeDV reliable-text block (measured from probes)",
+   "note": "FreeDV reliable-text block (measured from probes); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "FREEDV (apps/freedv2)"
    ],
@@ -5661,11 +5717,11 @@
    "lines": 145,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "host test",
+   "note": "host test; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5674,11 +5730,11 @@
    "lines": 90,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "host test runner",
+   "note": "host test runner; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5687,11 +5743,11 @@
    "lines": 80,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "host test",
+   "note": "host test; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5700,24 +5756,24 @@
    "lines": 27,
    "kind": "source",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-11..13 (docs/rewrite/fdv700/: SPEC_JOURNAL, JOURNAL, CLEANROOM_LOG)",
-   "note": "host test runner",
+   "note": "host test runner; licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
   {
    "path": "apps/franken2/test/fkhost.c",
-   "lines": 715,
+   "lines": 863,
    "kind": "test",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "written 2026-12-09 (FRANKEN2 2.1, docs/rewrite/franken.md)",
-   "note": "2026-12-24: TH-D74 port cases added (own)",
+   "note": "2026-12-24: TH-D74 port cases added (own); 2026-12-25: AMBE2RX bring-your-own slot (own; work/ambe2); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -5816,7 +5872,7 @@
   },
   {
    "path": "tools/cfgschema.py",
-   "lines": 725,
+   "lines": 1106,
    "kind": "build/tool",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5842,7 +5898,7 @@
   },
   {
    "path": "tests/cfgschema/test_schema.py",
-   "lines": 875,
+   "lines": 1108,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5868,7 +5924,7 @@
   },
   {
    "path": "tests/cfgschema/test_cfgwrite.py",
-   "lines": 378,
+   "lines": 442,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5920,7 +5976,7 @@
   },
   {
    "path": "tests/cfgschema/profiles.py",
-   "lines": 69,
+   "lines": 81,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -6007,7 +6063,8 @@
    "evidence": "own code 2026-12-21: written for the billytech.org setup wizard from docs/superpowers/specs/2026-12-21-site-setup-wizard-design.md and the C readers it names",
    "note": "BEAST.CFG text rules: key reader, save, beacon clamp, ssid=",
    "linked_into": [
-    "BEAST"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
@@ -6600,11 +6657,11 @@
    "lines": 24,
    "kind": "build/tool",
    "origin": "own",
-   "licence": "none stated",
+   "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Billy G. Alexander",
    "upstream": "",
    "evidence": "own build script (Arm GNU Toolchain 13.3.rel1)",
-   "note": "",
+   "note": "Licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [],
    "public_blocker": false
   },
@@ -6730,6 +6787,2163 @@
    "note": "",
    "linked_into": [],
    "public_blocker": false
+  },
+  {
+   "path": "apps/scope3d/s3d_radio.h",
+   "lines": 84,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-24 (runtime release RA, docs/RUNTIME_RA.md): SCOPE3D 2.0 RADIO / WIDE sources over the own scope_read and window services",
+   "note": "",
+   "linked_into": [
+    "SCOPE3D"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/m17ip.h",
+   "lines": 304,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/hotspot): M17 CRC, address coding, reflector packets, stream packet, client link state machine. Sources: M17 Protocol Specification Part II - Internet Interface (github.com/M17-Project/M17_inet, M17 Internet Interface.md at 133299a, 2026-10-14) and Part I - Air Interface 2.2.0 (github.com/M17-Project/M17_spec M17_spec.tex, 2026-12-09); no reflector or client code read",
+   "note": "",
+   "linked_into": [
+    "HOTSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/m17rx.h",
+   "lines": 166,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: M17 stream reassembly, jitter buffer, loss concealment. Sources: M17 Protocol Specification Part II - Internet Interface (github.com/M17-Project/M17_inet, M17 Internet Interface.md at 133299a, 2026-10-14) and Part I - Air Interface 2.2.0 (github.com/M17-Project/M17_spec M17_spec.tex, 2026-12-09); no reflector or client code read (Lost Frames, TYPE rules); buffer policy own",
+   "note": "",
+   "linked_into": [
+    "HOTSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/hs_core.h",
+   "lines": 180,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: HOTSPOT engine (m17ip.h + m17rx.h + own_c2dec.h behind a platform table)",
+   "note": "",
+   "linked_into": [
+    "HOTSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/hotspot.c",
+   "lines": 328,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: HOTSPOT.APP (screen, SETUP form, HOTSPOT.CFG, B-ICAT UDP socket and speaker). Sources: M17 Protocol Specification Part II - Internet Interface (github.com/M17-Project/M17_inet, M17 Internet Interface.md at 133299a, 2026-10-14) and Part I - Air Interface 2.2.0 (github.com/M17-Project/M17_spec M17_spec.tex, 2026-12-09); no reflector or client code read",
+   "note": "",
+   "linked_into": [
+    "HOTSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/build.sh",
+   "lines": 27,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/.gitignore",
+   "lines": 1,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25 (build/ folder)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/test/t_m17ip.c",
+   "lines": 320,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25; expected values from the M17 spec (CRC test vectors, AB1CD address example, address space table, packet sizes)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/test/hshost.c",
+   "lines": 80,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host harness 2026-12-25 (POSIX UDP, clocked speaker, WAV out)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/test/c2tool.c",
+   "lines": 37,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host tool 2026-12-25 (own_c2enc.h / own_c2dec.h on files)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/test/run_tests.py",
+   "lines": 144,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test driver 2026-12-25 (the engine against tools/m17_fakerefl.py)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/hotspot/test/mkspeech.py",
+   "lines": 34,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test-speech generator 2026-12-25 (Piper TTS, voice en_US-joe-medium; dataset CC0 per its model card)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/m17_fakerefl.py",
+   "lines": 171,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own fake M17 reflector 2026-12-25 from the published spec only (127.0.0.1; never a real reflector). Sources: M17 Protocol Specification Part II - Internet Interface (github.com/M17-Project/M17_inet, M17 Internet Interface.md at 133299a, 2026-10-14) and Part I - Air Interface 2.2.0 (github.com/M17-Project/M17_spec M17_spec.tex, 2026-12-09); no reflector or client code read",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "docs/rewrite/hotspot.md",
+   "lines": 165,
+   "kind": "doc",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own design / implementation notes 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/dmath.h",
+   "lines": 149,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): double-precision sin/cos/atan2/asin/acos/exp/log/pow/fmod without libm. Sources: Cody and Waite 1980 (argument reduction), Taylor series, the atan half-angle identity, log via atanh; IEEE 754 layout",
+   "note": "",
+   "linked_into": [
+    "SAT",
+    "FOX",
+    "SCOUT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/sgp4.h",
+   "lines": 639,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): SGP4 / SDP4, TLE parser, GMST, station and look angles, Doppler, written from the published model. Sources: Spacetrack Report No. 3 (Hoots, Roehrich 1980); Vallado, Crawford, Hujsak, Kelso, AIAA 2006-6753 (with its verification set); IAU 1982 GMST (Vallado 2013 eq. 3-47); WGS-84; Vallado 2013 sections 3.2 / 4.4 (SEZ look angles, Doppler). No reference implementation copied (the CelesTrak zip was used for its test vectors only); ShackBox sat_sgp4.c / crates/sat not opened",
+   "note": "",
+   "linked_into": [
+    "SAT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/kvcfg.h",
+   "lines": 68,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): key=value settings reader / writer for SAT, FOX, SCOUT, MORSE (no algorithm source)",
+   "note": "",
+   "linked_into": [
+    "SAT",
+    "FOX",
+    "SCOUT",
+    "MORSE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/txtfmt.h",
+   "lines": 36,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): number formatting without integer division (no algorithm source)",
+   "note": "",
+   "linked_into": [
+    "SAT",
+    "FOX",
+    "SCOUT",
+    "MORSE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/sat.c",
+   "lines": 459,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): SAT.APP. Sources: Spacetrack Report No. 3 (Hoots, Roehrich 1980); Vallado, Crawford, Hujsak, Kelso, AIAA 2006-6753 (with its verification set); IAU 1982 GMST (Vallado 2013 eq. 3-47); WGS-84; Vallado 2013 sections 3.2 / 4.4 (SEZ look angles, Doppler); mechanism of TRACK (10 / 100 Hz thresholds, 4 per second, offset kept) learnt from ShackBox firmware/docs/SAT.md (MIT, mechanism only, nothing copied)",
+   "note": "",
+   "linked_into": [
+    "SAT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/satpass.h",
+   "lines": 107,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): pass prediction: root bracketing and bisection of the elevation, golden-section search (Kiefer 1953)",
+   "note": "",
+   "linked_into": [
+    "SAT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/satfile.h",
+   "lines": 137,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): TLE.TXT stream reader, SATS.TXT (NORAD MHz MODE name; the line form follows ShackBox SAT.md, MIT, mechanism only), Maidenhead locators, SAT.CFG table",
+   "note": "",
+   "linked_into": [
+    "SAT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/build.sh",
+   "lines": 23,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/.gitignore",
+   "lines": 1,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/run_tests.sh",
+   "lines": 15,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/t_dmath.c",
+   "lines": 58,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: dmath.h against the C library",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/t_sgp4.c",
+   "lines": 129,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: sgp4.h against the 666 published states of AIAA 2006-6753 (tmatverDec2015.out)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/t_look.c",
+   "lines": 136,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: look angles and passes against skyfield (data/look_ref.csv, pass_ref.csv)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/t_satfile.c",
+   "lines": 111,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: file readers, fuzz",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/gen_look_ref.py",
+   "lines": 74,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own generator 2026-12-25: runs skyfield (Brandon Rhodes, MIT; not shipped, not vendored) in a scratch venv to write the independent reference CSVs",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/data/look_ref.csv",
+   "lines": 3261,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "generated 2026-12-25 by apps/sat/test/gen_look_ref.py with skyfield 1.55 / python-sgp4 2.27: look angles of SGP4-VER.TLE satellites and the Space-Track ISS example from four public places",
+   "note": "reference output of an independent program, test only",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/sat/test/data/pass_ref.csv",
+   "lines": 698,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "generated 2026-12-25 by apps/sat/test/gen_look_ref.py (skyfield find_events)",
+   "note": "test only",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/fox/foxcalc.h",
+   "lines": 135,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): FOX arithmetic: ring and peak hold, SWEEP lobe (weighted circular mean, Mardia 1972), equirectangular distance / bearing, least-squares crossing of bearing lines; FOX.CFG table",
+   "note": "",
+   "linked_into": [
+    "FOX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/fox/fox.c",
+   "lines": 346,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): FOX.APP (mechanism of readings / marks / crossings learnt from ShackBox firmware/docs/FOX.md, MIT, mechanism only, nothing copied)",
+   "note": "",
+   "linked_into": [
+    "FOX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/fox/build.sh",
+   "lines": 23,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/fox/.gitignore",
+   "lines": 1,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/fox/test/run_tests.sh",
+   "lines": 8,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/fox/test/t_foxcalc.c",
+   "lines": 81,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: sweeps, crossings with a made-up fox",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scout/scout.h",
+   "lines": 169,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): SCOUT core: SCOUT.TXT, hop schedule, FT8 sender / locator (WSJT-X user guide message forms), haversine (Sinnott 1984); SCOUT.CFG table",
+   "note": "",
+   "linked_into": [
+    "SCOUT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scout/scout.c",
+   "lines": 409,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): SCOUT.APP on the own FT8 core (apps/common/ftx_*.h, as SCOPE3D). Hop-before-the-slot mechanism learnt from ShackBox firmware/docs/SCOUT.md (MIT, mechanism only, nothing copied)",
+   "note": "",
+   "linked_into": [
+    "SCOUT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scout/build.sh",
+   "lines": 23,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scout/.gitignore",
+   "lines": 1,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scout/test/run_tests.sh",
+   "lines": 8,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/scout/test/t_scout.c",
+   "lines": 91,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: list lines, an hour of schedule, message forms, distances",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/morse/morsetrain.h",
+   "lines": 207,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): Morse trainer core. Sources: ITU-R M.1677-1 (via apps/common/morse.h), PARIS, J. Bloom KE3Z / ARRL QEX 1990 (Farnsworth), the Koch method (L. Koch 1936) in the LCWO sign order, Levenshtein 1965, Marsaglia xorshift 2003",
+   "note": "",
+   "linked_into": [
+    "MORSE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/morse/morse.c",
+   "lines": 289,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1rx): MORSE.APP (speaker sidetone only, no transmit service)",
+   "note": "",
+   "linked_into": [
+    "MORSE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/morse/build.sh",
+   "lines": 25,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/morse/.gitignore",
+   "lines": 1,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/morse/test/run_tests.sh",
+   "lines": 8,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/morse/test/t_morse.c",
+   "lines": 115,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: timing, sidetone, lessons, scoring",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/host/kv_read.c",
+   "lines": 17,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host reader 2026-12-25: kvcfg.h kv_load with one app table",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/SAT.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_sat.png",
+   "note": "",
+   "linked_into": [
+    "SAT (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/FOX.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_fox.png",
+   "note": "",
+   "linked_into": [
+    "FOX (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/SCOUT.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_scout.png",
+   "note": "",
+   "linked_into": [
+    "SCOUT (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/MORSE.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_morse.png",
+   "note": "",
+   "linked_into": [
+    "MORSE (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/txguard.h",
+   "lines": 113,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/f8v2): the app side of B-ICAT's transmit guard (gate probe before keying, per-app maximum, bounded lead, HALT); no outside source, written against bicat/runtime/tx.c (docs/TX_GUARD.md)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_txguard.c",
+   "lines": 159,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: txguard.h against an own model of tx.c (ring, 50 ms watchdog, 3 s stall, txmax) and of the proposed heartbeat",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_cwcall.c",
+   "lines": 96,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "host test of cwcall.h (N0 calls)",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_cwmacro.c",
+   "lines": 65,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "host test of cwmacro.h",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_pileup.c",
+   "lines": 49,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "host test of pileup.h",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_scp.c",
+   "lines": 55,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "host test of scp.h",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/mqtt311.h",
+   "lines": 170,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/f8v2): MQTT 3.1.1 publish-only client packets and the one-shot session. Source: MQTT Version 3.1.1, OASIS Standard 2014 (+ Errata 01); no client code read",
+   "note": "",
+   "linked_into": [
+    "DTMF"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/pms.h",
+   "lines": 312,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/f8v2): the answering personal mailbox of MAIL 1.1 (design F3 v2, D5). Link: apps/common/ax25.h (AX.25 v2.2, TAPR); the L / R / S / K / B command set is a BBS-user convention, written from it, no BBS code read",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/t_pms.c",
+   "lines": 249,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: the mailbox against a simulated peer (a second ax25.h link over a simulated 1200 Bd channel with loss), N0 calls only",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/pmswav.c",
+   "lines": 89,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own generator / decoder 2026-12-25 of the mailbox's emulator session (BEAST's modulator and receiver, ax25.h frames), N0 calls only",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/fake_broker.py",
+   "lines": 195,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own fake MQTT 3.1.1 broker 2026-12-25 that checks every byte against the OASIS standard (no broker code read; shares no code with mqtt311.h)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/t_mqtt.c",
+   "lines": 136,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: mqtt311.h byte by byte (the standard's Remaining Length table), the session against a scripted broker, dtmf.h mqtt= lines, secret.h sc_line",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dtmf/test/t_mqtt_live.c",
+   "lines": 42,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: mqtt311.h over a real TCP socket against fake_broker.py",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/cabrillo.h",
+   "lines": 124,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1log): Cabrillo 3.0 writer. Source: Cabrillo 3.0 (WWROF, wwrof.org/cabrillo)",
+   "note": "",
+   "linked_into": [
+    "CONTEST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/kvstr.h",
+   "lines": 96,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1log): table-driven key=value settings with string values (kvs_*; named apart from the receive lane's numeric kvcfg.h) (B-ICAT's own file form)",
+   "note": "",
+   "linked_into": [
+    "CONTEST",
+    "DXCLUS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/contest/build.sh",
+   "lines": 21,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/contest/contest.c",
+   "lines": 455,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1log): CONTEST.APP. Sources: ADIF 3.1.4 (adif.org); Cabrillo 3.0 (WWROF, wwrof.org/cabrillo); ARRL Field Day rules and the ARRL / RAC section list (arrl.org); Winter Field Day rules (winterfieldday.org)",
+   "note": "",
+   "linked_into": [
+    "CONTEST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/contest/ctlog.h",
+   "lines": 531,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1log): contest log, exchange checks, dupes, score, rate, FT pick-up, export. Sources: ADIF 3.1.4 (adif.org); Cabrillo 3.0 (WWROF, wwrof.org/cabrillo); ARRL Field Day rules and the ARRL / RAC section list (arrl.org); Winter Field Day rules (winterfieldday.org). ShackBox (MIT) firmware/docs CONTEST.md, POTA_SOTA.md and docs/cloud/dx-cluster.md read for mechanism only (owner 2026-12-25); nothing copied.",
+   "note": "",
+   "linked_into": [
+    "CONTEST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/contest/test/cab_check.py",
+   "lines": 153,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own second reader of Cabrillo 3.0 and ADIF 2026-12-25 (WWROF Cabrillo 3.0 tags and categories)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/contest/test/memcard.h",
+   "lines": 67,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own in-memory card for host tests 2026-12-25 (the model of apps/pota/test/t_pota.c)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/contest/test/run_tests.sh",
+   "lines": 11,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/contest/test/t_contest.c",
+   "lines": 245,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25 (ADIF 3.1.4 (adif.org); Cabrillo 3.0 (WWROF, wwrof.org/cabrillo); ARRL Field Day rules and the ARRL / RAC section list (arrl.org); Winter Field Day rules (winterfieldday.org))",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dxclus/build.sh",
+   "lines": 21,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1, --cap tune)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dxclus/dxclus.c",
+   "lines": 415,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1log): DXCLUS.APP (B-ICAT TCP client API 13, tune API 31). Sources: RFC 854 / 855 (telnet); DX Spider manual (DX / SHOW/DX line forms), the DX cluster spot line as DX Spider / AR-Cluster / CC Cluster send it; IARU / US band plans; 2026-12-25 (work/bfgap G46): PROP page, SOLAR.TXT",
+   "note": "",
+   "linked_into": [
+    "DXCLUS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dxclus/dxspot.h",
+   "lines": 270,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/w1log): DX cluster stream, spot parser, store, filter. Sources: RFC 854 / 855 (telnet); DX Spider manual (DX / SHOW/DX line forms), the DX cluster spot line as DX Spider / AR-Cluster / CC Cluster send it; IARU / US band plans. ShackBox (MIT) firmware/docs CONTEST.md, POTA_SOTA.md and docs/cloud/dx-cluster.md read for mechanism only (owner 2026-12-25); nothing copied.",
+   "note": "",
+   "linked_into": [
+    "DXCLUS"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dxclus/test/dx_server.py",
+   "lines": 84,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own fake DX cluster node 2026-12-25 for the emulator check (N0 calls, test/session.txt made here)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dxclus/test/run_tests.sh",
+   "lines": 14,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dxclus/test/t_dxspot.c",
+   "lines": 119,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25 (RFC 854 / 855 (telnet); DX Spider manual (DX / SHOW/DX line forms), the DX cluster spot line as DX Spider / AR-Cluster / CC Cluster send it; IARU / US band plans); N0 test calls only",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tests/cfgschema/host/kvs_read.c",
+   "lines": 22,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host reader 2026-12-25 (apps/common/kvstr.h kvs_get on the PC with an app's table)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mktz.py",
+   "lines": 391,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (gap G21): own even-odd rasteriser of Natural Earth polygons (as tools/mkworld.py), zone choice from IANA zone.tab reference points, POSIX TZ rules read from the TZif files' last line; ShackBox's docs/TZ_FORMAT.md (MIT) read for mechanism only, nothing copied (their table is rectangles of country rules; ours is IANA rules per cell)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/tzgps.h",
+   "lines": 156,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: NIXTZ.BIN reader (run-length rows), POSIX TZ rule evaluator (Mm.w.d), CRC-32 (IEEE polynomial, bitwise)",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nxmoon.h",
+   "lines": 98,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 from the Astronomical Almanac's published low-precision lunar formulae (ecliptic longitude / latitude / parallax coefficients), mean obliquity, GMST; rise/set criterion 0.7275 x parallax - 0.5667 degree (Meeus, Astronomical Algorithms)",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nixie_ham.c",
+   "lines": 156,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: the HAM face (HamClock-style layout idea only; no HamClock or ShackBox code read)",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/nixie_ham.h",
+   "lines": 23,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25",
+   "note": "",
+   "linked_into": [
+    "NIXIE"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/t_tz.c",
+   "lines": 95,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: tzgps.h + NIXTZ.BIN vs the writer (zone.tab points), Python zoneinfo (rules, cities)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/t_moon.c",
+   "lines": 59,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "host: nxmoon.h vs the US Naval Observatory (usno_moon_2026.txt)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/ham_preview.c",
+   "lines": 30,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: host preview of the HAM face (N0 calls)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/tz_cityvec.py",
+   "lines": 10,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: city offsets from Python zoneinfo for t_tz.c",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/nixie/test/fetch_usno_moon.py",
+   "lines": 27,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: fetches usno_moon_2026.txt from the USNO API",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/marschat.h",
+   "lines": 159,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (gap G3) from ShackBox's docs/MARSCHAT.md (MIT, a description of M0NKA's MarsChat 1.0 spec in its own words); the CRC byte layout from the mechanism of ShackBox crates/marschat/src/frame.rs (read only, nothing copied); M0NKA's GPL document not read; punctuation, phrase and Cyrillic tables left as placeholders (owner decision)",
+   "note": "",
+   "linked_into": [
+    "WSPR"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wspr/test/t_marschat.c",
+   "lines": 146,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: marschat.h tests and end to end through the own WSPR receiver (N0 calls)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/rs8.h",
+   "lines": 94,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (gap G8): textbook Reed-Solomon over GF(2^8) 0x11D (Lin and Costello, Error Control Coding, ch. 7); FX.25's first root 1 confirmed against a published received codeblock (Dire Wolf documentation 'AX.25 + FEC = FX.25', a data dump, no code read)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/fx25.h",
+   "lines": 132,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 from the FX.25 specification draft 0.01.06 (Stensat Group, 2006; tag values from its table 1); ShackBox docs/cloud/il2p.md and crates/fx25 doc comments (MIT) read for orientation only; Dire Wolf (GPL) code not read",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/il2p.h",
+   "lines": 243,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 from the IL2P specification draft v0.6 (N. Carrillo KK4HEJ, 16 March 2024, tarpn.net): header map, scrambler schematics, block sizes, Hamming encode table; reproduces its three example packets byte for byte",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/mailfec.h",
+   "lines": 93,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: MAIL glue (per-slicer receivers on BEAST's AFSK demodulator, de-duplication, transmit in the chosen format)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/t_fec.c",
+   "lines": 218,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: tests against the IL2P spec examples and a published FX.25 codeblock (KD4HBO-1 beacon data bytes as printed in the Dire Wolf documentation: facts, 255 bytes)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/a2rx_abi.h",
+   "lines": 64,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "written 2026-12-25 (work/ambe2): the bring-your-own AMBE+2 receive slot ABI, docs/AMBE2_BYO_MODULE.md; no AMBE+2 code",
+   "note": "",
+   "linked_into": [
+    "FRANKEN2"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/a2rx_stub.c",
+   "lines": 64,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "written 2026-12-25 (work/ambe2): stub AMBE2RX module, a tone or silence, no AMBE+2 code",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/a2rx_harness.c",
+   "lines": 138,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "written 2026-12-25 (work/ambe2): PC test harness for an AMBE2RX module",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/franken2/test/build_a2stub.sh",
+   "lines": 18,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "written 2026-12-25 (work/ambe2): builds the stub modules",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/a2rx_modcheck.py",
+   "lines": 86,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "written 2026-12-25 (work/ambe2): module loader checks + the slot export-table check of a built .MOD",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/spot_net.h",
+   "lines": 144,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: BillySpot call unit and the protocol-neutral client link (from HOTSPOT's m17ip.h link)",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/net_hbp.h",
+   "lines": 149,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: DMR Homebrew client, MMDVM dialect, from docs/research/billyspot_protocols.md section 1 (DL5DI spec on the BrandMeister wiki, owner measurements); no GPL code read",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/net_ysf.h",
+   "lines": 89,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: YSF reflector client from docs/research/billyspot_protocols.md section 2 (public READMEs, an MIT reimplementation's README for sizes); no GPL code read",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/net_p25.h",
+   "lines": 128,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: P25 reflector client from docs/research/billyspot_protocols.md section 3; record layout marked provenance? there (owner's TH-D74 notes), one table to replace after our own capture",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/net_nxdn.h",
+   "lines": 85,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: NXDN reflector client from docs/research/billyspot_protocols.md section 4 (README sizes; layouts unconfirmed)",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/net_m17.h",
+   "lines": 73,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: HOTSPOT's m17ip.h link behind the BillySpot gateway calls",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/spot_core.h",
+   "lines": 801,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: BillySpot engine (floor, gates, user limits, jitter pacer, CW ID, relay re-framing with FRANKEN's dv_tx / dv_rx and vox_imbe.h frame FEC; no AMBE+2 code)",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/cwcall.h",
+   "lines": 388,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "CW call assistant: vote over repeats, call list ties / snap, glued and split calls, text trust, CQ spot hold",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/cwmacro.h",
+   "lines": 146,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "CW macros and the contest Enter flow for cw_send (runtime RD); not linked into an app yet",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/pileup.h",
+   "lines": 84,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "pile-up tracker: where the DX listens, pattern, next frequency",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/scp.h",
+   "lines": 134,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25, work/cwpro (docs/research/CWKEY_PRO_COMPARISON.md); facts of CWK PRO from its manuals only, no code of theirs seen",
+   "note": "sorted call list (MASTER.SCP) on the card through a block index",
+   "linked_into": [
+    "CWDX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/billyspot/billyspot.c",
+   "lines": 689,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25: BILLYSPT.APP (BillySpot v1.0)",
+   "note": "",
+   "linked_into": [
+    "BILLYSPOT"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/billyspot/build.sh",
+   "lines": 31,
+   "kind": "build",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/billyspot/test/t_net.c",
+   "lines": 220,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own unit tests 2026-12-25 (gateway packets and state machines)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/billyspot/test/t_spot.c",
+   "lines": 557,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own engine tests 2026-12-25 (RF-side combinations, gates, limits, relay through FRANKEN's receiver)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/billyspot/test/bshost.c",
+   "lines": 211,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host harness 2026-12-25 (the engine over real UDP sockets)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/billyspot/test/run_tests.py",
+   "lines": 193,
+   "kind": "test/host",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test driver 2026-12-25 (units + sessions against tools/bspot_fake.py and tools/m17_fakerefl.py)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/bspot_fake.py",
+   "lines": 269,
+   "kind": "tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own fake servers 2026-12-25 (Homebrew master, YSF / P25 / NXDN reflectors) from docs/research/billyspot_protocols.md; no server code read",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/aprsis.h",
+   "lines": 209,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-20 (41ea7d9): APRS-IS client from docs/superpowers/specs/2026-12-19-beast-aprs-is-igate-design.md 2.2-2.3",
+   "note": "record added 2026-12-25 (BEAST web demo provenance check: the file had none)",
+   "linked_into": [
+    "BEAST",
+    "BEASTWEB"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/igate.h",
+   "lines": 248,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-20 (fd80a00): iGate rules from docs/superpowers/specs/2026-12-19-beast-aprs-is-igate-design.md 2.4 and 2026-12-20-beast-aprs-is-gaps-design.md 3-4",
+   "note": "record added 2026-12-25 (BEAST web demo provenance check)",
+   "linked_into": [
+    "BEAST",
+    "BEASTWEB"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beastovl.h",
+   "lines": 58,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-21 (9617013): NAV.OVL loader from docs/superpowers/specs/2026-12-20-beast-aprs-is-gaps-design.md 1; BEAST_WEB branch 2026-12-25",
+   "note": "record added 2026-12-25 (BEAST web demo provenance check)",
+   "linked_into": [
+    "BEAST",
+    "BEASTWEB"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beastui.h",
+   "lines": 207,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "BEAST UI restyle kit (BEAST_UI only; Phase 1 mockups, web build): themes, BFONT.PAK fonts / icons, AA shapes",
+   "linked_into": [
+    "BEASTWEB (BEAST_UI mockup build)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/beastui_scr.h",
+   "lines": 291,
+   "kind": "source",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "SPDX-License-Identifier: MIT */",
+   "note": "BEAST UI restyle screens (BEAST_UI only; Phase 1 mockups, web build)",
+   "linked_into": [
+    "BEASTWEB (BEAST_UI mockup build)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/json_min.h",
+   "lines": 162,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G45): JSON member / element / number reader. Source: RFC 8259",
+   "note": "",
+   "linked_into": [
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/httpbody.h",
+   "lines": 103,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G45): HTTP/1.1 body (chunked, Content-Length, to close). Sources: RFC 9112 sections 6-7, RFC 9110 section 5",
+   "note": "",
+   "linked_into": [
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/ftpget.h",
+   "lines": 76,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G45): passive anonymous FTP pieces. Sources: RFC 959, RFC 1635, RFC 1738 section 3.2",
+   "note": "",
+   "linked_into": [
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/wwvtxt.h",
+   "lines": 52,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G45/G46): NOAA SWPC wwv.txt reader from the product's published form (US Government work, public domain)",
+   "note": "",
+   "linked_into": [
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/propest.h",
+   "lines": 118,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G46): own HF band estimate. Sources: ITU-R P.371-9 eq. 4, ITU-R P.1239-2 section 3, Chapman 1931 (cos^(1/4)); own stated constants",
+   "note": "",
+   "linked_into": [
+    "DXCLUS",
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/test/t_late.c",
+   "lines": 70,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test 2026-12-25 (work/bfgap G48): late-start decode limits with the own FT modulator / decoder",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wx/build.sh",
+   "lines": 22,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1; links apps/nixie/nixie_map.c)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wx/wx.c",
+   "lines": 430,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G45/G46): WX.APP (B-ICAT TCP client API 13). Sources: Open-Meteo forecast API documentation (parameters, answer member names), NOAA SWPC wwv.txt form, RFC 959; NIXIE's own gray-line code (apps/nixie, same project)",
+   "note": "",
+   "linked_into": [
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wx/wxcore.h",
+   "lines": 192,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G45): position, rounding, request URL, Open-Meteo answer reader, WMO 4677 condition words (from the Open-Meteo documentation), units. Sources: Open-Meteo API docs, Maidenhead locator (IARU R1), NIST SP 811",
+   "note": "",
+   "linked_into": [
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wx/test/t_wx.c",
+   "lines": 215,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25; answers made up in the documented shape (no real forecast stored)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wx/test/run_tests.sh",
+   "lines": 25,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/dxclus/test/t_propest.c",
+   "lines": 68,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25 (propest.h against the ITU-R P.371 forward equation in floating point)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/swlist/build.sh",
+   "lines": 22,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1, --cap tune)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/swlist/swlist.c",
+   "lines": 245,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G56): SWLIST.APP (tune API 31). Source: EiBi README.TXT section C (field meanings)",
+   "note": "",
+   "linked_into": [
+    "SWLIST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/swlist/swl.h",
+   "lines": 74,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G56): SWLIST.BIN records, on-air test, bands. Sources: EiBi README.TXT section C, ITU RR Article 5",
+   "note": "",
+   "linked_into": [
+    "SWLIST"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/swlist/test/t_swl.c",
+   "lines": 49,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/swlist/test/run_tests.sh",
+   "lines": 11,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/swlist/test/sked-test.csv",
+   "lines": 13,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test data 2026-12-25: made-up stations in EiBi's published CSV form (no EiBi data)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/mkswlist.py",
+   "lines": 116,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own tool 2026-12-25 (work/bfgap G56): EiBi CSV -> SWLIST.BIN. Source: EiBi README.TXT sections A (terms: free to copy and distribute) and C (layout)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/wx_fakeom.py",
+   "lines": 201,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own stand-in servers 2026-12-25 (forecast over HTTP, wwv.txt over FTP; made-up values; loopback only)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/WX.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_wx.png",
+   "note": "",
+   "linked_into": [
+    "WX (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/SWLIST.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_swlist.png",
+   "note": "",
+   "linked_into": [
+    "SWLIST (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wx/wxnet.h",
+   "lines": 88,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/bfgap G45): blocking passive-FTP and HTTP GET over the B-ICAT TCP client, host hooks. Sources: RFC 959, RFC 1635, RFC 9110 / 9112",
+   "note": "",
+   "linked_into": [
+    "WX"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/wx/test/t_wxnet.c",
+   "lines": 66,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: wxnet.h over POSIX sockets against tools/wx_fakeom.py (loopback only)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/tune.c",
+   "lines": 68,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (runtime release RB, docs/RUNTIME_RB.md 5): tune modes through Icom's CI-V 26 handler, save and restore; clean room, own reading of the firmware",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "bicat/runtime/miclisten.c",
+   "lines": 82,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (runtime release RB, docs/RUNTIME_RB.md 2): mic listen over Icom's routing screen test (docs/MIC_PATH.md 7.1, own analysis of the routing); clean room",
+   "note": "",
+   "linked_into": [
+    "B-ICAT runtime (firmware patch)"
+   ],
+   "public_blocker": false
   }
  ],
  "data": [
@@ -6831,6 +9045,88 @@
    "linked_into": [],
    "public_blocker": false,
    "lines": null
+  },
+  {
+   "path": "apps/hotspot/test/data/n0test.c2",
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "c2tool enc of n0test.wav (own Codec 2 3200 encoder)",
+   "note": "test stream of the fake reflector; not shipped",
+   "linked_into": [],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "art/radio/HOTSPOT.BIC",
+   "kind": "data",
+   "origin": "own",
+   "licence": "none stated",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "tools/mkbic.py from art/masters/icon_hotspot.png",
+   "note": "launcher icon 64 x 40",
+   "linked_into": [
+    "HOTSPOT (card file)"
+   ],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "apps/nixie/test/tz_cities.txt",
+   "kind": "data",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "own list 2026-12-25: city coordinates (facts) and the IANA zone each lies in",
+   "note": "test data",
+   "linked_into": [],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "apps/nixie/test/tz_vectors.txt",
+   "kind": "data",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "made by tools/mktz.py --vectors from NIXTZ.BIN and the IANA tz database (public domain) via Python zoneinfo",
+   "note": "test data",
+   "linked_into": [],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "apps/nixie/NIXTZ.BIN",
+   "kind": "data",
+   "origin": "third_party",
+   "licence": "public domain (Natural Earth; IANA tz database)",
+   "holder": "Natural Earth (naturalearthdata.com); the IANA time zone database contributors (tz, public domain)",
+   "upstream": "Natural Earth 5.1.x ne_10m_time_zones, ne_50m_admin_0_countries, ne_50m_admin_1_states_provinces (nvkelso/natural-earth-vector geojson, SHA-256 in tools/mktz.py); IANA tzdata 2026f (Debian tzdata 2026f-0+deb12u1: zone.tab, TZif POSIX footers), via tools/mktz.py",
+   "evidence": "Natural Earth: public domain (tools/data/naturalearth/LICENSE.md); tz database: public domain (its LICENSE file: 'Unless specified below, all files in the tz code and data are in the public domain')",
+   "note": "1440 x 720 cells of 0.25 degree, 88 POSIX rules, 25,699 B, SHA-256 58b01ce0485f79b29eb9047cebea1008e61a3ba85ed51665fe07bb4445169853; timezone-boundary-builder (ODbL) not used",
+   "linked_into": [
+    "NIXIE (card file)"
+   ],
+   "public_blocker": false,
+   "lines": null
+  },
+  {
+   "path": "apps/nixie/preview_ham.png",
+   "kind": "data",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Hellbilly project (= Billy G. Alexander, D1)",
+   "upstream": "",
+   "evidence": "made by apps/nixie/test/run.sh (ham_preview.c); map from NIXWORLD.BIC (Natural Earth, public domain)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false,
+   "lines": null
   }
  ],
  "spec_sources": {
@@ -6886,17 +9182,28 @@
     ]
    },
    {
-    "spec": "M17 Protocol Specification, Part II Internet interface (spec.m17project.org, m17-protocol-specification.readthedocs.io)",
-    "licence": "published specification",
+    "spec": "M17 Protocol Specification, Part II - Internet Interface (Draft) (github.com/M17-Project/M17_inet, \"M17 Internet Interface.md\" at commit 133299a, 2026-10-14; read 2026-12-25) and Part I - Air Interface 2.2.0 (github.com/M17-Project/M17_spec, M17_spec.tex at 6c986a1, 2026-12-09: LSD, CRC, TYPE, META, appendix A address encoding). spec.m17.dev did not resolve and the readthedocs IP page is gone (404) on 2026-12-25",
+    "licence": "published specification (M17_inet repository GPL-2.0, M17_spec GFDL): implemented from the text, no text or example code copied",
     "features": [
      5
-    ]
+    ],
+    "used_by": [
+     "apps/common/m17ip.h",
+     "apps/common/m17rx.h",
+     "apps/hotspot/hotspot.c",
+     "apps/hotspot/test/t_m17ip.c",
+     "tools/m17_fakerefl.py"
+    ],
+    "read_for_hotspot": "2026-12-25: only the two specification documents above. The owner allowed reading ShackBox and Open705 (both MIT) for this lane on 2026-12-25; not read: the specification was sufficient. No mrefd, urfd, sq6emm/open705 (GPL-3.0) or other client / reflector code read."
    },
    {
     "spec": "Codec 2 Algorithm Description (D. Rowe) - already the source of own_c2enc.h / own_c2dec.h",
     "licence": "published description",
     "features": [
      5
+    ],
+    "used_by": [
+     "apps/hotspot/hotspot.c (own_c2dec.h)"
     ]
    },
    {
@@ -7095,6 +9402,303 @@
      "licence": "own analysis",
      "read": [
       "docs/research/WIDE_SCOPE_10MHZ.md 3.1, 3.5"
+     ]
+    }
+   ]
+  },
+  "featuregap": {
+   "for": "docs/research/FEATURE_GAP_COMPETITORS.md (was docs/research/FEATURE_GAP_SHACKBOX_OPEN705.md, now a pointer; analysis only); no B-ICAT code was written from these sources",
+   "clean_room": "the owner allowed reading the source and docs of the two MIT projects (2026-12-25) for mechanism only; nothing copied. OpenDMR-derived files (non-commercial clause) were never opened: ShackBox firmware/src/modes/, firmware/src/vocoder/, dsp/armlink.c, app/gps_ui.*, app/ids.*, drivers/play_tx.c; Open705 src/modes/, src/vocoder/; every other C file was checked for an OpenDMR header first. sq6emm/open705 (GPL-3.0) not read for this page. Clones read-only in <work>/publish/thirdparty-cmp/.",
+   "sources": [
+    {
+     "spec": "bwattendorf/ShackBox (MIT; firmware an Open705 fork) master b336d017f58a (2026-12-24 13:30 -0500)",
+     "licence": "MIT (mechanism only, not copied)",
+     "read": [
+      "README.md (whole)",
+      "docs/FEATURES.md",
+      "docs/IDEAS.md (headings, 'Missing transmit features', 'Root certificates on the Wi-Fi chip')",
+      "docs/SERVICES.md l. 57 (OpenDMR non-commercial files)",
+      "docs/*.md and firmware/docs/*.md heads and status lines; docs/cloud/*.md status lines",
+      "firmware/docs: SCOUT, REPLAY, VMEM, KEYER, MORSE, SCANNER, CHIRP, PRESETS (docs/), RPTDIR, DR, SAT, FOX, AIS, POCSAG, CONTEST, POTA_SOTA, EMERGENCY_MODE, TRACK, THEMES, LANGUAGES, CIV, USB_AUDIO, DMM, RX800, SHARC_RX, DSB_ISB, TONE_SQUELCH, TX_4M, TX_WATCHDOG, NIGHTLY, SIMULATOR, BOOT_USB, HOTSPOT, HOTSPOT_FULL, NET_TERMINAL, HOME_AUTOMATION, WEB_LOGIN, WEB_KEYBOARD, WEB_PTT, HAMCLOCK_WEB, FIELDDAY, PSKREPORTER, WEATHER, LOOKUPS, APPS, WINLINK",
+      "docs: TX_SAFETY, SETTINGS_TX_MATRIX, UPDATE_MANIFEST, WINLINK_CARD, WINLINK_GATEWAYS, XARA_PORT, WEB_MIC_DV, HS_NETWORKS, LOGSYNC, NETS, BACKUP, BUG_BUNDLE, MARSCHAT",
+      "firmware/src/app: refcal, scout, ft8_bg, autoid, replay, vmem, kmem, macro_set, startup_cw, scanner, p25_trunk.h, sat_*, fox_*, contest, pota, emg, track, tz, world_map.h, tx_enable, radio_region, gen_tx, eebackup, start_why, setup_wiz.h, bt_cmd, civ, usb_audio, dmm, web_kbd.h, web_ptt.h, pskrep.h, wx_fetch.h, update.h, update_keys.h, fd_net, hs_relay, hs_air, dextra.h, hbp.h, ysfnet.h, m17net.h, refl_list.h, home, dtmf_det.h, http_req.h, mqtt_pkt.h, ardop.h",
+      "firmware/src/drivers/tx_guard.c, tx_guard.h; firmware/src/lib/log_card.h; firmware/src/wifi: web.c, web_sess.c, web_guard.c, tcp_stream.c, udp_psk.c, kbd_page.html",
+      "crates (lib.rs / docs): detect, webptt, pskreport, lookups, dxcluster, sntp, winlink, wlgw, rotator, propagation, morse_trainer, tz",
+      "file lists of crates/, firmware/src/app/, firmware/src/wifi/, web/, tools/, firmware/tools/"
+     ]
+    },
+    {
+     "spec": "va3bpf/Open705 (MIT) develop fccc22036f70 (2026-12-24 23:25 -0500)",
+     "licence": "MIT (mechanism only, not copied)",
+     "read": [
+      "README.en.md",
+      "NOTICE.md",
+      "docs/card.md (commands, settings)",
+      "src/wifi/web.c, web.h, web_page.html, netcon.c, nwp.c, wifi.c, tci.h, tci.c, tci_server.c",
+      "src/gui/tiles.h",
+      "src/app/ui_cmd.c l. 150-180",
+      "src/app/refcal.c, refcal_ui.c",
+      "git log (top 20)"
+     ]
+    }
+   ]
+  },
+  "w1rx": {
+   "for": "wave 1 receive apps SAT, FOX, SCOUT, MORSE (work/w1rx, 2026-12-25)",
+   "clean_room": "own code from published algorithms; ShackBox firmware/docs SAT.md, FOX.md, SCOUT.md, MORSE.md (MIT) read for mechanism only; no ShackBox / Open705 source file opened for this lane; no OpenDMR-derived file and nothing of sq6emm/open705 opened; the CelesTrak AIAA-2006-6753.zip used for its test vectors only (its reference code not opened)",
+   "sources": [
+    {
+     "spec": "F. R. Hoots, R. L. Roehrich, Spacetrack Report No. 3 (1980)",
+     "licence": "public report",
+     "used_by": [
+      "apps/common/sgp4.h"
+     ]
+    },
+    {
+     "spec": "D. A. Vallado et al., Revisiting Spacetrack Report #3, AIAA 2006-6753 (paper and verification set)",
+     "licence": "published paper / data",
+     "used_by": [
+      "apps/common/sgp4.h",
+      "apps/sat/test/t_sgp4.c"
+     ]
+    },
+    {
+     "spec": "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. (2013): GMST eq. 3-47, SEZ look angles",
+     "licence": "textbook",
+     "used_by": [
+      "apps/common/sgp4.h"
+     ]
+    },
+    {
+     "spec": "J. Bloom KE3Z, A Standard for Morse Timing Using the Farnsworth Technique (ARRL / QEX 1990)",
+     "licence": "published article",
+     "used_by": [
+      "apps/morse/morsetrain.h"
+     ]
+    },
+    {
+     "spec": "ITU-R M.1677-1 International Morse code",
+     "licence": "ITU recommendation",
+     "used_by": [
+      "apps/common/morse.h",
+      "apps/morse/morsetrain.h"
+     ]
+    },
+    {
+     "spec": "WSJT-X user guide: FT8 message forms",
+     "licence": "published documentation",
+     "used_by": [
+      "apps/scout/scout.h"
+     ]
+    },
+    {
+     "spec": "bwattendorf/ShackBox firmware/docs SAT.md, FOX.md, SCOUT.md, MORSE.md (MIT) b336d017f58a",
+     "licence": "MIT (mechanism only, not copied)",
+     "used_by": [
+      "apps/sat/sat.c",
+      "apps/fox/fox.c",
+      "apps/scout/scout.c"
+     ]
+    }
+   ]
+  },
+  "billyspot": {
+   "for": "docs/superpowers/specs/2026-12-25-billyspot-design.md and docs/research/BILLYSPOT_VS_MMDVM.md (v1 built 2026-12-25 on work/billyspot: each file has its files[] record); research/billyspot/hbp_proto.py (host prototype, own)",
+   "clean_room": "Protocols from published specifications, operator documentation, third-party manuals and READMEs, an MIT reimplementation (packet sizes only), the owner's own TH-D74 measurements and black-box captures (design S14). No GPL code read: MMDVMHost, MMDVM_HS, DMRGateway, YSFGateway / YSFClients, P25Clients, NXDNClients, ircDDBGateway, DStarGateway, MMDVM_CM, Pi-Star, WPSD, xlxd source (its README only). MMDVMHost's sample ini and READMEs were read for facts (setting names, defaults), not copied. ShackBox (MIT) not re-read; FEATURE_GAP 3.10 summary used.",
+   "read_on": "2026-12-25",
+   "sources": [
+    {
+     "spec": "Homebrew Repeater Protocol (DL5DI), BrandMeister wiki 'Homebrew repeater protocol' and '/Spec' (rev. 2015-12-24), DMRplus IPSC protocol PDF; OK-DMR DMR-HAM-Protocols homebrew-2015.md; go-brandmeister homebrew package docs",
+     "licence": "CC BY-NC-SA 4.0 (wiki text) / public documentation: implemented from the description, no text copied",
+     "read": [
+      "login, RPTC field widths, DMRD layout, keep-alive, the RF-module rule"
+     ],
+     "used_by": [
+      "research/billyspot/hbp_proto.py",
+      "apps/common/net_hbp.h",
+      "tools/bspot_fake.py"
+     ]
+    },
+    {
+     "spec": "BrandMeister help and news pages: hotspot security, dynamic vs static talk groups, common connection issues, Pi-Star/MMDVM connection; YSF Direct (wiki, 2026-01-08)",
+     "licence": "operator documentation",
+     "read": [
+      "password, ESSID, TG 4000 / 9990, auto-static, YSF Direct login"
+     ]
+    },
+    {
+     "spec": "TGIF help (tgif.network/help.php); DMR+ options (freestar.network, dvsph.net options generator); FreeDMR VOICE=0 (forum.pistar.uk)",
+     "licence": "operator / community documentation",
+     "read": [
+      "ports, security key, options strings"
+     ]
+    },
+    {
+     "spec": "xlxd README (github.com/LX3JL/xlxd)",
+     "licence": "README only (GPL project; no code read)",
+     "read": [
+      "ports, keep-alive and timeouts of DExtra / DPlus / DCS, NXDN packet sizes, codec per mode, gain offsets"
+     ]
+    },
+    {
+     "spec": "siteworxpro/ysf-reflector-go protocol.go",
+     "licence": "MIT (packet sizes and field order only, not copied)",
+     "read": [
+      "YSFP / YSFU / YSFS / YSFD sizes"
+     ]
+    },
+    {
+     "spec": "RadioFoundry YSF air interface notes (radiofoundry.org/docs/spec/ysf)",
+     "licence": "MIT documentation",
+     "read": [
+      "YSF DN / VW vocoder framing"
+     ]
+    },
+    {
+     "spec": "JARL D-STAR STD 6.0 (STD6_0_E.pdf)",
+     "licence": "published standard",
+     "read": [
+      "D-STAR header and slow data (reference only)"
+     ]
+    },
+    {
+     "spec": "Icom IC-705 Advanced Manual section 15 (DV Gateway), IC-705 firmware information sheets 1.20-1.40; Icom America RS-MS3A page",
+     "licence": "Icom documentation",
+     "read": [
+      "internal gateway Terminal / Access Point mode, requirements"
+     ]
+    },
+    {
+     "spec": "SharkRF openSPOT4 manuals (DMR usage notes, specifications), openSPOT2 NXDNReflector connector",
+     "licence": "vendor documentation",
+     "read": [
+      "XLX module TGs, NXDN one TG per reflector, product facts"
+     ]
+    },
+    {
+     "spec": "g4klx/MMDVMHost README and MMDVM-Host.ini sample; g4klx repository list; juribeparada/MMDVM_HS and MMDVM_CM READMEs",
+     "licence": "GPL-2.0 projects: README and sample configuration read for facts only, no code",
+     "read": [
+      "modes, settings and defaults, M17 removal, board list, cross-mode tools"
+     ]
+    },
+    {
+     "spec": "Pi-Star (pistar.uk, /beta), WPSD (wpsd.radio, manual.wpsd.radio, w0chp.radio/legal), BridgeCom hotspot product pages, a miklor.com hotspot review, DX Engineering listings, Amazon MMDVM NanoPi NEO listings, wiki.m17project.org/hotspot_mmdvm, icqpodcast.com M17 removal articles, m17project.org WPSD M17 fork note",
+     "licence": "public product / news pages",
+     "read": [
+      "comparison facts"
+     ]
+    },
+    {
+     "spec": "47 CFR 97.101, 97.109, 97.119, 97.201, 97.205, 97.313 (law.cornell.edu); ARRL band plan and AMSAT hotspot notice (arrl.org); AMSAT ANS-208; miklor.com hotspot frequencies; RSGB 70 cm band plan; Ofcom 2024 licensing statement (search snippet) and RSGB / OARC notes; IARU R1 70 cm notes (UBA), DARC 70 cm band plan 2025, IARU R1 VHF Handbook 10.03",
+     "licence": "law / band plans / public notes",
+     "read": [
+      "design section 9 user notes, S8 refusals"
+     ]
+    },
+    {
+     "spec": "Owner's own TH-D74 work (read-only): frankenverter-public docs MANUAL, YSF_ROUTING, YSF_BRANDMEISTER, WIRESX, DESTINATIONS, LESSONS, STATE, TELEMETRY; tools/dv_send.py (network packet shapes measured against MMDVMHost as a black box); TH-D74 docs/journey/32",
+     "licence": "own (LicenseRef-BICAT-Proprietary)",
+     "read": [
+      "lessons, measured packet shapes, the owner's hotspot setup"
+     ]
+    },
+    {
+     "spec": "M17 Internet Interface (Part II) and Codec 2 / IMBE sources already recorded for HOTSPOT and the vocoder lane",
+     "licence": "as recorded in spec_sources.sources",
+     "read": [
+      "reused"
+     ]
+    }
+   ]
+  },
+  "ambe2_slot": "2026-12-25 (owner): FRANKEN2 2.4 loads an optional user-supplied AMBE+2 receive module through apps/common/a2rx_abi.h. The slot, its stub, harness and check are own code and public. The owner's private module (mbelib-neo, GPL-2.0-or-later) lives only in <work>/private/ambe2 (its own git), is in no file of this repository, and publish_scan.private_vocoder refuses it in the public tree, the release and the site.",
+  "bi1bif_20261225": {
+   "for": "docs/COMPETITIVE_BI1BIF.md (section 0, changes since 2026-12-06) and docs/research/FEATURE_GAP_COMPETITORS.md (BI1BIF column, 1.16, 2.1, 2b, 3.13 G45-G57, O23-O28, R12-R13); branch work/bi1bif, 2026-12-25; analysis only, no B-ICAT code written",
+   "clean_room": "facts only (rule of docs/COMPETITIVE_BI1BIF.md; owner decision O27): BI1BIF has no licence file (license: null) and its README asks permission before its code, patches or docs are copied for sale. No source, patch, module, binary or asset of theirs was opened or copied: the files of IC-705-v1.10.0-Source.zip were listed by name and only its README.txt read; docs/converter/ listed by name; BEARSSL.TXT and SC16OFL.TXT (third-party licence notices) read for their licence lines only. Read-only clone <work>/research_thirdparty/bi1bif_2026-12-25 (not redistributed).",
+   "sources": [
+    {
+     "spec": "BI1BIF/IC-705-Firmware main 630090a0850b1193262a3745decac639363c4b6d (2026-12-18 17:40 +0800, still HEAD on 2026-12-25), release v1.10.0",
+     "licence": "none (README terms: permission needed for sale or bundling); facts only",
+     "read": [
+      "README.md (whole: feature table, install table, release notes v1.4.0-v1.10.0)",
+      "docs/RELEASE_V1_10_0.md",
+      "docs/IC705_MAPS.md",
+      "ROADMAP.md (dated 2026-11-19)",
+      "git log 54e3c29..630090a (28 commit subjects)",
+      "docs/converter/ file names; IC-705-v1.10.0-Source.zip: file names and README.txt only"
+     ]
+    },
+    {
+     "spec": "GitHub API for BI1BIF/IC-705-Firmware on 2026-12-25: repo (157 stars, 25 forks, 88 open issues, pushed 2026-12-18), releases (v1.9.0, v1.9.1, v1.9.3, v1.9.4, v1.9.5, v1.10.0, aprs-maps-20261211), tags, branches, Pages source (main /docs)",
+     "licence": "public metadata",
+     "read": [
+      "gh api repos/..., /releases, /tags, /branches, /pages"
+     ]
+    },
+    {
+     "spec": "BI1BIF issues #38-#93 (titles, states, dates); bodies and comments of #52, #55, #72, #80, #87",
+     "licence": "public issue text; facts only",
+     "read": [
+      "gh issue list --search created:>=2026-12-06",
+      "gh issue view 52 55 72 80 87"
+     ]
+    },
+    {
+     "spec": "https://bi1bif.github.io/IC-705-Firmware/ with aprs-sim.html and ftx-v2-sim.html, rendered 2026-12-25 with Playwright (Chromium /usr/bin/chromium), Chinese and English, every demo tab (Map / APRS-IS, Weather, HF propagation, FT8, FT4, APRS, SSTV, CW, Digital voice) clicked; page text, link list and screenshots kept in the session scratchpad only",
+     "licence": "public web page; facts only (no asset copied)",
+     "read": [
+      "page text",
+      "links (China province PBF downloads, notices)",
+      "WX and PROP demo screenshots"
+     ]
+    },
+    {
+     "spec": "our own checks 2026-12-25: http://api.open-meteo.com/v1/forecast answered 200 over plain HTTP; http://www.hamqsl.com/solarxml.php answered 301 to HTTPS (curl)",
+     "licence": "own measurement",
+     "read": [
+      "HTTP status lines"
+     ]
+    },
+    {
+     "spec": "earlier own BI1BIF reviews: docs/BI1BIF_REVIEW.md, docs/COMPETITIVE_BI1BIF.md (2026-12-07), docs/AUTOSEQ.md, docs/INSTALLER.md, docs/incident/BI1BIF_LEARNINGS.md; local copy research_thirdparty/bi1bif_2026-12-06 (at 630090a since 2026-12-19)",
+     "licence": "own analysis",
+     "read": [
+      "whole"
+     ]
+    }
+   ]
+  },
+  "cwkey_pro_20261225": {
+   "for": "docs/research/CWKEY_PRO_COMPARISON.md and the CWDX 1.1 / MORSE 1.1 features built from it (apps/common/cwcall.h, scp.h, pileup.h, cwmacro.h); branch work/cwpro, 2026-12-25",
+   "clean_room": "facts only: the product page and three user manuals were read for their feature lists; no source, binary, image or text of CWK / CW Key was copied or opened (the GPL-3.0 CW Key 1.2 source on GitHub was not looked at). Their numbers are quoted as their claims.",
+   "sources": [
+    {
+     "spec": "https://www.iz0jny.it/cwkey-pro/ (CWK PRO 1.4 page), read 2026-12-25 (curl, page text)",
+     "licence": "public web page; facts only",
+     "read": [
+      "whole page text, link list"
+     ]
+    },
+    {
+     "spec": "github.com/IZ0JNY/CWKey release ic705-v1.9: CWK-IC705-905-9700-Manual.pdf (37 pages), read 2026-12-25",
+     "licence": "user manual; facts only",
+     "read": [
+      "whole (text extracted in the session scratchpad, not kept)"
+     ]
+    },
+    {
+     "spec": "github.com/IZ0JNY/CWKey release v1.4: CWK-PRO-Manual.pdf (91 pages), read 2026-12-25",
+     "licence": "user manual; facts only",
+     "read": [
+      "whole"
+     ]
+    },
+    {
+     "spec": "github.com/IZ0JNY/CWKey release v1.2: CWKey-Manual.pdf (88 pages), read 2026-12-25",
+     "licence": "user manual (CW Key 1.2 is GPL-3.0); facts only",
+     "read": [
+      "whole"
      ]
     }
    ]

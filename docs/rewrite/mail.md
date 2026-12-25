@@ -40,7 +40,7 @@ Receive: BillyBEAST's `afsk1200.h` and `aprs_tx.h` are included from `apps/beast
 the shortest frame passed on became the macro `BM_MINFRAME` (default 18 as before, BEAST.APP rebuilt byte for byte
 identical); MAIL sets 17, because SABM, UA and RR without digipeaters are 15 bytes + FCS and were dropped.
 
-Not in v1 (as designed): the answering mailbox (v2, `pmstx=1` behind `tx=1`), Winlink over packet (v2), ARDOP (v3),
+Not in v1 (as designed): the answering mailbox (v2, `pmstx=1` behind `tx=1`: **done in 1.1**, below), Winlink over packet (v2), ARDOP (v3),
 VARA (excluded). Also not done: resuming a cut download from the server (MAIL always answers `+` from offset 0;
 sending a resumed message when the server asks `!offset` works), SREJ, XID, modulo 128 (SABME gets DM).
 
@@ -72,3 +72,55 @@ delete; a message written by CI-V typing; WINLINK SEND through `tools/emu_netsim
 - receive on a busy 1200 Bd channel: mail for the owner's call lands in the inbox;
 - connect out to a BBS (dummy load / low power first): T1 against the radio's TX turnaround;
 - Winlink telnet: only after the WDT answers (above).
+
+## v2 (MAIL 1.1, 2026-12-25, branch `work/f8v2`): the answering mailbox
+
+| Part | File | Source |
+|---|---|---|
+| the mailbox (session, commands, privacy, limits, idle, log) | `apps/mail/pms.h` | own; the link is `ax25.h` in `AX25_ANSWER_ACCEPT` |
+| the transmit path (gate probe, 20 s per transmission, 400 ms lead, HALT) | `apps/common/txguard.h` | own (docs/TX_GUARD.md) |
+
+- **Answers** a SABM to `MYCALL-<pmsssid>` (MAIL.CFG `pmsssid=`, default 1) only while it is armed: `pmstx=1`, a call
+  sign, FM-D, no LINK or Winlink session, and B-ICAT's gate open (`bicat_probe(BICAT_F_TX_MODES)` cur 0: tx=1, DATA MOD
+  = WLAN, Icom's permit). Checked every 500 ms and before every answer. Disarmed, nothing is sent and the SABM is stored
+  as a connect attempt (v1). A gate that closes between the connect and the answer drops the session silently.
+- **Commands:** `L`, `R n`, `S [CALL]` (subject, text, `/EX` or Ctrl-Z), `K n`, `B`, `?`. A caller sees only their own
+  mail: messages they left (inbox, From: their call) and messages the owner left for them (outbox, To: their call,
+  no `@`; read = moved to SENT). Mail for another call is refused (no forwarding). 20 messages per caller, 2 KB each,
+  3-minute idle limit, T1 x (2 x digis + 1). Every session in the daily log, never message text.
+- **Memory:** the mailbox shares MAIL's one AX.25 link with LINK (roles; never both) and borrows the reader's buffer,
+  so `struct db` grew by 4,412 B to 72,836 B (MEMORY_MOVES.md).
+- **HALT:** while MAIL transmits, any touch or EXIT stops it (txguard poll) and turns the mailbox off. MONITOR's
+  [PMS ON] / [PMS OFF] turns it on and off (and writes `pmstx=`).
+
+Tests: `apps/mail/test/t_pms.c` (73 checks: a simulated peer over a simulated 1200 Bd channel; the exact UA bytes,
+banner, S / L / R / K / B, privacy, delivery, limits, digipeater T1, 20 % loss, the peer gone, idle, disarmed silence,
+a gate closing after the connect), `apps/common/test/t_txguard.c` (31 checks). Both run from `test/run.sh`.
+Radio checks: docs/RADIO_TODO.md PM1-PM5 (dummy load first).
+
+### Emulator check (2026-12-25, instance 2, owner f8v2)
+
+Gated PRJ-20261224c E140 firmware (705EBICT.dat MD5 e3f509e0...), RAM filled with random seed 2513, FM-D 145.050,
+DATA MOD = WLAN (`emu_txsetup.py tx`), MAIL.CFG `pmstx=1 pmsssid=1 paclen=256 t1=30`. Screens and records:
+`<work>/publish/reports/f8v2/` (outside the repo).
+
+- **The first boot (seed 2512) found a bug:** MAIL stopped with a data abort at address 0x64. The mailbox had no link
+  yet but was disarmed through it (commit c01bb0a, t_pms `t_uninitialised`). Screen 00.
+- **A whole session, N0 calls only.** `test/pmswav.c gen` is N0ABC-3's side: SABM, L, S + subject + text /EX, L, B, RR,
+  UA. MAIL answered all of it:
+  - UA, then the banner as I0,0;
+  - "Subject:", "Enter the text", "Message stored as 1" with the prompt;
+  - the list with the new message;
+  - "73 de N0TEST", then DISC P, answered by UA F.
+  - The daily log has 9 transmissions (each "TX off" without a gate) and "PMS N0ABC-3 connected / L / stored 1 / L / B /
+    disconnected: bye, 4 commands".
+  - The DR_AF recording decoded 8 of the 9 back (`pms_tx_decoded.txt`; the answer to the first L was missed by the
+    decoder, the log has it).
+  - INBOX shows the message from N0ABC-3, BELL 1 (screens 01-04).
+- **Gate closed:** DATA MOD set to USB (gate 4), the SABM played again. The recording had 0 frames, there was no TX line,
+  MONITOR said `TX off: DATA MOD is not WLAN`, and the SABM was kept as a connect attempt (BELL 2; screen 05).
+- **The same run, DTMF 1.1:** emu_netsim and `apps/dtmf/test/fake_broker.py` on 127.0.0.1:18883. `*1234 20 #` and
+  `*1234 21 #` gave "MQTT sent" twice. The broker got CONNECT (user radio, the DTMF.KEY line-2 password, keep alive 60,
+  clean), PUBLISH `home/porch/set` OFF, then ON with retain, PINGREQ, DISCONNECT and a close: 0 errors, 0 warnings
+  against MQTT 3.1.1. `*9999 20 #` was "refused: PIN" with no connection (screen 06, `dtmf_broker_log.jsonl`).
+- **Transmit guard apps:** docs/TX_GUARD.md 6.2.

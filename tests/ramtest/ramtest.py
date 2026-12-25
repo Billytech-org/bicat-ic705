@@ -63,6 +63,7 @@ HOOK_ROWS = [
     (0x40, 'IRQ',         0x12, 'icom_irq',      'irq'),
 ]
 HOOK_ROWS.append((0x48, 'scope conv', 0x1f, 'scope_conv', 'bl'))   # API 33: DSP comms handler (task)
+HOOK_ROWS.append((0x4c, 'mic screen', 0x1f, 'voice_screen', 'bl'))  # API 35: routing's Voice TX screen test (task)
 HOOK_ROWS_J140 = [                                          # J140 / J141 only (make_image_own.hooks)
     (0x44, 'region',      0x1f, 'ret',           'region'),  # b from Icom's region function: r0 = 0 before init
 ]

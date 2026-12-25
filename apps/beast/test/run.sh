@@ -8,6 +8,7 @@ gcc -O2 -Wall -Wno-unused-function -Wno-misleading-indentation -o "${TMPDIR:-/tm
 gcc -O2 -Wall -Wno-unused-function -Wno-misleading-indentation -o "${TMPDIR:-/tmp}/t_aprsis" t_aprsis.c && "${TMPDIR:-/tmp}/t_aprsis"
 gcc -O2 -Wall -o "${TMPDIR:-/tmp}/t_cfgsize" t_cfgsize.c && "${TMPDIR:-/tmp}/t_cfgsize"
 gcc -O2 -Wall -Wno-unused-function -o "${TMPDIR:-/tmp}/t_cfgsave" t_cfgsave.c && "${TMPDIR:-/tmp}/t_cfgsave"
+python3 t_ui.py | tail -1                                     # the UI restyle kit (beastui.h) vs tools/mkui.py
 ./beast_decode -d ../BEASTDEV.TXT < corpus_hex.txt > /tmp/beast_corpus.out
 if diff -u corpus.expected /tmp/beast_corpus.out; then echo "parser corpus: OK ($(grep -c '^[0-9]' corpus.expected) packets)"; else echo "parser corpus: CHANGED"; exit 1; fi
 CD="${BEAST_TNC_CD:-<work>/recordings/tnc_test}"   # the WA8LMF CD (optional)

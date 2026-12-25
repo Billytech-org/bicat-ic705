@@ -29,16 +29,16 @@ python3 ../bind/gen_bind.py --fw $FW "$STOCK_MAIN" ../bind/$FW/bind_table.h ../b
 $TC/arm-none-eabi-gcc $F -c hook.S -o $O/hook.o
 $TC/arm-none-eabi-gcc $F -I../gfx -c audio.c -o $O/audio.o
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../gfx -c overlay.c -o $O/overlay.o    # Thumb: B-ICAT task only, 20 Hz (-1 KB; API 32 QUICK button, 2026-12-08)
-$TC/arm-none-eabi-gcc $F -c bind.c -o $O/bind.o
+$TC/arm-none-eabi-gcc $F -Os -mthumb -c bind.c -o $O/bind.o      # Thumb-2: once at init (RB room, 2026-12-25)
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -c task.c -o $O/task.o
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -c probe.c -o $O/probe.o
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c sd.c -o $O/sd.o      # Thumb: task-only FS calls, cold (-720 B; card-full guard, 2026-12-06)
-$TC/arm-none-eabi-gcc $F -Os -I../sdk -c loader.c -o $O/loader.o
+$TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c loader.c -o $O/loader.o   # Thumb-2: once per app start; app_trampoline stays ARM (RTX task entry; RA room, 2026-12-24)
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -I../gfx -c svc.c -o $O/svc.o   # Thumb-2: app-task service calls, no asm (room for net.c, 2026-12-20)
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c net.c -o $O/net.o      # Thumb-2: network service (app task; 2026-12-20)
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c cfg.c -o $O/cfg.o      # Thumb: cold, once per card read (saves ~400 B, 2026-12-06 hardening)
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -c rxwide.c -o $O/rxwide.o
-$TC/arm-none-eabi-gcc $F -Os -mthumb -c scopeal.c -o $O/scopeal.o   # API 33 scope auto level (once per sweep; Thumb-2)
+$TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c scopeal.c -o $O/scopeal.o   # API 33 scope auto level, API 34 scope_read / scope_win (once per sweep + task tick; Thumb-2)
 RG=; case $FW in J*) RG=$O/region.o                               # J140/J141 band plan only (E: not linked, image unchanged)
 $TC/arm-none-eabi-gcc $F -Os -mthumb -c region.c -o $O/region.o;; esac  # Thumb: cold, once a second
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -c cursor.c -o $O/cursor.o
@@ -50,6 +50,8 @@ $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c strip.c -o $O/strip.o    # Thum
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c gps.c -o $O/gps.o        # Thumb: B-ICAT task, once a second (-716 B; API 33)
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -c freq.c -o $O/freq.o
 $TC/arm-none-eabi-gcc $F -I../sdk -c tx.c -o $O/tx.o
+$TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c tune.c -o $O/tune.o          # API 35 tune modes + restore (Thumb: app task / task tick, cold)
+$TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c miclisten.c -o $O/miclisten.o   # API 35 mic listen (Thumb: hook once per routing run, task tick)
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -c memprobe.c -o $O/memprobe.o
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -c mod.c -o $O/mod.o
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c backup.c -o $O/backup.o   # API 29 raw_read (Thumb: cold)
@@ -58,7 +60,7 @@ $TC/arm-none-eabi-gcc $F -Os -I../sdk -c rec.c -o $O/rec.o
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c input.c -o $O/input.o    # Thumb: panel task, once per touch / key read (-0.6 KB; API 32 mode-box hold, 2026-12-08)
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c civ.c -o $O/civ.o        # Thumb: CI-V task, per command (-436 B; API 33)
 $TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -c log.c -o $O/log.o    # Thumb: B-ICAT task, every 2 s (-640 B; card-full guard)
-$TC/arm-none-eabi-gcc $F -Os -I../sdk -I../gfx -c digi.c -o $O/digi.o
+$TC/arm-none-eabi-gcc $F -Os -mthumb -I../sdk -I../gfx -c digi.c -o $O/digi.o   # Thumb-2: decoder panel, 20 Hz (RA room, 2026-12-24)
 $TC/arm-none-eabi-gcc $F -Os -I../sdk -I../gfx -c screen.c -o $O/screen.o
 $TC/arm-none-eabi-gcc $F -Os -c ../gfx/gfx.c -o $O/gfx.o
 $TC/arm-none-eabi-gcc $F -O1 -fno-tree-loop-distribute-patterns -c libc_min.c -o $O/libc_min.o
@@ -66,7 +68,7 @@ $TC/arm-none-eabi-gcc $F -Os -c ../gfx/frank_ui.c -o $O/frank_ui.o
 # link script: bicat.ld with this variant's origin (unchanged text for 0x2036a000; the gap still ends at 0x2037fc00)
 sed "s/ORIGIN = 0x2036a000, LENGTH = 0x15c00/ORIGIN = $ENTRY, LENGTH = $(printf '%#x' $((0x2037fc00 - $ENTRY)))/" bicat.ld > $O/bicat_fw.ld
 grep -q "ORIGIN = $ENTRY," $O/bicat_fw.ld || { echo "link script: origin $ENTRY not set"; exit 1; }
-$TC/arm-none-eabi-gcc $F -nostdlib -T $O/bicat_fw.ld $O/hook.o $O/audio.o $O/overlay.o $O/gfx.o $O/frank_ui.o $O/bind.o $O/task.o $O/probe.o $O/sd.o $O/loader.o $O/svc.o $O/net.o $O/cfg.o $O/rxwide.o $RG $O/scopeal.o $O/cursor.o $O/builtin.o $O/frnk.o $O/crash.o $O/stats.o $O/strip.o $O/gps.o $O/freq.o $O/tx.o $O/memprobe.o $O/mod.o $O/backup.o $O/spk.o $O/rec.o $O/input.o $O/screen.o $O/digi.o $O/civ.o $O/log.o $O/libc_min.o -lgcc -o $O/bicat.elf
+$TC/arm-none-eabi-gcc $F -nostdlib -T $O/bicat_fw.ld $O/hook.o $O/audio.o $O/overlay.o $O/gfx.o $O/frank_ui.o $O/bind.o $O/task.o $O/probe.o $O/sd.o $O/loader.o $O/svc.o $O/net.o $O/cfg.o $O/rxwide.o $RG $O/scopeal.o $O/cursor.o $O/builtin.o $O/frnk.o $O/crash.o $O/stats.o $O/strip.o $O/gps.o $O/freq.o $O/tx.o $O/tune.o $O/miclisten.o $O/memprobe.o $O/mod.o $O/backup.o $O/spk.o $O/rec.o $O/input.o $O/screen.o $O/digi.o $O/civ.o $O/log.o $O/libc_min.o -lgcc -o $O/bicat.elf
 # .bss goes INTO the blob as zeros: Icom's startup never clears the code gap, the radio's RAM holds garbage at power-up
 # (the unpublished incident analysis: uninitialised bicat_tx_active crashed the 250 us audio tick, black screen).
 $TC/arm-none-eabi-objcopy -O binary --set-section-flags .bss=alloc,load,contents $O/bicat.elf $O/bicat.bin
@@ -95,5 +97,13 @@ NT=$(mktemp -d); gcc -O2 -Wall -DNET_HOST_TEST -I../sdk -I. -o $NT/test_net ../.
 if [ $R = 0 ]; then tail -1 $NT/out.txt; else cat $NT/out.txt 2>/dev/null || true; fi
 rm -rf $NT; [ $R = 0 ] || { echo "network service host test failed"; exit 1; }
 fi
+# API 34 scope services on the host (tests/scopewin: scope_read, the window service against a model of Icom's setters)
+if [ ! -f ../../tests/scopewin/test_scopewin.c ]; then echo "WARNING: scope service host test not run: tests/scopewin missing"
+else sh ../../tests/scopewin/run.sh || { echo "scope service host test failed"; exit 1; }; fi
+# API 35 (runtime release RB): heartbeat, HALT, limits, txpwr / txidle / txboot, mic listen, tune restore, DV hand-off
+# (tests/runtime_rb, Unicorn: the built blob against a model of Icom, ~5 s)
+if [ ! -f ../../tests/runtime_rb/test_rb.py ]; then echo "WARNING: RB host test not run: tests/runtime_rb missing"
+else python3 ../../tests/runtime_rb/test_rb.py --fw $FW > $O/test_rb.txt && R=0 || R=$?
+if [ $R = 1 ]; then grep -v "^ok" $O/test_rb.txt; exit 1; elif [ $R != 0 ]; then echo "WARNING: RB host test not run: $(tail -1 $O/test_rb.txt)"; else tail -1 $O/test_rb.txt; fi; fi
 $TC/arm-none-eabi-nm -n $O/bicat.elf | grep -E " bicat_|_bicat" 
 echo "B-ICAT runtime for $FW"; ls -la $O/bicat.bin

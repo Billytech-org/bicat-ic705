@@ -26,7 +26,7 @@
 static long T24, consumed, end24;            /* true time, receive samples consumed, end of the run (24 kHz)      */
 static int16_t *AIR; static long AIRn;       /* what the radio receives                                           */
 static int16_t TXS[24000 * 8]; static long TXn, tx_at = -1; static int tx_on, tx_begins;
-static uint32_t FREQ = 444925000u; static int ptt;
+static uint32_t FREQ = 444925000u; static int ptt; static long ptt_at = -1;   /* ptt_at: PTT pressed at T24 */
 static long retune_at = -1; static uint32_t retune_hz;   /* the operator turns the dial at T24 = retune_at          */
 static char DIR[256], LOG[65536]; static int logn;
 static FILE *FD[4];
@@ -49,7 +49,7 @@ static void f_sleep(uint32_t ms) { T24 += 24L * (long)ms + rand() % 24; }   /* w
 static void f_yield(void) {}
 static uint32_t f_tick(void) { return (uint32_t)(T24 / 24); }
 static int f_meminfo(struct icap_meminfo *m) { (void)m; return -1; }
-static int f_radio(struct icap_radio *r) { if (retune_at >= 0 && T24 >= retune_at) FREQ = retune_hz; memset(r, 0, sizeof *r); r->freq_hz = FREQ; r->is_tx = (uint8_t)tx_on; r->reserved[0] = (uint8_t)(BICAT_RS_PTT_VALID | (ptt ? BICAT_RS_MIC_PTT : 0)); return 0; }
+static int f_radio(struct icap_radio *r) { if (ptt_at >= 0 && T24 >= ptt_at) ptt = 1; if (retune_at >= 0 && T24 >= retune_at) FREQ = retune_hz; memset(r, 0, sizeof *r); r->freq_hz = FREQ; r->is_tx = (uint8_t)tx_on; r->reserved[0] = (uint8_t)(BICAT_RS_PTT_VALID | (ptt ? BICAT_RS_MIC_PTT : 0)); return 0; }
 static int f_stop(void) { return T24 >= end24; }
 static uint32_t f_task(void) { return 0; }
 static int f_clock(struct icap_time *t) { t->year = 2026; t->mon = 12; t->day = 9; t->hour = 12; t->min = (uint8_t)(T24 / 24000 / 60); t->sec = (uint8_t)(T24 / 24000 % 60); t->wday = 3; return 0; }
@@ -79,6 +79,33 @@ static int f_mode(char *b, int m) { (void)b; (void)m; return 0; }
 static int b_probe(uint32_t f, struct bicat_cap *c) { memset(c, 0, sizeof *c); if (f == BICAT_F_AUDIO_RATES) { c->value = BICAT_RATE_24K; return 0; } return ICAP_E_NOSYS; }
 static int b_rate(uint32_t hz) { return hz == 24000 ? 24000 : -1; }
 static int b_zero(uint32_t x) { (void)x; return 0; }
+/* the card modules (2026-12-25, AMBE2RX slot): B-ICAT holds one module at a time (bicat/runtime/mod.c), so the fake
+ * keeps what is "in the region"; the main module is a fake VOXIMBE (IMBE + Codec 2, no AMBE+2: a fixed tone), the slot
+ * module the stub of a2rx_stub.c (no AMBE+2 code), changed per case to make every refusal */
+#define A2RX_STUB_HOST
+#include "a2rx_stub.c"
+static int card_main, card_a2, a2_err, n_load_main, n_load_a2, n_load_a2_tx, n_main_dec, region;   /* region: 1 main, 2 slot */
+static struct a2rx_exports A2X; static uint32_t A2MEMSZ = 65536; static uint64_t MODMEM[65536 / 8];
+static int16_t SPK[24000 * 12]; static long SPKn;
+static int fm_init(void *m, uint32_t n) { (void)m; (void)n; return 0; }
+static int fm_codecs(void) { return 1 << DV_VC_IMBE_144 | 1 << DV_VC_C2_3200; }
+static int fm_decode(void *st, int codec, const uint8_t *b, int nb, int16_t *pcm, int max)
+{ (void)st; (void)b; if (region != 1 || (codec != DV_VC_IMBE_144 && codec != DV_VC_C2_3200) || max < 160 || nb <= 0) return -1; n_main_dec++; for (int i = 0; i < 160; i++) pcm[i] = (int16_t)((i & 4) ? 3000 : -3000); return 160; }
+static void fm_reset(void *st, int codec) { (void)st; (void)codec; }
+static const struct voxown_exports FMAIN = { VOXOWN_MAGIC, VOXOWN_ABI, 64, 0, fm_init, fm_codecs, fm_decode, fm_reset, 0, "VOXIMBE fake" };
+static int b_modload(const char *name, void **ex, void **mem, uint32_t *memsz)
+{
+    if (!strcmp(name, "AMBE2RX.MOD")) {
+        n_load_a2++; if (tx_on || ptt) n_load_a2_tx++;
+        if (!card_a2) return ICAP_E_IO;
+        region = 0; if (a2_err) return a2_err;                     /* a file problem: the old module is gone too   */
+        *ex = &A2X; *mem = MODMEM; *memsz = A2MEMSZ; region = 2; return 0;
+    }
+    if (!strcmp(name, "VOXIMBE.MOD") && card_main) { n_load_main++; *ex = (void *)&FMAIN; *mem = MODMEM; *memsz = 4096; region = 1;  /* state_size 64 */ return 0; }
+    return ICAP_E_IO;
+}
+static int b_spk(const int16_t *b, int n) { for (int i = 0; i < n && SPKn < (long)(sizeof SPK / 2); i++) SPK[SPKn++] = b[i]; return n; }
+static const struct a2stub *STUB(void) { return (const struct a2stub *)(const void *)MODMEM; }
 static struct bicat_svc S;
 static void fake_init(void)
 {
@@ -93,6 +120,7 @@ static void fake_init(void)
     S.magic = BICAT_MAGIC; S.api_version = BICAT_API_VERSION;
     S.probe = b_probe; S.audio_set_rate = b_rate; S.tx_set_rate = b_rate; S.tx_set_keying = b_zero; S.audio_set_stream = b_zero;
     S.f_seek = f_seek; S.icomrec_pause = b_zero; S.spk_set_mute = b_zero;
+    S.mod_load = b_modload; S.spk_write = b_spk;
 }
 
 /* ---------------------------------------------------------------- air signals */
@@ -247,6 +275,9 @@ static void app_reset(void)
     strcpy(c_voice, "1"); strcpy(c_voicetx, "0"); strcpy(c_txmode, "0"); strcpy(c_mute, "1"); strcpy(c_log, "1");
     strcpy(c_txtest, "0"); strcpy(c_slot, "2"); c_dgid[0] = c_can[0] = 0; strcpy(c_bench, "0"); dmradj = 0; txlevel = 100; txinv = 0;
     T24 = consumed = 0; TXn = 0; tx_at = -1; tx_on = 0; tx_begins = 0; logn = 0; LOG[0] = 0; ptt = 0;
+    voc_ok = voc_cur = voc_want = a2_gone = a2_fail = 0; voice_state = 0; memset(voc_mode_reset, 0, sizeof voc_mode_reset);
+    card_main = card_a2 = a2_err = n_load_main = n_load_a2 = n_load_a2_tx = n_main_dec = region = 0; SPKn = 0;
+    A2X = a2rx_stub_exports; memset(MODMEM, 0, sizeof MODMEM); A2MEMSZ = 65536; put_file("AMBE2RX.MOD", 0);
 }
 static void run_app(const char *title, const int16_t *air, long n, long seconds)
 {
@@ -479,6 +510,100 @@ static void port_cases(void)
     }
 }
 
+/* ---------------------------------------------------------------- the AMBE2RX slot (2026-12-25): bring your own AMBE+2
+ * receive module (apps/common/a2rx_abi.h, docs/AMBE2_BYO_MODULE.md), tested with the stub (no AMBE+2 code) */
+static int count(const char *hay, const char *s) { int k = 0; for (const char *p = hay; (p = strstr(p, s)) != 0; p++) k++; return k; }
+static long spk_energy(void) { long e = 0; for (long i = 0; i < SPKn; i++) e += SPK[i] < 0 ? -SPK[i] : SPK[i]; return e; }
+static void slot_call(int mode, int nv)
+{
+    GENn = 0; gen_silence(12000);
+    if (mode == DV_MODE_YSF) gen_call(mode, 0, 0, 0, "N0CALL", "ALL", nv); else if (mode == DV_MODE_NXDN) gen_call(mode, 1, 4242, 3101, 0, 0, nv);
+    else gen_call(mode, 1, 3112345, 91, 0, 0, nv);
+    gen_silence(24000 * 2);
+}
+static int n_bad49;
+static int fail_init(void *m, uint32_t n) { (void)m; (void)n; return -1; }
+static int bad49(void *st, const uint8_t *b, const struct a2rx_err *e, int16_t *pcm) { (void)st; (void)b; (void)e; (void)pcm; n_bad49++; return -1; }
+static void slot_cases(void)
+{
+    char t[160];
+    printf("== AMBE2RX slot (bring your own AMBE+2 receive module)\n");
+    static const char *const BYO = "AMBE+2 voice: no decoder module (bring your own)";
+
+    /* absent: as before (IDs, heard list, no audio) plus the note, once per call; nothing loaded for it */
+    app_reset(); card_main = 1; slot_call(DV_MODE_DMR, 40);
+    put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", "call=N0TEST\n"); put_file("LOG.CSV", 0);
+    run_app("DMR call, no AMBE2RX.MOD on the card", GEN, GENn, 6);
+    CHECK(strstr(LOG, "voice: VOXIMBE.MOD\n") && strstr(LOG, "DMR 3112345 > TG 91"), "absent: start line names only the main module, caller and talkgroup shown");
+    CHECK(count(LOG, BYO) == 1 && SPKn == 0 && n_load_a2 == 0, "absent: the note once (%d), no audio (%ld samples), no load tried (%d)", count(LOG, BYO), SPKn, n_load_a2);
+    { char l[256]; log_csv_last(l, sizeof l); CHECK(strstr(l, ",DMR,3112345,TG 91,") != 0, "absent: heard list as before: %s", l); }
+    static const int sm[3] = { DV_MODE_DMR, DV_MODE_NXDN, DV_MODE_YSF };
+    for (int k = 1; k < 3; k++) {
+        app_reset(); card_main = 1; slot_call(sm[k], 30); put_file("FRNK.CFG", "call=N0TEST\n");
+        snprintf(t, sizeof t, "%s call, no AMBE2RX.MOD", MN[sm[k]]); run_app(t, GEN, GENn, 6);
+        CHECK(count(LOG, BYO) == 1 && SPKn == 0, "absent, %s: the note once (%d), no audio", MN[sm[k]], count(LOG, BYO));
+    }
+
+    /* present (tone stub): DMR, NXDN and YSF voice through it; the 72-bit modes via fec72, YSF V/D 2 straight to decode49 */
+    for (int k = 0; k < 3; k++) {
+        app_reset(); card_main = 1; card_a2 = 1; put_file("AMBE2RX.MOD", "stub"); slot_call(sm[k], k == 0 ? 60 : 40);
+        put_file("FRNK.CFG", "call=N0TEST\n");
+        snprintf(t, sizeof t, "%s call, AMBE2RX.MOD = stub (tone)", MN[sm[k]]); run_app(t, GEN, GENn, 8);
+        const struct a2stub *st = STUB(); int raw = sm[k] == DV_MODE_YSF;
+        long want = sm[k] == DV_MODE_DMR ? 3L * 60 : sm[k] == DV_MODE_NXDN ? 4L * 40 : 5L * 40;   /* AMBE+2 frames sent */
+        CHECK(strstr(LOG, "voice: VOXIMBE.MOD, AMBE2RX.MOD") && strstr(LOG, "voice: A2RX stub 1.0 (tone)") && n_load_a2 == 1 && !count(LOG, BYO),
+              "%s: slot found at start, loaded once (%d), its id in the log, no note", MN[sm[k]], n_load_a2);
+        CHECK(st->n_reset == 1 && st->n_dec >= want - 12 && st->n_dec <= want && (raw ? st->n_fec == 0 && st->n_raw49 == st->n_dec : st->n_fec == st->n_dec && st->n_raw49 == 0) && st->n_bad == 0,
+              "%s: reset once (%u), %u of %ld frames decoded, fec72 %u, without FEC counts %u", MN[sm[k]], st->n_reset, st->n_dec, want, st->n_fec, st->n_raw49);
+        CHECK(SPKn == 160L * st->n_dec && spk_energy() > 1000L * SPKn, "%s: the module's audio on the speaker (%ld samples)", MN[sm[k]], SPKn);
+    }
+
+    /* swap: a P25 call after a DMR call brings the main module back, a DMR call after it the slot again */
+    app_reset(); card_main = 1; card_a2 = 1; put_file("AMBE2RX.MOD", "stub");
+    GENn = 0; gen_silence(12000); gen_call(DV_MODE_DMR, 1, 3112345, 91, 0, 0, 30); gen_silence(24000);
+    gen_call(DV_MODE_P25, 1, 3112345, 101, 0, 0, 6); gen_silence(24000); gen_call(DV_MODE_DMR, 1, 3112345, 91, 0, 0, 30); gen_silence(24000 * 2);
+    put_file("FRNK.CFG", "call=N0TEST\n"); run_app("DMR, P25, DMR: module swaps", GEN, GENn, 10);
+    CHECK(n_load_a2 == 2 && n_load_main == 2 && n_main_dec >= 40 && STUB()->n_init == 2 && STUB()->n_dec >= 90 - 12,
+          "slot -> main -> slot: AMBE2RX loads %d, main loads %d, P25 frames via main %d, slot decodes %u in the second DMR call (init %u: the state is new after each load)", n_load_a2, n_load_main, n_main_dec, STUB()->n_dec, STUB()->n_init);
+
+    /* refused: each check of a2rx_check (+ init failing, + a load error); said once, main module back, no audio */
+    struct { int k; const char *what; } rf[] = { { 1, "magic" }, { 2, "ABI" }, { 3, "size" }, { 4, "flags: not receive only" }, { 5, "state too big" },
+        { 6, "an entry missing" }, { 7, "id" }, { 8, "reserved not 0" }, { 9, "init fails" }, { -3, "load error (CRC)" } };
+    for (unsigned i = 0; i < sizeof rf / sizeof rf[0]; i++) {
+        app_reset(); card_main = 1; card_a2 = 1; put_file("AMBE2RX.MOD", "stub"); slot_call(DV_MODE_DMR, 30);
+        switch (rf[i].k) {
+        case 1: A2X.magic ^= 1; break;                  case 2: A2X.abi = 2; break;
+        case 3: A2X.size -= 4; break;                   case 4: A2X.flags = A2RX_F_RXONLY | 2u; break;
+        case 5: A2X.state_size = A2MEMSZ - 100; break;     case 6: A2X.decode49 = 0; break;
+        case 7: A2X.id = ""; break;                     case 8: A2X.reserved[2] = 1; break;
+        case 9: A2X.init = fail_init; break;  default: a2_err = rf[i].k; break;
+        }
+        put_file("FRNK.CFG", "call=N0TEST\n"); snprintf(t, sizeof t, "AMBE2RX.MOD refused: %s", rf[i].what); run_app(t, GEN, GENn, 6);
+        char want[48]; snprintf(want, sizeof want, "AMBE2RX.MOD refused %d\n", rf[i].k);
+        CHECK(count(LOG, want) == 1 && n_load_a2 == 1 && region == 1 && SPKn == 0 && STUB()->n_dec == 0 && strstr(LOG, BYO),
+              "refused, %s: \"%.*s\" once, one load, main module back (region %d), no audio, then the note", rf[i].what, (int)strlen(want) - 1, want, region);
+    }
+
+    /* a module that fails while decoding: off after A2RX_MAXFAIL, main back, said once, no more calls into it */
+    app_reset(); card_main = 1; card_a2 = 1; put_file("AMBE2RX.MOD", "stub"); slot_call(DV_MODE_DMR, 40);
+    put_file("FRNK.CFG", "call=N0TEST\n"); n_bad49 = 0; A2X.decode49 = bad49; run_app("AMBE2RX.MOD decode fails", GEN, GENn, 6);
+    CHECK(n_bad49 == A2RX_MAXFAIL && count(LOG, "AMBE2RX.MOD failed: no voice") == 1 && region == 1 && SPKn == 0 && n_load_a2 == 1,
+          "failing decode49: %d calls then off, said once, main back (region %d), no audio, not loaded again (%d)", n_bad49, region, n_load_a2);
+
+    /* encrypted: never reaches the module */
+    app_reset(); card_main = 1; card_a2 = 1; put_file("AMBE2RX.MOD", "stub"); GENn = 0; gen_silence(12000); gen_encrypted(DV_MODE_DMR); gen_silence(24000 * 3);
+    put_file("FRNK.CFG", "call=N0TEST\n"); run_app("encrypted DMR call, AMBE2RX.MOD present", GEN, GENn, 6);
+    CHECK(strstr(LOG, "encrypted call: voice muted") && n_load_a2 == 0 && SPKn == 0, "encrypted: muted before the slot (loads %d, %ld samples)", n_load_a2, SPKn);
+
+    /* transmit: PTT after a DMR call (slot in the region) loads only the main module; AMBE2RX is never loaded while keyed */
+    app_reset(); card_main = 1; card_a2 = 1; put_file("AMBE2RX.MOD", "stub"); slot_call(DV_MODE_DMR, 30);
+    put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", "call=N0TEST\ndmrid=3199999\nvoicetx=1\n");
+    gen_silence(24000 * 4);
+    ptt_at = 24000L * 5; run_app("DMR call, then PTT (voice TX)", GEN, GENn, 9); ptt_at = -1;
+    CHECK(n_load_a2 == 1 && n_load_a2_tx == 0 && n_load_main == 2 && region == 1 && strstr(LOG, "no vocoder for this mode: no voice TX") && tx_begins == 0,
+          "PTT: main module loaded for TX (loads %d, region %d), AMBE2RX loads while keyed %d, refused (no AMBE+2 encoder)", n_load_main, region, n_load_a2_tx);
+}
+
 int main(int argc, char **argv)
 {
     snprintf(DIR, sizeof DIR, "%s", argc > 1 ? argv[1] : "/tmp/fkhost");
@@ -553,6 +678,28 @@ int main(int argc, char **argv)
         l[strcspn(l, "\r\n")] = 0;
         CHECK(strstr(LOG, "encrypted call: voice muted") && !strstr(LOG, "no vocoder module (VOX") && strstr(l, ",ENC"),
               "%s: voice muted before the vocoder, heard list: %s", MN[em[k]], l);
+    }
+    /* 6b. receive filters (gap G11, 2026-12-25): FRNK.CFG rxcc / rxnac / rxran / rxdg / rxcan. A call on the code asked
+     * for reaches the vocoder stage ("no vocoder module", or the AMBE2RX slot's note for DMR / NXDN / YSF, in the fake), one on another code is muted before it, a blank
+     * filter takes every call; the heard list keeps both */
+    {   static const struct { int mode; const char *key, *same, *other; } fl[5] = {
+            { DV_MODE_DMR, "rxcc", "1", "7" }, { DV_MODE_P25, "rxnac", "293", "F7E" }, { DV_MODE_NXDN, "rxran", "1", "12" },
+            { DV_MODE_YSF, "rxdg", "0", "85" }, { DV_MODE_M17, "rxcan", "0", "9" } };
+        for (int k = 0; k < 5; k++) for (int v = 0; v < 3; v++) {
+            app_reset(); GENn = 0; gen_silence(12000);
+            gen_call(fl[k].mode, 1, 3112345, 3101, "N0ABC", "ALL", 24); gen_silence(24000 * 3);
+            char c[96]; snprintf(c, sizeof c, "call=N0TEST\n%s=%s\n", fl[k].key, v == 0 ? fl[k].same : v == 1 ? fl[k].other : "");
+            put_file("FRNKCH.CSV", 0); put_file("FRNK.CFG", c); put_file("LOG.CSV", 0);
+            snprintf(t, sizeof t, "%s call, %s=%s", MN[fl[k].mode], fl[k].key, v == 0 ? fl[k].same : v == 1 ? fl[k].other : "(blank)");
+            run_app(t, GEN, GENn, 6);
+            int muted = strstr(LOG, "RX filter: other code, voice muted") != 0, voc = strstr(LOG, "no vocoder module (VOX") != 0 || strstr(LOG, "AMBE+2 voice: no decoder module") != 0;   /* 2.4: AMBE+2 modes say the slot note */
+            char l[256]; log_csv_last(l, sizeof l);
+            /* (NXDN: the test call's voice never reaches the vocoder stage even unfiltered - the receiver does not learn
+             * from it whether the call is encrypted - so there only "not muted by the filter" is checked) */
+            CHECK(v == 1 ? muted && !voc : !muted && (voc || fl[k].mode == DV_MODE_NXDN), "%s: %s (voice %s), heard list: %s", MN[fl[k].mode], t,
+                  muted ? "muted by the filter" : voc ? "to the vocoder" : "nowhere", l);
+            CHECK(l[0] != 0, "... the call is in the heard list either way");
+        }
     }
     /* and a clear call is not marked */
     app_reset(); GENn = 0; gen_silence(24000 * 2); gen_repeater(1, 3112345, 3101, 40, 1, 0, 0); gen_silence(24000 * 4);
@@ -710,6 +857,7 @@ int main(int argc, char **argv)
         }
     }
     port_cases();
+    slot_cases();
     printf("\n%d checks, %d failed: %s\n", checks, fails, fails ? "FAIL" : "PASS");
     return fails != 0;
 }

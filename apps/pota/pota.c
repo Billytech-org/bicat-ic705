@@ -1,16 +1,22 @@
 /* SPDX-License-Identifier: LicenseRef-BICAT-Proprietary  (c) 2026 Billy G. Alexander
- * POTA - B-ICAT Parks on the Air log (v1.0, docs/superpowers/specs/2026-12-24-eight-features-design.md feature 8). Full
+ * POTA - B-ICAT Parks and Summits on the Air log (v1.1, docs/superpowers/specs/2026-12-24-eight-features-design.md
+ * feature 8; SOTA v1.1: docs/research/FEATURE_GAP_SHACKBOX_OPEN705.md G26). The file stays POTA.APP; the screen and the
+ * launcher say POTA/SOTA. A reference is a park (US-1234) or a summit (W4C/CM-001), told apart by its form. Full
  * screen, three pages:
- *   ACTIVATE  type the park (two for a two-fer: US-1234,US-5678), START; then call, reports and an optional park-to-
- *             park reference or state per contact, LOG. The counter shows the contacts toward the 10 a valid activation
- *             needs (per park, UTC day); a dupe (same call, band, mode group, park, day) is marked red and not counted.
+ *   ACTIVATE  type the park (two for a two-fer: US-1234,US-5678), the summit (W4C/CM-001) or a summit and its parks,
+ *             START; then call, reports and an optional park-to-park / summit-to-summit reference or state per
+ *             contact, LOG. The counter shows the contacts toward the 10 a valid activation needs (per park, UTC day)
+ *             and the different stations toward a summit's 4; a dupe (same call, band, mode group, reference, day) is
+ *             marked red and not counted; a station already worked on a summit is marked amber (counts for a park only).
  *             FT8 / FT4 / JS8 contacts made in their own apps while the activation runs are picked up from
  *             LOGS\ICAPQSO.ADI when POTA starts again and at STOP (the FT apps do not change). STOP ends it.
- *   HUNT      parks worked from home: call and their park; dupes by park, band and day.
+ *   HUNT      parks hunted and summits chased from home: call and their reference; dupes by park, band and day, or by
+ *             summit and day (any band).
  *   EXPORT    one ADIF file per park and UTC day in LOGS (8.3 names, P261224A.ADI); LOGS\POTAEXP.TXT gives each one's
- *             name for POTA's uploader (N0ABC@US-1234-20261224.adi): rename on the PC, then upload.
+ *             name for POTA's uploader (N0ABC@US-1234-20261224.adi): rename on the PC, then upload. Summits: S261224A.ADI
+ *             (MY_SOTA_REF), for SOTA's database as it is.
  * Band and mode come from the radio when LOG is touched; the time is the radio's clock (UTC). No park list is shipped
- * (owner decision D15): the reference is typed. Receive only: POTA.APP never transmits.
+ * (owner decision D15), nor a summit list: the reference is typed. Receive only: POTA.APP never transmits.
  * Algorithm sources: apps/pota/potalog.h (ADIF 3.1.4, POTA rules), apps/common/adifrd.h. */
 #include "app_api.h"
 #include "bicat.h"
@@ -22,7 +28,7 @@
 
 void *memset(void *d, int c, __SIZE_TYPE__ n) { uint8_t *a = d; while (n--) *a++ = (uint8_t)c; return d; }   /* gcc's zeroing */
 void *memcpy(void *d, const void *s, __SIZE_TYPE__ n) { uint8_t *a = d; const uint8_t *b = s; while (n--) *a++ = *b++; return d; }
-#define VERSION "1.0"
+#define VERSION "1.1"
 #define W 480
 #define C_BG   GFX_ARGB(0xff, 0x10, 0x14, 0x18)
 #define C_BAR  GFX_ARGB(0xff, 0x20, 0x28, 0x30)
@@ -42,8 +48,8 @@ enum { F_PARK, F_CALL, F_RS, F_RR, F_X, F_NF };   /* F_X: park-to-park / state (
 static struct view V; static struct gfx_surf S;
 static struct potalog P; static struct pl_exp E[PL_NEXP]; static int nexp = -1;
 static int page, foc = F_PARK, dirty = 1;
-static char fld[F_NF][24];
-static const uint8_t FMAX[F_NF] = { 23, 11, 4, 4, 11 };
+static char fld[F_NF][32];
+static const uint8_t FMAX[F_NF] = { 31, 11, 4, 4, 11 };
 static char msg[64]; static int msg_bad;
 static uint32_t today;
 
@@ -72,7 +78,7 @@ static void radio(uint32_t *khz, char *mode, char *sub)
 static const char *err_text(int e)
 {
     return e == PL_E_FULL ? "SD card full: not logged" : e == PL_E_LIST ? "today's list is full" : e == PL_E_CALL ? "call?"
-         : e == PL_E_PARK ? "park? like US-1234 (two: US-1234,US-5678)" : "SD card error: not logged";
+         : e == PL_E_PARK ? "ref? US-1234, W4C/CM-001 (2 parks, 1 summit)" : "SD card error: not logged";
 }
 
 /* ---------------------------------------------------------------- actions */
@@ -91,20 +97,31 @@ static void start(void)
     char l[64], *p = ps(l, "start "); ps(p, fld[F_PARK]); icap_decode_out(l);
     say("activation started: ", fld[F_PARK], 0); foc = F_CALL; fld[F_CALL][0] = fld[F_X][0] = 0;
 }
+/* the activation's counters: per program the smallest count of its references today, and the number needed */
+static int counter(int kind, int *need)
+{
+    int c = -1;
+    for (int i = 0; i < P.npark; i++) if ((P.amask >> i & 1) && pl_ref_kind(P.parks[i]) == kind) { int k = pl_count(&P, i, today); if (c < 0 || k < c) c = k; }
+    *need = kind == PL_SOTA ? PL_VALID_SOTA : PL_VALID;
+    return c;
+}
+/* "7/10", "3/4" or "7/10 3/4" (a summit with its parks); 1 = every reference has its count */
+static int counters(char *p)
+{
+    int ok = 1, any = 0; *p = 0;
+    for (int kind = PL_POTA; kind <= PL_SOTA; kind++) {
+        int need, c = counter(kind, &need); if (c < 0) continue;
+        if (any++) *p++ = ' ';
+        p = pu(p, (uint32_t)c); *p++ = '/'; p = pu(p, (uint32_t)need); ok &= c >= need;
+    }
+    return ok;
+}
 static void stop(void)
 {
     pickup();
-    int c = pl_count(&P, 0, today);
-    for (int i = 0; i < P.npark; i++) if (P.amask >> i & 1) { c = pl_count(&P, i, today); break; }
-    char l[64], *p = ps(l, "stop, "); p = pu(p, (uint32_t)c); ps(p, " contacts counted"); icap_decode_out(l);   /* B-ICAT adds "POTA" */
+    char c[24]; counters(c);
+    char l[64], *p = ps(l, "stop, counted "); ps(p, c); icap_decode_out(l);   /* B-ICAT adds "POTA" */
     pl_stop(&P); say(l, 0, 0); foc = F_PARK;
-}
-/* the activation's counter: the smallest count of its parks today */
-static int counter(void)
-{
-    int c = -1;
-    for (int i = 0; i < P.npark; i++) if (P.amask >> i & 1) { int k = pl_count(&P, i, today); if (c < 0 || k < c) c = k; }
-    return c < 0 ? 0 : c;
 }
 static void log_it(void)
 {
@@ -114,26 +131,26 @@ static void log_it(void)
     radio(&khz, mode, sub);
     if (!pl_band(khz)) { say("the radio is outside the amateur bands", 0, 1); return; }
     int kind = page == PG_HUNT ? PL_HUNT : PL_ACT;
-    if (kind == PL_ACT && !P.active) { say("type the park and touch START first", 0, 1); return; }
+    if (kind == PL_ACT && !P.active) { say("type the park or summit, touch START first", 0, 1); return; }
     struct pl_qso q; pl_qso_new(&q, kind, fld[F_CALL], d, t, khz, mode, sub);
     if (!pl_call_ok(q.call)) { say("call?", 0, 1); return; }
     if (fld[F_RS][0]) pl__cpy(q.rs, fld[F_RS], sizeof q.rs);
     if (fld[F_RR][0]) pl__cpy(q.rr, fld[F_RR], sizeof q.rr);
     char x[24]; pl__cpy(x, fld[F_X], sizeof x); pl__upper(x);
-    if (kind == PL_HUNT) { if (!pl_ref_ok(x)) { say("their park? like US-1234", 0, 1); return; } pl_set_ref(&q, x); }
+    if (kind == PL_HUNT) { if (!pl_ref_kind(x)) { say("their ref? US-1234 or W4C/CM-001", 0, 1); return; } pl_set_ref(&q, x); }
     else if (x[0]) {
-        if (pl_ref_ok(x)) pl_set_ref(&q, x);
+        if (pl_ref_kind(x)) pl_set_ref(&q, x);
         else if (x[0] >= 'A' && x[0] <= 'Z' && x[1] >= 'A' && x[1] <= 'Z' && !x[2]) { q.st[0] = x[0]; q.st[1] = x[1]; q.st[2] = 0; }
-        else { say("P2P / ST: a park (K-4567) or a state (AL)", 0, 1); return; }
+        else { say("P2P: park K-4567, summit W7W/KG-001, state AL", 0, 1); return; }
     }
     int r = pl_log(&P, &q);
     if (r < 0) { say(err_text(r), 0, 1); return; }
     const struct pl_qso *o = &P.q[r];
     char l[80], *p = l; *p = 0; p = ps(p, kind == PL_HUNT ? "hunt " : ""); p = ps(p, o->call); *p++ = ' ';
     p = ps(p, pl_band_name(o->band)); *p++ = ' '; p = ps(p, o->sub[0] ? o->sub : o->mode);
-    if (o->ref[0]) { p = ps(p, " park "); p = ps(p, o->ref); }
+    if (o->ref[0]) { p = ps(p, pl_sota_ok(o->ref) ? " summit " : " park "); p = ps(p, o->ref); }
     if (o->dupe) p = ps(p, " DUPE");
-    else if (kind == PL_ACT) { p = ps(p, " ("); p = pu(p, (uint32_t)counter()); p = ps(p, "/10)"); }
+    else if (kind == PL_ACT) { p = ps(p, " ("); counters(p); p += pl__len(p); p = ps(p, ")"); }
     icap_decode_out(l);
     say(o->dupe ? "logged as a DUPE (not counted): " : "logged: ", o->call, o->dupe);
     fld[F_CALL][0] = fld[F_X][0] = fld[F_RS][0] = fld[F_RR][0] = 0; foc = F_CALL;
@@ -165,9 +182,9 @@ static void field(int f, int x, int y, int w, const char *label, const char *hin
 static void title(void)
 {
     gfx_fill(&S, 0, 0, W, 20, C_BAR); gfx_hline(&S, 0, 19, W, C_ACC);
-    gfx_text(&S, 6, 2, "POTA", GFX_FONT_S, C_ACC);
+    gfx_text(&S, 6, 2, "POTA/SOTA", GFX_FONT_S, C_ACC);
     static const char *const T[3] = { "ACTIVATE", "HUNT", "EXPORT" };
-    static const int TX[4] = { 48, 132, 188, 252 };
+    static const int TX[4] = { 86, 166, 214, 270 };
     for (int i = 0; i < 3; i++) {
         if (i == page) gfx_fill(&S, TX[i] - 4, 1, TX[i + 1] - TX[i] - 2, 18, C_BTN);
         gfx_text(&S, TX[i], 2, T[i], GFX_FONT_S, i == page ? C_ACC : C_TXT);
@@ -215,62 +232,68 @@ static void draw(void)
     gfx_fill(&S, 0, 20, W, S.h - 20, C_BG); title();
     char t[80], *p;
     if (page == PG_ACT && !P.active) {
-        field(F_PARK, 6, 24, 376, "Park", "US-1234 (two-fer: US-1234,US-5678)", 0);
+        field(F_PARK, 6, 24, 376, "Ref", "US-1234 / W4C/CM-001 (more: ,)", 0);
         btn(390, 24, 84, 22, "START", C_GO);
-        gfx_text(&S, 6, 52, "Type the park reference, then START. Band and", GFX_FONT_S, C_DIM);
-        gfx_text(&S, 6, 69, "mode come from the radio; FT contacts made in", GFX_FONT_S, C_DIM);
-        gfx_text(&S, 6, 86, "FT8 / FT4 / JS8 meanwhile are picked up later.", GFX_FONT_S, C_DIM);
-        int any = 0, y = 106;                                /* today's park-days so far                            */
-        for (int i = 0; i < P.npark && y < 122; i++) { int c = pl_count(&P, i, today); if (!c) continue;
-            p = ps(t, any++ ? "      " : "today "); p = ps(p, P.parks[i]); *p++ = ' '; p = pu(p, (uint32_t)c); ps(p, c >= PL_VALID ? " (valid)" : "/10");
-            gfx_text(&S, 6 + (any - 1) * 0, y, t, GFX_FONT_S, c >= PL_VALID ? C_OK : C_TXT); y += 17; }
+        gfx_text(&S, 6, 52, "Park US-1234 (two-fer US-1234,US-5678), summit", GFX_FONT_S, C_DIM);
+        gfx_text(&S, 6, 69, "W4C/CM-001 or both, then START. FT8 / FT4 / JS8", GFX_FONT_S, C_DIM);
+        gfx_text(&S, 6, 86, "contacts made meanwhile are picked up later.", GFX_FONT_S, C_DIM);
+        int any = 0, y = 106;                                /* today's park- and summit-days so far                */
+        for (int i = 0; i < P.npark && y < 122; i++) { int c = pl_count(&P, i, today), need = pl_need(P.parks[i]); if (!c) continue;
+            p = ps(t, any++ ? "      " : "today "); p = ps(p, P.parks[i]); *p++ = ' '; p = pu(p, (uint32_t)c);
+            if (c >= need) ps(p, " (valid)"); else { *p++ = '/'; pu(p, (uint32_t)need); }
+            gfx_text(&S, 6, y, t, GFX_FONT_S, c >= need ? C_OK : C_TXT); y += 17; }
     } else if (page == PG_ACT) {
         p = t; for (int i = 0, k = 0; i < P.npark; i++) if (P.amask >> i & 1) { if (k++) *p++ = ','; p = ps(p, P.parks[i]); }
         p = ps(p, " since "); uint32_t s = P.act_time;
         *p++ = (char)('0' + s / 100000u); *p++ = (char)('0' + s / 10000u % 10u); *p++ = ':'; *p++ = (char)('0' + s / 1000u % 10u); *p++ = (char)('0' + s / 100u % 10u); *p = 0;
         gfx_text(&S, 6, 26, t, GFX_FONT_S, C_TXT);
-        int c = counter(); p = pu(t, (uint32_t)c); ps(p, "/10");
-        gfx_text(&S, 330, 22, t, GFX_FONT_L, c >= PL_VALID ? C_OK : C_ACC);
+        int ok = counters(t), tw = gfx_text_w(t, GFX_FONT_L);
+        if (330 + tw > 404) gfx_text(&S, 402 - gfx_text_w(t, GFX_FONT_S), 26, t, GFX_FONT_S, ok ? C_OK : C_ACC);   /* "7/10 3/4" */
+        else gfx_text(&S, 330, 22, t, GFX_FONT_L, ok ? C_OK : C_ACC);
         btn(408, 23, 66, 22, "STOP", GFX_ARGB(0xff, 0x80, 0x28, 0x20));
         uint32_t khz; char m[13], sb[8]; radio(&khz, m, sb);
         int dup = fld[F_CALL][0] && pl_is_dupe(&P, PL_ACT, fld[F_CALL], 0, khz, m, today);
+        int again = 0;                                       /* on a summit: this station already counted       */
+        if (!dup && fld[F_CALL][0]) for (int i = 0; i < P.npark; i++) if ((P.amask >> i & 1) && pl_sota_ok(P.parks[i])) again = pl_worked(&P, fld[F_CALL], today);
         field(F_CALL, 6, 48, 150, "Call", "", dup); field(F_RS, 160, 48, 62, "S", pl_mgroup(m) == PL_CW ? "599" : pl_mgroup(m) == PL_PH ? "59" : "", 0);
         field(F_RR, 226, 48, 62, "R", pl_mgroup(m) == PL_CW ? "599" : pl_mgroup(m) == PL_PH ? "59" : "", 0);
-        field(F_X, 292, 48, 118, "P2P", "park/ST", 0); btn(414, 48, 60, 22, "LOG", C_GO);
+        field(F_X, 292, 48, 118, "P2P", "ref/ST", 0); btn(414, 48, 60, 22, "LOG", C_GO);
         if (dup) { gfx_text(&S, 6, 72, "DUPE: worked on this band and mode today", GFX_FONT_S, C_BAD); list(PL_ACT, 89, 2); }
+        else if (again) { gfx_text(&S, 6, 72, "worked today: not a new station for the summit", GFX_FONT_S, C_ACC); list(PL_ACT, 89, 2); }
         else list(PL_ACT, 72, 3);                            /* 72 / 89 / 106: the status line is at KY - 18       */
     } else if (page == PG_HUNT) {
         int np = 0; for (int i = 0; i < P.nq; i++) if (P.q[i].kind == PL_HUNT && P.q[i].date == today && !P.q[i].dupe) np++;
-        p = ps(t, "parks hunted today: "); pu(p, (uint32_t)np); gfx_text(&S, 6, 26, t, GFX_FONT_S, C_TXT);
+        p = ps(t, "parks / summits worked today: "); pu(p, (uint32_t)np); gfx_text(&S, 6, 26, t, GFX_FONT_S, C_TXT);
         uint32_t khz; char m[13], sb[8]; radio(&khz, m, sb);
         char x[24]; pl__cpy(x, fld[F_X], sizeof x); pl__upper(x);
-        int dup = pl_ref_ok(x) && pl_is_dupe(&P, PL_HUNT, fld[F_CALL], x, khz, m, today);
-        field(F_CALL, 6, 48, 140, "Call", "", 0); field(F_X, 150, 48, 128, "Park", "US-1234", dup);
+        int dup = pl_ref_kind(x) && pl_is_dupe(&P, PL_HUNT, fld[F_CALL], x, khz, m, today);
+        field(F_CALL, 6, 48, 140, "Call", "", 0); field(F_X, 150, 48, 128, "Ref", "US-1234", dup);
         field(F_RS, 282, 48, 62, "S", "", 0); field(F_RR, 348, 48, 62, "R", "", 0); btn(414, 48, 60, 22, "LOG", C_GO);
-        if (dup) { gfx_text(&S, 6, 72, "DUPE: this park on this band today", GFX_FONT_S, C_BAD); list(PL_HUNT, 89, 2); }
+        if (dup) { gfx_text(&S, 6, 72, pl_sota_ok(x) ? "DUPE: this summit today (any band)" : "DUPE: this park on this band today", GFX_FONT_S, C_BAD); list(PL_HUNT, 89, 2); }
         else list(PL_HUNT, 72, 3);
     } else {
         btn(6, 24, 120, 22, "EXPORT", C_GO);
-        gfx_text(&S, 134, 26, "one ADIF file per park and UTC day", GFX_FONT_S, C_DIM);
+        gfx_text(&S, 134, 26, "one ADIF file per park / summit and UTC day", GFX_FONT_S, C_DIM);
         if (nexp < 0) {
-            gfx_text(&S, 6, 56, "EXPORT writes LOGS\\P<yymmdd><A-Z>.ADI for every", GFX_FONT_S, C_TXT);
-            gfx_text(&S, 6, 73, "park-day in LOGS\\POTALOG.ADI, and LOGS\\POTAEXP.TXT", GFX_FONT_S, C_TXT);
-            gfx_text(&S, 6, 90, "with the name to give each one before you upload", GFX_FONT_S, C_TXT);
-            gfx_text(&S, 6, 107, "it at pota.app (call@park-yyyymmdd.adi).", GFX_FONT_S, C_TXT);
+            gfx_text(&S, 6, 56, "EXPORT writes LOGS\\P<yymmdd><A-Z>.ADI per park-day", GFX_FONT_S, C_TXT);
+            gfx_text(&S, 6, 73, "(S...ADI per summit-day) and LOGS\\POTAEXP.TXT with", GFX_FONT_S, C_TXT);
+            gfx_text(&S, 6, 90, "the name for pota.app (call@park-yyyymmdd.adi).", GFX_FONT_S, C_TXT);
+            gfx_text(&S, 6, 107, "S files go to SOTA's database as they are.", GFX_FONT_S, C_TXT);
         }
         int first = nexp > 9 ? nexp - 9 : 0;
         for (int i = first; i < nexp; i++) {
             const struct pl_exp *e = &E[i]; int y = 52 + (i - first) * 20;
+            int need = e->kind == PL_SOTA ? PL_VALID_SOTA : PL_VALID;
             p = ps(t, e->file + 5); p = ps(p, "  "); p = ps(p, e->longname); p = ps(p, "  "); p = pu(p, (uint32_t)e->valid);
-            ps(p, e->err ? " ERROR" : e->valid >= PL_VALID ? " valid" : "/10");
-            gfx_text(&S, 6, y, t, GFX_FONT_S, e->err ? C_BAD : e->valid >= PL_VALID ? C_OK : C_TXT);
+            if (e->err) ps(p, " ERROR"); else if (e->valid >= need) ps(p, " valid"); else { *p++ = '/'; pu(p, (uint32_t)need); }
+            gfx_text(&S, 6, y, t, GFX_FONT_S, e->err ? C_BAD : e->valid >= need ? C_OK : C_TXT);
         }
     }
     gfx_fill(&S, 0, KY - 18, W, 17, C_BG);
     if (msg[0]) gfx_text(&S, 6, KY - 18, msg, GFX_FONT_S, msg_bad ? C_BAD : C_OK);
     else if (!P.me[0]) gfx_text(&S, 6, KY - 18, "no call set: HOMEBREW > SETTINGS > Call sign", GFX_FONT_S, C_BAD);
     if (page != PG_EXP) keyboard();
-    else { gfx_text(&S, 6, 232, "Receive only. Park list not included: type the reference.", GFX_FONT_S, C_DIM); }
+    else { gfx_text(&S, 6, 232, "Receive only. No park or summit list: type the reference.", GFX_FONT_S, C_DIM); }
     view_present(&V); dirty = 0;
 }
 
@@ -294,13 +317,14 @@ static void ch(int c)
 static void touch(int x, int y)
 {
     if (y < 20) {
-        if (x >= 44 && x < 128) page = PG_ACT; else if (x >= 128 && x < 184) page = PG_HUNT; else if (x >= 184 && x < 300) page = PG_EXP;
+        if (x >= 82 && x < 162) page = PG_ACT; else if (x >= 162 && x < 210) page = PG_HUNT; else if (x >= 210 && x < 300) page = PG_EXP;
         else if (x >= 300 && x < 450) { bicat_rx_panel(); }
         else if (x >= 450) {
-            static const char *const AB[] = { "Parks on the Air log: activator and", "hunter, dupes, the 10-contact counter,",
-                                              "FT8 / FT4 / JS8 contacts picked up,", "one ADIF file per park and UTC day.",
-                                              "No park list included: type the", "reference. Receive only." };
-            about_show(&S, "POTA", VERSION, "pota", AB, 6);
+            static const char *const AB[] = { "Parks and Summits on the Air log:", "activator, hunter and chaser, dupes,",
+                                              "10 QSOs a park, 4 stations a summit,", "FT8 / FT4 / JS8 contacts picked up,",
+                                              "one ADIF file per park / summit and", "UTC day. No park or summit list:",
+                                              "type the reference. Receive only." };
+            about_show(&S, "POTA/SOTA", VERSION, "pota", AB, 7);
         }
         if (page == PG_ACT && !P.active) foc = F_PARK; else if (page != PG_EXP && foc == F_PARK) foc = F_CALL;
         msg[0] = 0; dirty = 1; return;

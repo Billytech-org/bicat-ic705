@@ -116,6 +116,13 @@ ADDR = [
     ('sl_recv',            'fn',  0x20257800, 0x2025771c, 'SimpleLink sl_Recv(sd, buf, len, flags)'),
     ('sl_setsockopt',      'fn',  0x20257874, 0x20257790, 'SimpleLink sl_SetSockOpt(sd, level, opt, val, len)'),
     ('sl_dns',             'fn',  0x20255d54, 0x20255c70, 'SimpleLink sl_NetAppDnsGetHostByName(name, len, ip, family)'),
+    # ---- NETSRV bind group (API 34, runtime release RA): server and datagram calls (research/feat8/sl_socket_scan.py on
+    #      work/feat8: silo 0x1000, the opcode each packs; argument use read from the E140 code, docs/RUNTIME_RA.md) ----
+    ('sl_bind',            'fn',  0x20256ec8, 0x20256de4, 'SimpleLink sl_Bind(sd, addr, len) (op 0x9404; checks AF_INET)'),
+    ('sl_listen',          'fn',  0x202574dc, 0x202573f8, 'SimpleLink sl_Listen(sd, backlog) (op 0x9405)'),
+    ('sl_accept',          'fn',  0x20257520, 0x2025743c, 'SimpleLink sl_Accept(sd, addr, *len) (op 0x9403; *len 16)'),
+    ('sl_sendto',          'fn',  0x20256f50, 0x20256e6c, 'SimpleLink sl_SendTo(sd, buf, len, flags, to, tolen) (op 0x940d)'),
+    ('sl_recvfrom',        'fn',  0x2025702c, 0x20256f48, 'SimpleLink sl_RecvFrom(sd, buf, len, flags, from, *fromlen) (op 0x940b)'),
     # ---- hook sites (make_image_own.py HOOKS) ----
     ('site_audio',         'site', 0x2010ff8c, 0x2010fea8, 'bl audio_callee: 36-sample RX block'),
     ('site_malloc_end',    'lit',  0x202d3b44, 0x202d3a64, 'malloc pool end literal (0x20830a40)'),
@@ -152,6 +159,11 @@ ADDR = [
     ('scope_conv',         'fn',   0x201203b4, 0x201202d0, 'sweep converter: 475 raw levels + REF/5-80 -> 0..160 bytes'),
     ('site_scope_conv',    'site', 0x201204a8, 0x201203c4, 'bl scope_conv (its only call, DSP comms handler)'),
     # ---- band plans (region.c, J140 only; docs/rewrite/regionscope/DESIGN.md) ----
+    # ---- runtime release RB (API 35, docs/RUNTIME_RB.md): mic listen, the transmit power ceiling ----
+    ('voice_screen',       'fn',   0x200f125c, 0x200f1178, 'screen id is a Voice TX screen (0x98 / 0xd7): routing turns the mic on in RX'),
+    ('site_micscreen',     'site', 0x20060f10, 0x20061000, 'bl voice_screen in the routing\'s RX branch (FUN_20060b84; docs/MIC_PATH.md 7.1)'),
+    ('vox_on',             'fn',   0x2002f0ac, 0x2002f19c, 'VOX on and the VFO not in data mode (routing, VOX trip)'),
+    ('rf_band',            'fn',   0x201041b0, 0x201040cc, 'RF POWER band class of a band index (CI-V 14 0A read handler)'),
     ('site_region',        'reg',  0x20098408, 0x200984a0, 'region function entry; J140: "mov r0,#0" (Japan only)'),
     ('band_build',         'reg',  0x20098c10, 0x20098b50, 'builds the RX / TX range lists 0x203dabd8 / 0x203dac4c'),
     ('tx_ptr_tab',         'reg',  0x20300908, 0x20300844, 'TX range list pointer per region (J140: 1..4 empty)'),
@@ -226,6 +238,11 @@ PORTED = {
         'sl_recv': 0x20257a34,
         'sl_setsockopt': 0x20257aa8,
         'sl_dns': 0x20255f88,
+        'sl_bind': 0x202570fc,
+        'sl_listen': 0x20257710,
+        'sl_accept': 0x20257754,
+        'sl_sendto': 0x20257184,
+        'sl_recvfrom': 0x20257260,
         'site_audio': 0x2010ffcc,
         'site_malloc_end': 0x202d3d7c,
         'site_tx_audio': 0x201002ac,
@@ -256,6 +273,10 @@ PORTED = {
         'lit_fs_ctx': 0x20064b28,
         'scope_conv': 0x201203f4,
         'site_scope_conv': 0x201204e8,
+        'voice_screen': 0x200f1280,
+        'site_micscreen': 0x20060f10,
+        'vox_on': 0x2002f0ac,
+        'rf_band': 0x201041f0,
         'site_region': 0x20098440,
         'band_build': 0x20098c48,
         'tx_ptr_tab': 0x20300b40,
@@ -308,6 +329,11 @@ PORTED = {
         'sl_recv': 0x20257950,
         'sl_setsockopt': 0x202579c4,
         'sl_dns': 0x20255ea4,
+        'sl_bind': 0x20257018,
+        'sl_listen': 0x2025762c,
+        'sl_accept': 0x20257670,
+        'sl_sendto': 0x202570a0,
+        'sl_recvfrom': 0x2025717c,
         'site_audio': 0x2010fee8,
         'site_malloc_end': 0x202d3c94,
         'site_tx_audio': 0x201001c8,
@@ -338,6 +364,10 @@ PORTED = {
         'lit_fs_ctx': 0x20064c18,
         'scope_conv': 0x20120310,
         'site_scope_conv': 0x20120404,
+        'voice_screen': 0x200f119c,
+        'site_micscreen': 0x20061000,
+        'vox_on': 0x2002f19c,
+        'rf_band': 0x2010410c,
         'site_region': 0x200984d8,
         'band_build': 0x20098b88,
         'tx_ptr_tab': 0x20300a74,
@@ -381,6 +411,8 @@ RAM_141 = {
 
 # rows of the NET bind group (gen_bind.py BIND_NET); the only rows addr() may return None for
 NET_ROWS = ('sl_socket', 'sl_close', 'sl_connect', 'sl_send', 'sl_recv', 'sl_setsockopt', 'sl_dns')
+# rows of the NETSRV bind group (API 34; gen_bind.py BIND_NETSRV): a variant without them keeps the TCP client
+NETSRV_ROWS = ('sl_bind', 'sl_listen', 'sl_accept', 'sl_sendto', 'sl_recvfrom')
 
 
 def addr(name, fw='E140'):
@@ -389,9 +421,9 @@ def addr(name, fw='E140'):
     if fw == 'E140':
         return r[2]
     if fw == 'J140':
-        return r[3]
+        return r[3]                             # None: a NETSRV row not ported (yet)
     if fw in PORTED:
-        if name in NET_ROWS:                    # NET group: a variant whose port left a row out has no NET (gen_bind: BIND_NET_COUNT 0)
+        if name in NET_ROWS + NETSRV_ROWS:      # NET / NETSRV group: a variant whose port left a row out has no NET (gen_bind: BIND_NET_COUNT 0)
             return PORTED[fw].get(name)
         return PORTED[fw][name]                 # every other row: a missing address fails loudly
     return _bad(fw)

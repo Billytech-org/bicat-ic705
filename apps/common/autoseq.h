@@ -75,6 +75,14 @@ AS_IN uint32_t as__freq(void) { struct icap_radio r; return icap_radio_state(&r)
 #endif
 #define AS_LOG "LOGS\\ICAPQSO.ADI"                       /* B-ICAT's QSO log (digi.c @QLOG writes the same file)   */
 #define AS_SEND "AUTOSEND.TXT"                          /* one message once: "<APP> text" (AUTOSET), emptied when taken */
+/* Late starts (G48, docs/AUTOSEQ.md section 10): the latest a reply may start, in ms after the nominal 0.5 s of the
+ * slot, and still be decoded by our own decoder in the receiving app's capture (measured: test/t_late.c). FT4 skips a
+ * slot it can no longer reach instead of sending a reply nobody decodes (and spending an attempt on it). Decoder-panel
+ * apps (FT8, JT4) cannot use theirs: B-ICAT refuses a first sample more than AS_ICAP_LATE_MS after the period start
+ * (bicat/runtime/digi.c, the ICAP rule), and grants only the next period. */
+#define AS_FT4_LATE_MS  1600    /* FT4: up to 1.6 s decodes, 1.7 s no longer (the decoder's DT search ends at +1.6 s)     */
+#define AS_FT8_LATE_MS  2400    /* FT8: up to 2.7 s decodes (DT search to +2.7 s; the cut tail is recovered); 0.3 s kept */
+#define AS_ICAP_LATE_MS 300
 #define AS_NSLOT 8                                      /* slot1= .. slot8= in <APP>.CFG                             */
 
 enum { AS_MANUAL = 0, AS_SEMI = 1, AS_FULL = 2 };

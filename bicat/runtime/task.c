@@ -13,7 +13,9 @@
                                                 (2026-11-27, FT8 + launcher + HELL + logs); below it: console + log
                                                 rings (0x2082e400), speaker ring (0x2082c400) */
 #define TASK_STACK_SIZE 0x1000u
-#define TASK_PRIO       10u                  /* same as ICAP's app task                                        */
+#define TASK_PRIO       11u                  /* API 35: one above the app (10). A spinning app at the same priority starved this task
+                                                for up to 0.9 s on the emulator (RTX round robin), so the TX watchdog ran late
+                                                (RUNTIME_RB.md 9.2). Icom's own tasks run at 44..252: unchanged against them */
 
 int bicat_probe_impl(uint32_t feature, struct bicat_cap *out);
 
@@ -61,12 +63,16 @@ void rt_builtin_open(uint32_t id);
 void bicat_frnk_task(struct bicat_ctl *c);
 void bicat_app_watchdog(struct bicat_ctl *c);
 void bicat_stats_task(struct bicat_ctl *c);
+void bicat_scopewin_tick(void);                  /* scopeal.c */
+void bicat_mic_tick(struct bicat_ctl *c);        /* miclisten.c (API 35) */
+void bicat_tune_tick(struct bicat_ctl *c);       /* tune.c (API 35) */
 static void bicat_task(void *arg)
 {
     struct bicat_ctl *c = arg;
     c->task_mode = bicat_cpu_mode();
     bicat_mem_probe(c);                                         /* read-only MMU attributes                */
     c->tx_rate = 8000; c->tx_gain = 32767; c->tx_max_s = 120;   /* TX defaults (BICAT.CFG may change)   */
+    c->tx_pwr = 100;                                            /* API 35: txpwr= 100 % = no ceiling     */
     c->log_dec = c->log_tx = c->log_spots = 1;                  /* logging on unless BICAT.CFG says 0    */
     self_test(c);
     for (;;) {
@@ -81,7 +87,7 @@ static void bicat_task(void *arg)
         bicat_strip_tick(c);                             /* SYSMON strip in Icom's status row (strip.c)    */
         if (c->cfg_reload && sd_ready()) {               /* settings saved: re-read, but never re-run run= */
             char keep = c->app_req[0];
-            c->cfg_reload = 0; bicat_cfg_load(c);
+            bicat_cfg_load(c); c->cfg_reload = 0; c->cfg_src = 0;
             if (!keep) c->app_req[0] = 0;
         }
         if (c->launch_req) {                            /* HOMEBREW (MENU), B-ICAT (QUICK), held mode box: the launcher */
@@ -107,8 +113,12 @@ static void bicat_task(void *arg)
             if (!bicat_icom_menu()) c->menu_close = 0;
             else if (--c->menu_close % 10u == 0u) bicat_icom_key_force(BICAT_KEYC_EXIT);
         }
+        bicat_tune_tick(c);                             /* API 35: an ended app's tune restore, before the next app */
         bicat_app_poll(c);                              /* M3: load/start/stop apps        */
+        if (bicat_operator_ptt()) c->op_ms = bicat_ms();   /* API 35: PTT held = the operator is there (txidle=) */
         rt_tx_watchdog();                               /* M4: TX limits, independent of the app */
+        bicat_scopewin_tick();                          /* API 34: apply / restore the app's scope window  */
+        bicat_mic_tick(c);                              /* API 35: mic listen: Icom's routing re-run       */
         if ((c->heartbeat % 100) == 0) bicat_t2_watch(c); /* tier-2 region, read-only, every ~5 s   */
         if ((c->heartbeat % 20) == 0) bicat_app_stack_watch(c);   /* app stack high-water, ~1 s   */
         if ((c->heartbeat % 20) == 10) bicat_rxwide_task(c);      /* rxwide=: receive list, ~1 s  */

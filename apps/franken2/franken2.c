@@ -14,10 +14,11 @@
 #include "../common/about.h"
 #include "../common/dv_rx.h"
 #include "../common/voxown_mod.h"
+#include "../common/a2rx_abi.h"
 #include "../common/dv_country.h"
 static int voice_state, voc_mode_reset[7];       /* voice: 0 none, 1 playing, 2 codec not installed            */
 
-#define VERSION "2.3"
+#define VERSION "2.4"
 void *memcpy(void *d, const void *s, __SIZE_TYPE__ n) { uint8_t *a = d; const uint8_t *b = s; while (n--) *a++ = *b++; return d; }
 void *memset(void *d, int c, __SIZE_TYPE__ n) { uint8_t *a = d; while (n--) *a++ = (uint8_t)c; return d; }
 
@@ -37,7 +38,8 @@ static uint32_t atox(const char *s) { uint32_t v = 0; for (;; s++) { int c = *s;
 static char c_call[11] = "N0CALL", c_dmrid[9] = "1234567", c_tg[9] = "9", c_dmrcc[3], c_ysfcall[11], c_p25id[9], c_p25tg[6],
             c_p25nac[4], c_nxdnid[6] = "1", c_nxdntg[6], c_ran[3] = "1", c_voice[2] = "1", c_voicetx[2] = "0", c_txmode[2] = "0",
             c_mute[2] = "1", c_record[2] = "0", c_log[2] = "1", c_icomrec[2] = "1", c_dstar[2] = "1", c_modes[3] = "31", c_txtest[2] = "0",
-            c_slot[2] = "2", c_dgid[3], c_can[3], c_bench[2] = "0";
+            c_slot[2] = "2", c_dgid[3], c_can[3], c_bench[2] = "0",
+            c_rxcc[3], c_rxnac[4], c_rxran[3], c_rxdg[3], c_rxcan[3];   /* receive filters (G11): blank = any call */
 static int dmradj;                                         /* FRNK.CFG dmradj=: 24 kHz samples (radio-day value) */
 static int txlevel = 100, txinv;                             /* FRNK.CFG txlevel= % / txinv=1 (radio day: SDR)   */
 static int rxpol;                                          /* FRNK.CFG rxpol= 0 infer, 1 normal, 2 (-1) inverted */
@@ -49,19 +51,24 @@ static struct bicat_field FLD[] = {
     { "Talkgroup", c_tg, 8, BICAT_FK_NUM, 0, 0 },
     { "CC (blank: heard)", c_dmrcc, 2, BICAT_FK_NUM, 0, 0 },
     { "Slot (no plan / heard)", c_slot, 1, BICAT_FK_NUM, 0, 0 },
+    { "RX only CC (blank: all)", c_rxcc, 2, BICAT_FK_NUM, 0, 0 },
     { "YSF", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Call sign (blank: station)", c_ysfcall, 10, BICAT_FK_TEXT, 0, 0 },
     { "DG-ID TX (blank: heard)", c_dgid, 2, BICAT_FK_NUM, 0, 0 },
+    { "RX only DG-ID (blank: all)", c_rxdg, 2, BICAT_FK_NUM, 0, 0 },
     { "P25", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Unit ID (blank: DMR ID)", c_p25id, 8, BICAT_FK_NUM, 0, 0 },
     { "Talkgroup (blank: DMR TG)", c_p25tg, 5, BICAT_FK_NUM, 0, 0 },
     { "NAC hex (blank: heard)", c_p25nac, 3, BICAT_FK_TEXT, 0, 0 },
+    { "RX only NAC (blank: all)", c_rxnac, 3, BICAT_FK_TEXT, 0, 0 },
     { "NXDN", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Unit ID", c_nxdnid, 5, BICAT_FK_NUM, 0, 0 },
     { "Talkgroup (blank: DMR TG)", c_nxdntg, 5, BICAT_FK_NUM, 0, 0 },
     { "RAN", c_ran, 2, BICAT_FK_NUM, 0, 0 },
+    { "RX only RAN (blank: all)", c_rxran, 2, BICAT_FK_NUM, 0, 0 },
     { "M17", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "CAN (blank: heard)", c_can, 2, BICAT_FK_NUM, 0, 0 },
+    { "RX only CAN (blank: all)", c_rxcan, 2, BICAT_FK_NUM, 0, 0 },
     { "VOICE", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Decode voice", c_voice, 1, BICAT_FK_OPT, 0, "Off|On" },
     { "PTT sends voice", c_voicetx, 1, BICAT_FK_OPT, 0, "Off|On" },
@@ -75,8 +82,8 @@ static struct bicat_field FLD[] = {
     { "D-STAR heard -> DV", c_dstar, 1, BICAT_FK_OPT, 0, "Off|On" },
 };
 #define NFLD ((int)(sizeof FLD / sizeof FLD[0]))
-static const char *const KEY[NFLD] = { 0, "call", 0, "dmrid", "tg", "dmrcc", "slot", 0, "ysfcall", "dgid", 0, "p25id", "p25tg",
-    "p25nac", 0, "nxdnid", "nxdntg", "ran", 0, "can", 0, "voice", "voicetx", "txmode", "mute", 0, "record", "log", "icomrec", 0, "dstar" };
+static const char *const KEY[NFLD] = { 0, "call", 0, "dmrid", "tg", "dmrcc", "slot", "rxcc", 0, "ysfcall", "dgid", "rxdg", 0, "p25id",
+    "p25tg", "p25nac", "rxnac", 0, "nxdnid", "nxdntg", "ran", "rxran", 0, "can", "rxcan", 0, "voice", "voicetx", "txmode", "mute", 0, "record", "log", "icomrec", 0, "dstar" };
 
 /* FRNK.CFG into CFG[1280] (NUL-terminated); its length, 0 = none. The text lives on the caller's stack only while it is
  * read or rewritten (2026-12-24: the 1,280-byte bss copy made room for the TH-D74 port, docs/MEMORY_MOVES.md). */
@@ -321,7 +328,15 @@ static void info_line(const struct dv_frame *f)
 }
 /* what the air said about the current / last call, per mode: par = CC / NAC / RAN / DG-ID / CAN, slot (DMR through a
  * repeater), enc (encrypted: voice muted), mism (differs from the plan row: warned once per call) */
-static struct heard { uint16_t par; uint8_t slot, enc, known, mism, said; uint32_t hz; } H[7];   /* hz: at the call's first frame */
+static struct heard { uint16_t par; uint8_t slot, enc, known, mism, said, pk, filt; uint32_t hz; } H[7];   /* hz: at the call's first frame;
+                                                                    pk: par heard in this call; filt: par differs from the RX filter */
+/* the receive filter of a mode (FRNK.CFG rxcc / rxnac / rxran / rxdg / rxcan): -1 = blank, every call */
+static int32_t rx_want(int mode)
+{
+    static char *const F[6] = { 0, c_rxcc, c_rxnac, c_rxran, c_rxdg, c_rxcan };
+    if (mode < 1 || mode > 5 || !F[mode][0]) return -1;
+    return (int32_t)(mode == DV_MODE_P25 ? atox(F[mode]) : atou(F[mode]));
+}
 /* audio clock (icap_ticks x 24 = 24 kHz ticks of the radio's 48 kHz audio clock) <-> receiver samples: clk_off is the
  * smallest (ticks x 24 - samples read) seen since the last overrun, so clk_off + a sample's 24 kHz index is the
  * clock time it reached us. bs_clk / bs_slot: the start and slot of the last repeater (base-station) DMR burst. */
@@ -330,14 +345,14 @@ static int rx_k(void) { return RX.fe.rate == 8000 ? 3 : 1; }
 static void heard_update(const struct dv_frame *f)
 {
     struct heard *h = &H[f->mode];
-    if (!RX.m[f->mode - 1].call_active) { h->slot = 0; h->enc = 0; h->known = f->mode == DV_MODE_YSF; h->mism = 0; h->said = 0; h->hz = rf_hz; }   /* a new call */
+    if (!RX.m[f->mode - 1].call_active) { h->slot = 0; h->enc = 0; h->known = f->mode == DV_MODE_YSF; h->mism = 0; h->said = 0; h->pk = 0; h->filt = 0; h->hz = rf_hz; }   /* a new call */
     int has = 0; uint32_t par = 0;
     if (f->mode == DV_MODE_DMR && (f->has & DV_F_CC)) { has = 1; par = (uint32_t)f->cc; }
     if (f->mode == DV_MODE_P25 && (f->ftype == DV_FT_P25_LDU1 || f->ftype == DV_FT_P25_LDU2)) { has = 1; par = (uint32_t)f->nac; }
     if (f->mode == DV_MODE_NXDN && (f->has & DV_F_SACCH)) { has = 1; par = (uint32_t)f->ran; }
     if (f->mode == DV_MODE_YSF && (f->has & DV_F_FICH)) { has = 1; par = (uint32_t)f->dgid; }
     if (f->mode == DV_MODE_M17 && (f->has & DV_F_M17LSF)) { has = 1; par = (uint32_t)f->can; }
-    if (has) h->par = (uint16_t)par;
+    if (has) { h->par = (uint16_t)par; h->pk = 1; int32_t w = rx_want(f->mode); h->filt = w >= 0 && (uint32_t)w != par; }
     if (f->has & DV_F_ENC) { h->known = 1; if (f->enc) h->enc = 1; }   /* once encrypted, the whole call is      */
     if ((f->has & DV_F_SLOT) && f->slot > 0) {
         h->slot = (uint8_t)f->slot;
@@ -424,47 +439,100 @@ static void on_call(void *ctx, const struct dv_callrec *c)
     icap_write(fd, t, (uint32_t)(p - t)); icap_close(fd);
 }
 static void on_dstar(void *ctx, long pos) { (void)ctx; (void)pos; dstar_req = 1; }
-/* ---------------------------------------------------------------- voice: the own vocoder module (apps/common/voxown_mod.h).
- * VOXOWN.MOD (IMBE + AMBE+2: PRIVATE, bench only) is used when it is on the card, else VOXIMBE.MOD (IMBE, P25 only).
- * The module lives in B-ICAT's module region; the full screen (SETUP, ABOUT) takes that region, so it is loaded
- * again afterwards. M17 (Codec 2 3200): both modules carry the own Codec 2 (own_c2dec.h / own_c2enc.h). */
+/* ---------------------------------------------------------------- voice: two kinds of card module; B-ICAT holds one
+ * at a time (bicat/runtime/mod.c). Main: VOXOWN.MOD (IMBE + AMBE+2: PRIVATE, bench only) when it is on the card, else
+ * VOXIMBE.MOD (own IMBE for P25, own Codec 2 for M17). Slot: AMBE2RX.MOD, bring your own (apps/common/a2rx_abi.h,
+ * docs/AMBE2_BYO_MODULE.md), receive only, for DMR / NXDN / YSF DN when the main module has no AMBE+2. FRANKEN swaps
+ * the two in the main loop when a call needs the other one (frames until then are not played); transmit loads only the
+ * main module. The full screen (SETUP, ABOUT) takes the region: the main module is loaded again afterwards. */
 static struct dv_vocoder VOC; static int voc_ok; static const char *voc_name = "";
-static int16_t PCM[480];
+static const struct a2rx_exports *A2; static void *a2_st;
+static int voc_cur, voc_want, a2_gone, a2_fail;   /* module in the region: 0 none, 1 main, 2 AMBE2RX; a2_gone: 1 not
+                                                   * on the card or refused, 2 failed while decoding */
+static int16_t *PCM;                 /* one 20 ms frame, in the module region after the module's state (A2RX_APPMEM;
+                                      * 2.4: was 960 B of bss, docs/MEMORY_MOVES.md) */
 static void voc_load(void)
 {
-    void *ex = 0, *mem = 0; uint32_t memsz = 0; voc_ok = 0;
+    void *ex = 0, *mem = 0; uint32_t memsz = 0; voc_ok = voc_cur = 0;
     if (c_voice[0] != '1' && c_voicetx[0] != '1') return;
     static const char *const nm[2] = { "VOXOWN.MOD", "VOXIMBE.MOD" };
     for (int i = 0; i < 2 && !voc_ok; i++) {
         if (bicat_mod_load(nm[i], &ex, &mem, &memsz) != 0 || !ex) continue;
         const struct voxown_exports *x = (const struct voxown_exports *)ex;
-        if (x->magic != VOXOWN_MAGIC || x->abi != VOXOWN_ABI || x->init(mem, memsz) != 0) continue;
+        if (x->magic != VOXOWN_MAGIC || x->abi != VOXOWN_ABI || x->state_size + A2RX_APPMEM > memsz || x->init(mem, memsz) != 0) continue;
+        PCM = (int16_t *)(void *)((uint8_t *)mem + ((x->state_size + 63u) & ~63u));
         VOC.state = mem; VOC.codecs = x->codecs; VOC.decode = x->decode; VOC.reset = x->reset; VOC.encode = x->encode;
-        voc_ok = 1; voc_name = nm[i];
+        voc_ok = voc_cur = 1; voc_name = nm[i];
     }
 }
-static int voc_has(int codec) { return voc_ok && ((VOC.codecs() >> codec) & 1); }
+static void a2_load(void)                                         /* replaces the main module (receive only)      */
+{
+    void *ex = 0, *mem = 0; uint32_t memsz = 0; char t[48], *p;
+    voc_ok = voc_cur = 0;
+    int k = bicat_mod_load(A2RX_NAME, &ex, &mem, &memsz);
+    A2 = (const struct a2rx_exports *)ex;
+    if (!k) k = !ex ? 6 : a2rx_check(A2, memsz);
+    if (!k && A2->init(mem, memsz) != 0) k = 9;
+    if (k) {                                                       /* refused: the main module back, said once     */
+        a2_gone = 1; p = ps(t, A2RX_NAME " refused ");
+        if (k < 0) { *p++ = '-'; k = -k; }
+        pu(p, (uint32_t)k); icap_decode_out(t); voc_load(); return;
+    }
+    a2_st = mem; voc_cur = 2; a2_fail = 0; PCM = (int16_t *)(void *)((uint8_t *)mem + ((A2->state_size + 63u) & ~63u));
+    p = ps(t, "voice: "); ps(p, A2->id); icap_decode_out(t);
+}
+static int voc_has(int codec) { return voc_cur == 1 && ((VOC.codecs() >> codec) & 1); }
+static void spk_out(int n)
+{
+    int off = 0, tries = 0;
+    while (off < n && tries < 3) { int k = bicat_spk_write(PCM + off, n - off); if (k < 0) break; if (k == 0) tries++; off += k > 0 ? k : 0; }
+}
+static void a2_play(int codec, const uint8_t *bits, int nbits)    /* through AMBE2RX.MOD: fec72 (not YSF V/D 2), decode49 */
+{
+    struct a2rx_err e; uint8_t b49[49]; int fb = codec == DV_VC_AMBE2_49 ? 49 : 72;
+    for (int o = 0; o + fb <= nbits; o += fb) {
+        const uint8_t *b = bits + o; e.c0 = e.c1 = e.total = 0; e.flags = 0;
+        int n = -1;
+        if (fb == 49 || (A2->fec72(a2_st, b, b49, &e) >= 0 && (b = b49))) n = A2->decode49(a2_st, b, &e, PCM);
+        if (n != 160) {                                            /* a failing module is turned off, main back    */
+            if (++a2_fail >= A2RX_MAXFAIL) { a2_gone = 2; voc_cur = 0; voc_want = 1; voice_state = 2; icap_decode_out(A2RX_NAME " failed: no voice"); }
+            return;
+        }
+        a2_fail = 0; voice_state = 1; spk_out(160);
+    }
+}
 static void on_voice(void *ctx, int mode, const uint8_t *bits, int nbits)
 {
     (void)ctx; voxn++;
-    int m = mode & 15, codec = dv_voice_codec(mode, nbits);
+    int m = mode & 15, codec = dv_voice_codec(mode, nbits), a2 = codec == DV_VC_AMBE2_72 || codec == DV_VC_AMBE2_49;
     if (c_voice[0] != '1') return;
+    if (m < 6 && rx_want(m) >= 0 && (!H[m].pk || H[m].filt)) {   /* RX filter: muted until the code is heard, and */
+        if (H[m].filt && H[m].said != 2) { icap_decode_out("RX filter: other code, voice muted"); H[m].said = 2; }   /* for good if it differs */
+        return;
+    }
     if (m < 7 && !H[m].known) return;                             /* not known yet whether it is encrypted (late  */
                                                                    /* entry: P25 before its LDU2, DMR burst A)     */
     if (m < 7 && H[m].enc) {                                       /* encrypted: never decoded, never played       */
         if (!H[m].said) { icap_decode_out("encrypted call: voice muted"); H[m].said = 1; }
         return;
     }
+    if (a2 && voc_cur == 2) {
+        if (!voc_mode_reset[m]) { A2->reset(a2_st); voc_mode_reset[m] = 1; }
+        a2_play(codec, bits, nbits); return;
+    }
     if (!voc_has(codec)) {
-        if (voice_state != 2) icap_decode_out(voc_ok ? "codec not in the vocoder module: no voice" : "no vocoder module (VOXIMBE.MOD / VOXOWN.MOD): no voice");
+        if (a2 ? !a2_gone : voc_cur == 2) { voc_want = a2 ? 2 : 1; voc_mode_reset[m] = 0; return; }   /* swap: main loop */
+        if (voice_state != 2) icap_decode_out(a2 ? (a2_gone == 2 ? A2RX_NAME " failed: no voice" : "AMBE+2 voice: no decoder module (bring your own)")
+                                               : voc_ok ? "codec not in the vocoder module: no voice" : "no vocoder module (VOXIMBE.MOD / VOXOWN.MOD): no voice");
         voice_state = 2; return;
     }
     if (!voc_mode_reset[m]) { VOC.reset(VOC.state, codec); voc_mode_reset[m] = 1; }
-    int n = VOC.decode(VOC.state, codec, bits, nbits, PCM, 480);
-    if (n <= 0) return;
-    voice_state = 1;
-    int off = 0, tries = 0;
-    while (off < n && tries < 3) { int k = bicat_spk_write(PCM + off, n - off); if (k < 0) break; if (k == 0) tries++; off += k > 0 ? k : 0; }
+    int fb = codec == DV_VC_AMBE2_72 ? 72 : nbits;              /* DMR hands over 3 frames: one at a time       */
+    for (int o = 0; o + fb <= nbits; o += fb) {
+        int n = VOC.decode(VOC.state, codec, bits + o, fb, PCM, 160);
+        if (n <= 0) return;
+        voice_state = 1; spk_out(n);
+    }
 }
 static struct dv_voice_sink VS = { 0, on_voice };
 
@@ -472,7 +540,7 @@ static struct dv_voice_sink VS = { 0, on_voice };
 
 /* ---------------------------------------------------------------- header art (.BIC from the card, as v0.21):
  * FRANKLOG.BIC banner + one badge per mode; without the files B-ICAT draws the text banner and a coloured badge */
-static uint8_t LOGO[3400], BADGE[2048]; static uint32_t logo_n, badge_n; static int badge_mode = -1;
+static uint8_t LOGO[3400], BADGE[1856];   /* 2.4: BADGE was 2048; the largest badge (NXDN.BIC) is 1808 B */ static uint32_t logo_n, badge_n; static int badge_mode = -1;
 static uint32_t load(const char *name, uint8_t *buf, uint32_t max)
 {
     int fd = icap_open(name, ICAP_O_READ); if (fd < 0) return 0;
@@ -514,6 +582,7 @@ static void ui_fill(int16_t *EYE)
     for (int i = 0; i < 20; i++) UI.info[i] = 0;
     {   char cnt[12]; const char *st = 0;
         if (m && m->call_active && H[last_mode].enc) st = "ENCRYPTED";
+        else if (m && m->call_active && H[last_mode].filt) st = "FILTERED";
         else if (m && m->call_active && H[last_mode].mism) st = "CHECK PLAN";
         else if (m && m->call_active && voice_state >= 2 && c_voice[0] == '1') st = "no voice";
         else if (m && m->call_active && voice_state == 1) st = "VOX";
@@ -707,6 +776,7 @@ static void voice_tx(void)
     int codec = mode == DV_MODE_P25 ? DV_VC_IMBE_144 : mode == DV_MODE_YSF ? DV_VC_AMBE2_49 : mode == DV_MODE_M17 ? DV_VC_C2_3200 : DV_VC_AMBE2_72;
     int fbits = codec == DV_VC_IMBE_144 ? 144 : codec == DV_VC_AMBE2_49 ? 49 : codec == DV_VC_C2_3200 ? 8 : 72;   /* C2: 8 packed bytes */
     int per = mode == DV_MODE_P25 ? 9 : mode == DV_MODE_DMR ? 3 : mode == DV_MODE_NXDN ? 4 : mode == DV_MODE_M17 ? 2 : 5;   /* frames per air frame */
+    if (voc_cur != 1) voc_load();                                       /* never AMBE2RX.MOD: it has no encoder  */
     if (!voc_has(codec)) { icap_decode_out("no vocoder for this mode: no voice TX"); return; }
     txrate = bicat_tx_set_rate(24000) == 24000 ? 24000 : 8000;
     bicat_tx_set_keying(BICAT_KEY_EXTERNAL);
@@ -822,7 +892,8 @@ __attribute__((noinline)) static int run(void)             /* Thumb-2 like the r
     uint32_t next = icap_ticks(), next_tx = icap_ticks() + 20000, next_rf = icap_ticks(); int ptt_seen = 0;
     logo_n = load("FRANKLOG.BIC", LOGO, sizeof LOGO);
     voc_load();
-    {   char t[64], *p = ps(t, "voice: "); ps(p, voc_ok ? voc_name : "no vocoder module"); icap_decode_out(t); }
+    {   int fd = icap_open(A2RX_NAME, ICAP_O_READ); a2_gone = fd < 0; if (fd >= 0) icap_close(fd);   /* the slot   */
+        char t[64], *p = ps(t, "voice: "); p = ps(p, voc_ok ? voc_name : "no vocoder module"); if (!a2_gone) ps(p, ", " A2RX_NAME); icap_decode_out(t); }
     while (!icap_should_stop()) {
         int n, got = 0;
         while ((n = icap_audio_read(ab, 512)) > 0) {
@@ -854,6 +925,7 @@ __attribute__((noinline)) static int run(void)             /* Thumb-2 like the r
         if (c_txtest[0] == '1' && (int32_t)(icap_ticks() - next_tx) >= 0) { next_tx = icap_ticks() + 20000; test_tx(); clk_off = 0x7fffffff; }
         if (c_voicetx[0] == '1' && ptt_down()) { if (!ptt_seen) { ptt_seen = 1; voice_tx(); clk_off = 0x7fffffff; } }   /* once per press */
         else ptt_seen = 0;
+        if (voc_want) { if (voc_want == 2) a2_load(); else voc_load(); voc_want = 0; }   /* module swap (on_voice) */
         if (!got) icap_sleep_ms(10);
     }
     dv_rx_flush(&RX);

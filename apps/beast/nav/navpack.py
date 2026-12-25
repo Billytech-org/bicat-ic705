@@ -20,7 +20,8 @@ BEAST.APP), so a route can only cross a state line inside one pack. PACK is its 
   OUT/<PACK>-<YYMMDD>/card/IC-705/Apps/   ROUTE.NAV, SEARCH.NAV, ROADS.MAP, VOICE.PAK, NAVDATA.TXT (copy to the card)
   OUT/<PACK>-<YYMMDD>/BEAST-NAV-<PACK>-<YYMMDD>.zip   the same tree, for one download (unzip at the card's root)
   OUT/<PACK>-<YYMMDD>/manifest.json, SHA256SUMS, build.log
-  --set SETDIR (the hosted layout, SETDIR = .../<YYMMDD>, served as billytech.org/nav/<YYMMDD>/):
+  --set SETDIR (the hosted layout, SETDIR = .../<YYMMDD>, served as billytech.org/nav/<YYMMDD>/; YYMMDD is the OSM
+  data date, or with --rebuild a later one, for the same extracts built again):
   SETDIR/<PACK>/ROUTE.NAV, SEARCH.NAV, ROADS.MAP, NAVDATA.TXT, BEAST-NAV-<PACK>-<YYMMDD>.zip, manifest.json,
   SHA256SUMS, build.log; SETDIR/VOICE.PAK once for every pack (the zips carry a copy); SETDIR/index.json (set-index)
 
@@ -35,7 +36,7 @@ Needs: pyosmium + pyshp (PYTHONPATH <work>/tools/pylib_nav, set here), gcc; Pipe
 Road data (c) OpenStreetMap contributors, ODbL 1.0: the card files are a derived database. The manifest and
 NAVDATA.TXT carry the attribution and the ODbL offer. Tests: tests/nav/test_navpack.py (small extract, no network).
 SPDX-License-Identifier: MIT """
-import argparse, datetime, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
+import argparse, datetime, ftplib, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -44,6 +45,8 @@ PYLIB_TTS = os.environ.get('NAV_PYLIB_TTS', '<work>/tools/pylib_tts')
 OUT_DEFAULT = '<work>/publish/nav'
 GEOFABRIK = os.environ.get('NAV_GEOFABRIK', 'https://download.geofabrik.de/north-america/us')
 TIGER = os.environ.get('NAV_TIGER', 'https://www2.census.gov/geo/tiger')
+# census.gov's own FTP server for bulk downloads: NAV_TIGER=ftp://ftp2.census.gov/geo/tiger (2026-12-25: it served the
+# ADDRFEAT zips while the HTTPS site answered "Request Rejected"). Same files, same 2.5 s between them.
 UA = 'BillyBEAST-navpack/1.0 (+https://billytech.org)'
 ATTRIB = '(c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)'
 ATTRIB_WEB = '\u00a9 OpenStreetMap contributors, ODbL 1.0'          # index.json and the site
@@ -179,14 +182,94 @@ def get_pbf(log, src, state, date=None):
     return dest, {'state': state, 'source': url, 'file': name, 'bytes': os.path.getsize(dest), 'md5': want}
 
 
+class TigerFTP:
+    """one anonymous FTP session to the TIGER server, opened on first use and again after an error"""
+    def __init__(self, url):
+        u = urllib.parse.urlparse(url); self.host, self.root, self.ftp = u.hostname, u.path.rstrip('/'), None
+        self.names = {}                                    # folder -> names (one listing per run, not per state)
+
+    def conn(self):
+        if self.ftp is None:
+            self.ftp = ftplib.FTP(self.host, timeout=120); self.ftp.login(); self.ftp.set_pasv(True)
+        return self.ftp
+
+    def drop(self):
+        try:
+            if self.ftp: self.ftp.close()
+        except OSError:
+            pass
+        self.ftp = None
+
+    def nlst(self, folder):
+        if folder not in self.names:
+            self.names[folder] = self.conn().nlst(f'{self.root}/{folder}')
+        return self.names[folder]
+
+    def get(self, folder, name, dest):
+        """RETR into dest (via dest.part) -> the size the server gave (SIZE), checked against the bytes received"""
+        f = self.conn(); path = f'{self.root}/{folder}/{name}'
+        f.voidcmd('TYPE I'); want = f.size(path); tmp = dest + '.part'
+        with open(tmp, 'wb') as o: f.retrbinary(f'RETR {path}', o.write, 1 << 20)
+        got = os.path.getsize(tmp)
+        if want is not None and got != want: os.remove(tmp); raise OSError(f'{name}: {got} bytes, the server said {want}')
+        os.replace(tmp, dest); return want
+
+
+_FTP = {}
+
+
+def tiger_is_zip(p):
+    with open(p, 'rb') as f: head = f.read(4)
+    return head == b'PK\x03\x04' and zipfile.is_zipfile(p)
+
+
 def get_tiger(log, tdir, fips, year):
     """the state's ADDRFEAT county zips (TIGER/Line, public domain) -> list of files"""
     os.makedirs(tdir, exist_ok=True)
-    base = f'{TIGER}/TIGER{year}/ADDRFEAT/'
     have = tiger_files(tdir, fips, year)
     if have is not None:                                   # complete already: no request to census.gov
         log(f'   TIGER{year} ADDRFEAT FIPS {fips}: {len(have)} counties (complete, kept)')
         return [os.path.join(tdir, n) for n in have]
+    if TIGER.startswith('ftp://'): names, got = get_tiger_ftp(log, tdir, fips, year)
+    else: names, got = get_tiger_https(log, tdir, fips, year)
+    log(f'   TIGER{year} ADDRFEAT FIPS {fips}: {len(names)} counties ({got} downloaded)')
+    lst = tiger_list(tdir, fips, year)                     # written last: this state's counties are all here
+    with open(lst + '.part', 'w') as f: f.write(''.join(n + '\n' for n in names))
+    os.replace(lst + '.part', lst)
+    return [os.path.join(tdir, n) for n in names]
+
+
+def get_tiger_ftp(log, tdir, fips, year, tries=3):
+    """over census.gov's FTP server: one listing, then one file at a time TIGER_GAP apart; each file's size is checked
+    against SIZE and its first bytes against the zip signature. An FTP error backs off (120 s, 240 s); after `tries`
+    the fetch stops (BuildError): no further escalation."""
+    ftp = _FTP.setdefault(TIGER, TigerFTP(TIGER)); folder = f'TIGER{year}/ADDRFEAT'
+    def attempt(what, fn):
+        for k in range(tries):
+            try:
+                return fn()
+            except (ftplib.Error, OSError, EOFError) as e:
+                ftp.drop()
+                if k == tries - 1: raise BuildError(f'{what}: FTP refused {tries} times ({e}); stopped')
+                wait = TIGER_BACKOFF * 2 ** k
+                log(f'   {what}: FTP error ({e}), retry in {wait:.0f} s'); time.sleep(wait)
+    allnames = attempt(f'{folder} listing', lambda: ftp.nlst(folder))
+    names = sorted({n for n in (x.rsplit('/', 1)[-1] for x in allnames) if re.fullmatch(rf'tl_{year}_{fips}\d{{3}}_addrfeat\.zip', n)})
+    if not names: raise BuildError(f'no ADDRFEAT files for FIPS {fips} in {TIGER}/{folder}/')
+    got = 0
+    for n in names:
+        p = os.path.join(tdir, n)
+        if os.path.exists(p) and tiger_is_zip(p): continue
+        def one():
+            ftp.get(folder, n, p); time.sleep(TIGER_GAP)
+            if not tiger_is_zip(p):
+                body = open(p, 'rb').read(60); os.remove(p); raise OSError(f'not a zip ({body!r})')
+        attempt(n, one); got += 1
+    return names, got
+
+
+def get_tiger_https(log, tdir, fips, year):
+    base = f'{TIGER}/TIGER{year}/ADDRFEAT/'
     for k in range(TIGER_TRIES):
         page = fetch(base).decode('utf-8', 'replace')
         names = sorted(set(re.findall(rf'tl_{year}_{fips}\d{{3}}_addrfeat\.zip', page)))
@@ -210,11 +293,7 @@ def get_tiger(log, tdir, fips, year):
             else:
                 raise BuildError(f'{n}: not a zip after {TIGER_TRIES} tries')
             got += 1
-    log(f'   TIGER{year} ADDRFEAT FIPS {fips}: {len(names)} counties ({got} downloaded)')
-    lst = tiger_list(tdir, fips, year)                     # written last: this state's counties are all here
-    with open(lst + '.part', 'w') as f: f.write(''.join(n + '\n' for n in names))
-    os.replace(lst + '.part', lst)
-    return [os.path.join(tdir, n) for n in names]
+    return names, got
 
 
 def tiger_list(tdir, fips, year):
@@ -269,7 +348,8 @@ def parse_verify(tail):
 def build(a):
     out = os.path.abspath(a.out); src = os.path.join(out, 'src'); os.makedirs(src, exist_ok=True)
     pack = a.pack.upper()
-    if not re.fullmatch(r'[A-Z0-9]{2,8}', pack): raise BuildError(f'pack id {a.pack!r}: 2-8 letters / digits')
+    if not re.fullmatch(r'[A-Z0-9]{2,8}(-[A-Z0-9]{1,3})?', pack):          # e.g. AL, SE4, ENC-W (a split's part)
+        raise BuildError(f'pack id {a.pack!r}: 2-8 letters / digits, optionally -1..3 more (ENC-W)')
     states = [s.lower() for s in a.states]
     for s in states:
         if s not in STATES: raise BuildError(f'unknown state {s!r} (navpack.py states)')
@@ -292,8 +372,12 @@ def build(a):
     ymd = f'{odate[2:4]}{odate[5:7]}{odate[8:10]}'; tag = f'{pack}-{ymd}'
     setdir = os.path.abspath(a.set) if a.set else None
     if setdir:
-        if re.fullmatch(r'\d{6}', os.path.basename(setdir)) and os.path.basename(setdir) != ymd:
-            raise BuildError(f'--set {setdir}: that set is OSM data {os.path.basename(setdir)}, this pack is {ymd}')
+        # a set is named after its OSM data date; --rebuild: a later date, for the same OSM data built again (261225:
+        # the 261223 extracts with the TIGER house numbers census.gov refused on 2026-12-24), never an earlier one
+        sn = os.path.basename(setdir)
+        if re.fullmatch(r'\d{6}', sn) and (sn < ymd if a.rebuild else sn != ymd):
+            raise BuildError(f'--set {setdir}: that set is OSM data {sn}, this pack is {ymd}'
+                             + (' (--rebuild: the set may only be dated later)' if a.rebuild else ''))
         pdir = os.path.join(setdir, pack); apps = pdir; shared_voice = os.path.join(setdir, 'VOICE.PAK')
     else:
         pdir = os.path.join(out, tag); apps = os.path.join(pdir, 'card', 'IC-705', 'Apps'); shared_voice = None
@@ -548,6 +632,7 @@ def main(argv=None):
     b.add_argument('--no-search', action='store_true'); b.add_argument('--no-roads', action='store_true')
     b.add_argument('--voice', help='an existing VOICE.PAK (default: build it with Piper)'); b.add_argument('--no-voice', action='store_true')
     b.add_argument('--verify', type=int, default=200, help='random pairs for the CH check (default 200)')
+    b.add_argument('--rebuild', action='store_true', help='--set may be dated after the OSM data (a rebuild of the same extracts)')
     b.add_argument('--zip-level', type=int, default=6); b.add_argument('--keep-work', action='store_true')
     g = sp.add_parser('fetch', help='download extracts (+ TIGER ADDRFEAT) one at a time, reusing files already present')
     g.add_argument('states', nargs='+', help="state slugs, or 'conus' for the 48 contiguous states + DC")

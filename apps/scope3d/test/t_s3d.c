@@ -10,6 +10,7 @@
 #include <math.h>
 #include "gfx.h"
 #include "../s3d_draw.h"
+#include "../s3d_radio.h"
 
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -257,10 +258,80 @@ static void test_decode(const char *wav, const char *out)
     free(S);
 }
 
+/* v2 (API 34): the WIDE plan, stitching by absolute frequency, levels, the bin of a frequency */
+static void raw_put(uint32_t *raw, int k, unsigned v) { raw[k >> 1] |= (uint32_t)v << ((k & 1) ? 17 : 8); }
+static void test_wide(const char *out)
+{
+    struct s3d_wide w; memset(&w, 0, sizeof w);
+    CHECK(s3d_wide_plan(&w, 7100000) == 3 && w.lo == 6000000 && w.hi == 8000000, "6-8 MHz: 3 windows (%d, %d-%d)", w.n, w.lo, w.hi);
+    CHECK(s3d_wide_centre(&w, 0) == 6497500 && s3d_wide_centre(&w, 2) == 7502500, "edges 6.000 and 8.000 (%d %d)", s3d_wide_centre(&w, 0), s3d_wide_centre(&w, 2));
+    for (int i = 0; i + 1 < w.n; i++) {
+        int32_t a = s3d_wide_centre(&w, i), b = s3d_wide_centre(&w, i + 1);
+        CHECK(b - a <= S3D_WOVER && b > a && (a - S3D_WHALF) % 1000 == 0, "6-8: window %d overlaps the next (%d)", i, b - a);
+    }
+    CHECK(s3d_wide_plan(&w, 3573000) == 5 && w.lo == 2000000 && w.hi == 6000000, "2-6 MHz: 5 windows (%d)", w.n);
+    CHECK(s3d_wide_centre(&w, 4) + S3D_WHALF == 6000000 && s3d_wide_centre(&w, 0) - S3D_WHALF == 2000000, "2-6: ends");
+    for (int i = 0; i + 1 < w.n; i++) CHECK(s3d_wide_centre(&w, i + 1) - s3d_wide_centre(&w, i) <= S3D_WOVER, "2-6: overlap %d", i);
+    CHECK(s3d_wide_plan(&w, 35000000) == 16 && w.hi - w.lo == 15000000, "30-45 MHz: 16 windows (%d)", w.n);
+    CHECK(s3d_wide_plan(&w, 1800000) == 1 && s3d_wide_centre(&w, 0) == 1800000, "1.6-2 MHz: one window, centred");
+    CHECK(s3d_wide_plan(&w, 430000000) == 0, "430 MHz: no scope band");
+    /* stitch: carriers at 6.25, 7.074 and 7.9 MHz in three windows -> bins of 6-8 MHz */
+    s3d_wide_plan(&w, 7100000); memset(w.acc, 0, sizeof w.acc);
+    const int32_t car[3] = { 6250000, 7074000, 7900000 };
+    for (int i = 0; i < w.n; i++) {
+        uint32_t raw[238] = { 0 }; int32_t c = s3d_wide_centre(&w, i);
+        for (int k = 0; k < 475; k++) {
+            int32_t f = c + (int32_t)(((int64_t)(k - 237) * 2 * S3D_WHALF) / 474); unsigned v = 40;
+            for (int j = 0; j < 3; j++) if (f > car[j] - 3000 && f < car[j] + 3000) v = 140;
+            raw_put(raw, k, v);
+        }
+        s3d_acc(w.acc, w.lo, w.hi, c, S3D_WHALF, raw);
+    }
+    int empty = 0; for (int b = 0; b < S3D_NB; b++) empty += !w.acc[b];
+    CHECK(empty == 0, "every bin of 6-8 MHz has a point (%d empty)", empty);
+    uint8_t lv[S3D_NB]; s3d_acc_levels(w.acc, lv);
+    for (int j = 0; j < 3; j++) {
+        int b = s3d_bin_of_f(car[j], w.lo, w.hi);
+        CHECK(b >= 0 && lv[b] == 255, "carrier %d Hz in bin %d at full level (%d)", car[j], b, b >= 0 ? lv[b] : -1);
+    }
+    CHECK(lv[s3d_bin_of_f(6600000, w.lo, w.hi)] == 0 && lv[10] == 0, "noise at the floor");
+    CHECK(s3d_bin_of_f(5999999, w.lo, w.hi) == -1 && s3d_bin_of_f(8000000, w.lo, w.hi) == -1 && s3d_bin_of_f(6000000, w.lo, w.hi) == 0, "bins: span ends");
+    /* RADIO: one window as it is (Center 7.074 +- 25 kHz) */
+    uint16_t acc[S3D_NB] = { 0 }; uint32_t raw[238] = { 0 };
+    for (int k = 0; k < 475; k++) raw_put(raw, k, k == 237 ? 200 : 50);
+    s3d_acc(acc, 7049000, 7099000, 7074000, 25000, raw); s3d_acc_levels(acc, lv);
+    CHECK(lv[S3D_NB / 2] == 255 && lv[5] == 0, "RADIO: the centre carrier in the middle bin");
+    /* the WIDE panel: 6-8 MHz, three carriers as ridges, an FT8 call over 7.074 MHz + 1.5 kHz, the span in the title */
+    struct s3d_view *S = calloc(1, sizeof *S); S->depth_i = 1; S->tilt = 1; s3d_view_setup(S);
+    S->src = S3D_SRC_WIDE; S->f0 = 6000000; S->f1 = 8000000; S->dial = 7074000;
+    s3d_wide_plan(&w, 7100000);
+    for (int t = 0; t < 40; t++) {
+        memset(w.acc, 0, sizeof w.acc);
+        for (int i = 0; i < w.n; i++) {
+            uint32_t r2[238] = { 0 }; int32_t c = s3d_wide_centre(&w, i);
+            for (int k = 0; k < 475; k++) {
+                int32_t f = c + (int32_t)(((int64_t)(k - 237) * 2 * S3D_WHALF) / 474); unsigned v = 40 + (unsigned)(urand() * 8.f);
+                for (int j = 0; j < 3; j++) if (f > car[j] - 4000 && f < car[j] + 4000) v = 100 + 10 * (unsigned)j;
+                if (t > 20 && f > 6600000 && f < 6640000) v = 120;          /* a carrier that starts half-way */
+                raw_put(r2, k, v);
+            }
+            s3d_acc(w.acc, w.lo, w.hi, c, S3D_WHALF, r2);
+        }
+        s3d_acc_levels(w.acc, lv); s3d_push(S, lv);
+    }
+    s3d_lab_add(&S->L, "CQ N0WX EM73", "FT8 120000 -10 +0.1 1500 ~  CQ N0WX EM73", 1500, -10, S->sweep);
+    s3d_layout_labels(S); strcpy(S->clock, "next 0:14");
+    CHECK(S->nbox == 1, "the call is on the WIDE span");
+    if (S->nbox == 1) { int x, y; h3d_point(&S->V, 0, s3d__bin_f(S, 7074000 + 1525), 0, &x, &y); CHECK(S->box[0].ax == x, "label over 7.0755 MHz: %d want %d", S->box[0].ax, x); }
+    S->dial = 14074000; s3d_layout_labels(S); CHECK(S->nbox == 0, "a call off the span is not drawn"); S->dial = 7074000;
+    s3d_draw(S, &G, 0); dump(out, "wide", FB);
+    free(S);
+}
+
 int main(int argc, char **argv)
 {
     const char *wav = argc > 1 ? argv[1] : "<work>/emufarm/stim/public/ft8_n0.wav", *out = argc > 2 ? argv[2] : ".";
-    test_fft(); test_projection(); test_horizon(out); test_labels(); test_decode(wav, out);
+    test_fft(); test_projection(); test_horizon(out); test_labels(); test_wide(out); test_decode(wav, out);
     printf("%d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

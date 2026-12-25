@@ -94,4 +94,17 @@ static const struct bind_entry bind_net_table[BIND_NET_COUNT] = {
     { "sl_setsockopt", 0x20257874u, 0, 0xce5b30afu },   /* ARM: f0412de90050a0e1 */
     { "sl_dns", 0x20255d54u, 0, 0x1c533178u },   /* ARM: f0412de90080a0e1 */
 };
+#define BIND_NETSRV_COUNT 5
+static const struct bind_entry bind_netsrv_table[BIND_NETSRV_COUNT] = {
+    { "sl_bind", 0x20256ec8u, 0, 0xdb6269a5u },   /* ARM: 7f402de90050a0e1 */
+    { "sl_listen", 0x202574dcu, 0, 0xbae522e4u },   /* ARM: 38402de90050a0e1 */
+    { "sl_accept", 0x20257520u, 0, 0xe6f93927u },   /* ARM: ff5f2de90090a0e1 */
+    { "sl_sendto", 0x20256f50u, 0, 0x6ec4c85cu },   /* ARM: f0412de90050a0e1 */
+    { "sl_recvfrom", 0x2025702cu, 0, 0xf343333du },   /* ARM: f0432de90040a0e1 */
+};
+#define BIND_RB_COUNT 2
+static const struct bind_entry bind_rb_table[BIND_RB_COUNT] = {
+    { "vox_on", 0x2002f0acu, 0, 0x576b8617u },   /* ARM: 10402de9b8429fe5 */
+    { "rf_band", 0x201041b0u, 0, 0xea45d772u },   /* ARM: 10402de937faffeb */
+};
 #endif

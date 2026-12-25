@@ -1,8 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-BICAT-Proprietary  (c) 2026 Billy G. Alexander
- * DTMF - B-ICAT DTMF automation (v1.0, docs/superpowers/specs/2026-12-24-eight-features-design.md feature 6). The radio
+ * DTMF - B-ICAT DTMF automation (v1.1, docs/superpowers/specs/2026-12-24-eight-features-design.md feature 6). The radio
  * listens on the frequency it is tuned to (FM, simplex preferred); a handheld sends * PIN CODE #, and DTMF.APP calls
  * the HTTP webhook of that code (Home Assistant, Node-RED) over the radio's WLAN. Receive only: it never transmits.
- * Algorithm sources: apps/common/dtmf.h (Goertzel 1958, ITU-T Q.23 / Q.24), apps/common/httpmsg.h (RFC 9110 / 9112).
+ * v1.1: a code may publish an MQTT 3.1.1 message instead (mqtt=TOPIC PAYLOAD, QoS 0, retain=1 optional) to the
+ * broker of DTMF.CFG mqtt= host:port, user mqttuser=, password = line 2 of DTMF.KEY, keep alive mqttka=. No TLS (B-ICAT's
+ * network service has none): user name and password cross the LAN in the clear - a broker on the home LAN only.
+ * Algorithm sources: apps/common/dtmf.h (Goertzel 1958, ITU-T Q.23 / Q.24), apps/common/httpmsg.h (RFC 9110 / 9112),
+ * apps/common/mqtt311.h (OASIS MQTT 3.1.1).
  *
  * Files (\IC-705\Apps): DTMF.KEY line 1 = the 4-digit PIN (never shown, never logged; no file = every command refused),
  * DTMF.TXT = the codes (code=21 name=Porch light on http=POST http://203.0.113.20:8123/api/webhook/porch_on, at most
@@ -19,7 +23,7 @@
 
 void *memset(void *d, int c, __SIZE_TYPE__ n) { uint8_t *a = d; while (n--) *a++ = (uint8_t)c; return d; }   /* gcc's zeroing */
 void *memcpy(void *d, const void *s, __SIZE_TYPE__ n) { uint8_t *a = d; const uint8_t *b = s; while (n--) *a++ = *b++; return d; }
-#define VERSION "1.0"
+#define VERSION "1.1"
 #define W 480
 #define C_BG   GFX_ARGB(0xff, 0x10, 0x14, 0x18)
 #define C_BAR  GFX_ARGB(0xff, 0x20, 0x28, 0x30)
@@ -35,6 +39,7 @@ static struct view V; static struct gfx_surf S;
 static struct dt_det D; static struct dt_rules R;
 static struct dt_act A[NACT]; static int nact, bad_lines;
 static char pin[8]; static int has_pin;
+static char mqpass[64]; static int has_mqpass; static char mycall[12];   /* line 2 of DTMF.KEY: never shown or logged */
 static char L[NL][64]; static uint8_t LC[NL]; static int ln, dirty = 1, warn;
 static uint32_t ncmd;
 static void draw(void);
@@ -61,10 +66,11 @@ static int read_file(const char *name, char *b, int max)
 }
 static void load(void)
 {
-    static char b[256]; int fd;                                   /* DTMF.CFG: the rules (tools/cfgschema.py)      */
+    static char b[512]; int fd;                                   /* DTMF.CFG: the rules (tools/cfgschema.py)      */
     if (read_file("DTMF.CFG", b, sizeof b) < 0) b[0] = 0;
     dt_rules_init(&R, b);
-    { char k[64]; has_pin = read_file("DTMF.KEY", k, sizeof k) > 0 && sc_pin(k, pin) == 0; sc_wipe(k, sizeof k); }
+    { char k[160]; int n = read_file("DTMF.KEY", k, sizeof k); has_pin = n > 0 && sc_pin(k, pin) == 0;
+      has_mqpass = n > 0 && sc_line(k, 2, mqpass, sizeof mqpass) > 0; sc_wipe(k, sizeof k); }
     nact = bad_lines = 0;                                         /* DTMF.TXT, line by line (lines up to 255 B)    */
     if ((fd = icap_open("DTMF.TXT", ICAP_O_READ)) >= 0) {
         static char ch[512], l[256]; int n, ll = 0;
@@ -113,6 +119,29 @@ static int call(const struct dt_act *a, char *out)
     else ps(out, st < 0 ? "not an HTTP answer" : r == ICAP_E_TIMEOUT || icap_ticks() - t0 >= tmo ? "timeout" : r < 0 ? net_why(r) : "no answer");
     return ok;
 }
+/* MQTT (v1.1): one connection per command (apps/common/mqtt311.h); result text into out, 1 when the broker took it */
+static uint32_t n_ticks(void) { return icap_ticks(); }
+static int n_open(const char *h, uint32_t p, uint32_t f, uint32_t t) { return icap_net_open(h, p, f, t); }
+static int n_send(int h, const void *b, uint32_t n, uint32_t t) { return icap_net_send(h, b, n, t); }
+static int n_recv(int h, void *b, uint32_t n, uint32_t t) { return icap_net_recv(h, b, n, t); }
+static int n_close(int h) { return icap_net_close(h); }
+static const struct mq_net MQN = { n_open, n_send, n_recv, n_close, n_ticks, icap_should_stop, ICAP_E_TIMEOUT };
+static int mq_call(const struct dt_act *a, char *out)
+{
+    static uint8_t pk[256]; char host[40], id[24]; uint16_t port;
+    if (!R.mq_host[0]) { ps(out, "no broker (DTMF.CFG mqtt=)"); return 0; }
+    if (dt_hostport(R.mq_host, host, sizeof host, &port)) { ps(out, "bad mqtt= host:port"); return 0; }
+    mq_client_id(id, mycall);
+    struct mq_job j = { host, port, id, R.mq_user[0] ? R.mq_user : 0, R.mq_user[0] && has_mqpass ? mqpass : 0, R.c.ka_s,
+                        a->url, (const uint8_t *)a->body, 0, a->retain, (uint32_t)R.c.tmo_s * 1000u, 0, 0 };
+    { int n = 0; while (a->body[n]) n++; j.plen = n; }
+    int r = mq_publish_once(&MQN, &j, pk, sizeof pk);
+    sc_wipe(pk, sizeof pk);                                       /* the CONNECT held the password                  */
+    if (r == MQ_OK) { ps(out, "MQTT sent"); return 1; }
+    ps(out, r == MQ_R_REFUSED ? MQ_REFUSED[j.refused] : r == MQ_R_NET ? net_why(j.neterr) : r == MQ_R_TIMEOUT ? "MQTT: timeout"
+          : r == MQ_R_CLOSED ? "MQTT: broker closed" : r == MQ_R_ARG ? "MQTT: bad topic or too long" : "MQTT: not an MQTT answer");
+    return 0;
+}
 static void command(const char *code)
 {
     char t[64], *p; const struct dt_act *a = 0;
@@ -123,7 +152,7 @@ static void command(const char *code)
         p = ps(t, "code "); p = ps(p, code); p = ps(p, ": outside hours "); p = pu(p, a->h1); *p++ = '-'; pu(p, a->h2); say(t, 2, 1); return;
     }
     p = ps(t, code); *p++ = ' '; p = ps(p, a->name); ps(p, ": sending"); say(t, 0, 0); draw();
-    char res[32]; int ok = call(a, res);
+    char res[40]; int ok = a->post == DT_MQTT ? mq_call(a, res) : call(a, res);
     ln--;                                                         /* the "sending" line becomes the result          */
     p = ps(t, code); *p++ = ' '; p = ps(p, a->name); p = ps(p, ": "); ps(p, res); say(t, ok ? 1 : 2, 1); ncmd++;
     dt_init(&D);                                                  /* audio heard during the call is gone (overrun)   */
@@ -209,6 +238,7 @@ int app_main(const struct icap_svc *svc)
     if (!bicat_present() || view_open(&V, 1) != 0) { icap_set_line(0, "DTMF: needs B-ICAT"); while (!icap_should_stop()) icap_sleep_ms(200); return 1; }
     S = V.s;
     bicat_audio_set_rate(8000);
+    { int fd = icap_open("@MYCALL", ICAP_O_READ); if (fd >= 0) { int k = icap_read(fd, mycall, sizeof mycall - 1); icap_close(fd); mycall[k > 0 ? k : 0] = 0; } }
     dt_init(&D); load();
     { char t[64], *p = ps(t, "v" VERSION " "); p = pu(p, (uint32_t)nact); p = ps(p, " codes, PIN "); ps(p, has_pin ? "set" : "MISSING - disabled");
       say(t, has_pin ? 0 : 2, 1); }
@@ -231,8 +261,8 @@ int app_main(const struct icap_svc *svc)
             if (V.half) { view_to(0); continue; }                 /* half: a touch opens the full view              */
             if (y < 20 && x >= 388 && x < 440) { view_to(1); continue; }
             if (y < 20 && x >= 450) {
-                static const char *const AB[] = { "DTMF commands from a handheld: * PIN", "CODE #. The code's webhook is called",
-                                                  "over WLAN (http only, no TLS).", "DTMF is IN THE CLEAR: anyone can repeat",
+                static const char *const AB[] = { "DTMF commands from a handheld: * PIN", "CODE #. The code's webhook or MQTT",
+                                                  "message goes over WLAN (no TLS).", "DTMF is IN THE CLEAR: anyone can repeat",
                                                   "it. Never for locks, alarms or doors.", "Receive only: never transmits." };
                 about_show(&S, "DTMF", VERSION, "dtmf", AB, 6); dirty = 1; continue; }
             if (y >= 208 && y < 234) {
@@ -243,7 +273,7 @@ int app_main(const struct icap_svc *svc)
         if (dirty || icap_ticks() - last >= 1000u) { last = icap_ticks(); draw(); }
         icap_sleep_ms(20);
     }
-    sc_wipe(pin, sizeof pin);
+    sc_wipe(pin, sizeof pin); sc_wipe(mqpass, sizeof mqpass);
     view_close(&V);
     return 0;
 }

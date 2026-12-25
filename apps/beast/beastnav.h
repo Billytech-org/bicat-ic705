@@ -297,6 +297,9 @@ static void rt_eta(char *p, uint32_t rem_s)
     uint32_t mins = (uint32_t)((h[0] - '0') * 600 + (h[1] - '0') * 60 + (h[2] - '0') * 10 + (h[3] - '0')) + (rem_s + 30) / 60;
     mins %= 1440; *p++ = (char)('0' + mins / 600); *p++ = (char)('0' + mins / 60 % 10); *p++ = ':'; *p++ = (char)('0' + mins % 60 / 10); *p++ = (char)('0' + mins % 10); *p = 0;
 }
+#ifdef BEAST_UI
+static void rt_banner(int y, int h, int big); static void draw_route_nav(void);   /* beastui_scr.h */
+#else
 /* guidance banner (NAV page top, map overlay): turn icon, distance, instruction */
 static void rt_banner(int y, int h, int big)
 {
@@ -310,6 +313,7 @@ static void rt_banner(int y, int h, int big)
     p = ps(t, RT.arrived ? "at your destination" : nav_turn_name(s->turn)); if (nm[0] && !RT.arrived && s->turn != NAV_ARRIVE) { p = ps(p, s->turn == NAV_STRAIGHT ? " on " : " onto "); pn(p, nm, 40); }
     if (big) gfx_text(&S, 72, y + 32, t, GFX_FONT_S, C_TXT); else gfx_text(&S, tx + 12, y + 4, t, GFX_FONT_S, C_TXT);
 }
+#endif
 /* route line on the map: points cached from the current edge on (decimated), drawn thick */
 static void rt_pl_fill(void)
 {
@@ -358,6 +362,7 @@ static void rt_map_draw(void)                                      /* MAP tab: r
     if (dx > 4 && dx < W - 4 && dy > MAP_Y + 4 && dy < MAP_Y + MAP_H - 4) { gfx_frame(&S, dx - 5, dy - 5, 11, 11, C_GRN); gfx_frame(&S, dx - 2, dy - 2, 5, 5, C_GRN); }
     rt_banner(MAP_Y + MAP_H - 20, 20, 0);
 }
+#ifndef BEAST_UI
 static void draw_route_nav(void)                                   /* NAV tab while a road route is active */
 {
     char t[100], nm[48], *p;
@@ -386,6 +391,7 @@ static void draw_route_nav(void)                                   /* NAV tab wh
     button(0, 5, "GO TO ...", C_TXT); button(1, 5, "MAP", C_ACC); button(2, 5, voice_on ? "VOICE: ON" : "VOICE: OFF", voice_on ? C_GRN : C_DIM);
     button(3, 5, RT.sim ? "SIM: ON" : "SIM", RT.sim ? C_GRN : C_TXT); button(4, 5, "STOP", C_RED);
 }
+#endif
 static int cfg_save(void);
 static void nav_route_touch(int x, int y)
 {

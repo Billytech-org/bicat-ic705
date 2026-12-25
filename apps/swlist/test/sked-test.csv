@@ -1,0 +1,13 @@
+kHz:75;Time(UTC):93;Days:59;ITU:49;Station:201;Lng:49;Target:62;Remarks:135;P:35;Start:60;Stop:60;
+17.2;0730-0830;24Dec;S;N0 Test Alternator;-CW;Glo;gr;6;1712;2412
+198;0000-2400;;G;Test Longwave One;E;WEu;dr;1;;
+5975;2300-0100;Mo-Fr;USA;Test Night Service;E;NAm;gb;0;;
+5975;0600-0700;Sa,Su;USA;Test Weekend Morning;S;CAm;gb;0;;
+6000;1300-1400;1245;CUB;Test Radio Digits;S;CNA;q;0;;
+7300;1200-1300;;ARG;Test Inactive;S;SAm;;8;;
+9500;1000-1100;irr;ROU;Test Irregular;R;Eu;;0;;
+9510;1000-1100;alt;ROU;Test Alternative;R;Eu;;0;;
+11900;0800-0900;;NZL;Test Dated Summer;E;Pac;;6;1012;3101
+4625;0000-2400;;RUS;Test Utility Buzzer;-TY;Eu;;91;;
+6205;1800-1900;USB;HOL;Test Pirate USB;E;Eu;;0;;
+bad line;without;fields

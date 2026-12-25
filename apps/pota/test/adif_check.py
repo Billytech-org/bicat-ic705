@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: LicenseRef-BICAT-Proprietary  (c) 2026 Billy G. Alexander
 """The second ADIF reader (own, Python; nothing of apps/common/adifrd.h): checks POTA.APP's export folder.
 
-    adif_check.py DIR        DIR = the LOGS folder (card or t_pota output): POTAEXP.TXT, P*.ADI, POTALOG.ADI
+    adif_check.py DIR        DIR = the LOGS folder (card or t_pota output): POTAEXP.TXT, P*.ADI, S*.ADI, POTALOG.ADI
 
 Every file: a header ending in <EOH> with ADIF_VER 3.1.4; every data specifier <F:L[:T]> followed by exactly L bytes;
 records end with <EOR>. Every export record (ADIF 3.1.4 field definitions): STATION_CALLSIGN, CALL, QSO_DATE (a real
 date, YYYYMMDD), TIME_ON (HHMMSS), BAND (the Band enumeration, and FREQ inside that band), MODE (Mode enumeration,
 SUBMODE that belongs to it), MY_SIG = POTA, MY_SIG_INFO = MY_POTA_REF = the file's one park, SIG / SIG_INFO / POTA_REF
-together. Per file: one park and one UTC day, the uploader's name in POTAEXP.TXT matching both, the counts there.
+together. SOTA (S files): MY_SOTA_REF = the file's one summit (W4C/CM-001 form), no POTA fields of ours, SOTA_REF
+in the summit form; the count is different stations (portable suffixes dropped), "4 or more" from 4.
+Per file: one park or summit and one UTC day, the name in POTAEXP.TXT matching both, the counts there.
 Exit 0 = all files pass."""
 import datetime, os, re, sys
 
@@ -20,6 +22,13 @@ MODES = {'SSB': {'USB', 'LSB'}, 'CW': {'PCW'}, 'FM': set(), 'AM': set(), 'RTTY':
          'MFSK': {'FT4', 'JS8', 'Q65', 'FST4', 'FST4W'}, 'PSK': {'PSK31', 'PSK63', 'QPSK31'}, 'DIGITALVOICE': {'DSTAR', 'C4FM', 'DMR', 'FREEDV', 'M17'},
          'OLIVIA': set(), 'CONTESTI': set(), 'DOMINO': set(), 'HELL': {'FMHELL'}, 'SSTV': set()}
 REF = re.compile(r'^[A-Z0-9]{1,4}-\d{4,5}$')
+SUMMIT = re.compile(r'^(?=[A-Z0-9]*[A-Z])[A-Z0-9]{1,4}/[A-Z0-9]{2}-\d{3}$')
+
+
+def station(call):
+    """the call without a portable suffix (/P /M /MM /AM /QRP /A or one digit)"""
+    head, _, tail = call.upper().rpartition('/')
+    return head if head and (tail in ('P', 'M', 'MM', 'AM', 'QRP', 'A') or re.fullmatch(r'\d', tail)) else call.upper()
 
 
 def parse(data):
@@ -51,7 +60,7 @@ def parse(data):
     return hdr, recs
 
 
-def check_record(r, park=None):
+def check_record(r, park=None, summit=None):
     bad = []
     for f in ('STATION_CALLSIGN', 'CALL', 'QSO_DATE', 'TIME_ON', 'BAND', 'MODE'):
         if not r.get(f): bad.append(f'{f} missing')
@@ -65,7 +74,12 @@ def check_record(r, park=None):
     m, s = r.get('MODE', ''), r.get('SUBMODE')
     if m not in MODES: bad.append(f'MODE {m!r}')
     elif s and s not in MODES[m]: bad.append(f'SUBMODE {s!r} of {m}')
-    if r.get('APP_BICAT_POTA') == 'ACT' or park:
+    if 'MY_SOTA_REF' in r or summit:
+        if not SUMMIT.match(r.get('MY_SOTA_REF', '')): bad.append(f'MY_SOTA_REF {r.get("MY_SOTA_REF")!r}')
+        if summit and r.get('MY_SOTA_REF') != summit: bad.append(f'MY_SOTA_REF {r.get("MY_SOTA_REF")} in the file of {summit}')
+        if summit and any(k in r for k in ('MY_SIG', 'MY_SIG_INFO', 'MY_POTA_REF')): bad.append('POTA fields of ours in a summit file')
+    if 'SOTA_REF' in r and not SUMMIT.match(r['SOTA_REF']): bad.append(f'SOTA_REF {r["SOTA_REF"]!r}')
+    if (r.get('APP_BICAT_POTA') == 'ACT' and not summit and ('MY_SOTA_REF' not in r or 'MY_SIG' in r)) or park:
         if r.get('MY_SIG') != 'POTA': bad.append('MY_SIG not POTA')
         refs = r.get('MY_SIG_INFO', '').split(',')
         if not all(REF.match(x) for x in refs): bad.append(f'MY_SIG_INFO {r.get("MY_SIG_INFO")!r}')
@@ -85,10 +99,11 @@ def main(d):
     if not os.path.exists(ip): fail('POTAEXP.TXT missing'); return 1
     for l in open(ip, encoding='ascii', newline='').read().split('\r\n')[1:]:
         if not l: continue
-        m = re.fullmatch(r'(P\d{6}[A-Z]\.ADI)  (\S+)  (\d+) QSOs, (\d+) count: (valid|fewer than 10)', l)
+        m = (re.fullmatch(r'(P\d{6}[A-Z]\.ADI)  (\S+)  (\d+) QSOs, (\d+) count: (valid|fewer than 10)', l) or
+             re.fullmatch(r'(S\d{6}[A-Z]\.ADI)  (\S+)  (\d+) QSOs, (\d+) stations: (4 or more \(SOTA points\)|fewer than 4 \(SOTA\))', l))
         if not m: fail(f'POTAEXP.TXT line {l!r}'); continue
         idx[m.group(1)] = (m.group(2), int(m.group(3)), int(m.group(4)), m.group(5))
-    files = sorted(f for f in os.listdir(d) if re.fullmatch(r'P\d{6}[A-Z]\.ADI', f))
+    files = sorted(f for f in os.listdir(d) if re.fullmatch(r'[PS]\d{6}[A-Z]\.ADI', f))
     if sorted(idx) != files: fail(f'POTAEXP.TXT lists {sorted(idx)}, the folder has {files}')
     for f in files:
         data = open(os.path.join(d, f), 'rb').read()
@@ -96,16 +111,26 @@ def main(d):
         except ValueError as e: fail(f'{f}: {e}'); continue
         if hdr.get('ADIF_VER') != '3.1.4': fail(f'{f}: ADIF_VER {hdr.get("ADIF_VER")}')
         name, n, valid, word = idx.get(f, ('', -1, -1, ''))
-        m = re.fullmatch(r'([A-Z0-9-]+)@([A-Z0-9]{1,4}-\d{4,5})-(\d{8})\.adi', name)
+        sota = f[0] == 'S'
+        m = re.fullmatch(r'([A-Z0-9-]+)@([A-Z0-9]{1,4}-[A-Z0-9]{2}-\d{3})-(\d{8})\.adi' if sota else
+                         r'([A-Z0-9-]+)@([A-Z0-9]{1,4}-\d{4,5})-(\d{8})\.adi', name)
         if not m: fail(f'{f}: uploader name {name!r}'); continue
         park, day = m.group(2), m.group(3)
+        summit = None
+        if sota:
+            a, rg, num = park.rsplit('-', 2); summit = f'{a}/{rg}-{num}'; park = None
         if f[1:7] != day[2:]: fail(f'{f}: name date {f[1:7]} vs {day}')
         if len(recs) != n: fail(f'{f}: {len(recs)} records, POTAEXP.TXT says {n}')
-        if sum(r.get('APP_BICAT_DUPE') != 'Y' for r in recs) != valid: fail(f'{f}: counted {valid} vs the records')
-        if (word == 'valid') != (valid >= 10): fail(f'{f}: "{word}" with {valid}')
+        if sota:
+            k = len({station(r.get('CALL', '')) for r in recs if r.get('APP_BICAT_DUPE') != 'Y'})
+            if min(k, 4) != valid: fail(f'{f}: {valid} stations listed, the records have {k}')
+            if word.startswith('4 or more') != (k >= 4): fail(f'{f}: "{word}" with {k} stations')
+        else:
+            if sum(r.get('APP_BICAT_DUPE') != 'Y' for r in recs) != valid: fail(f'{f}: counted {valid} vs the records')
+            if (word == 'valid') != (valid >= 10): fail(f'{f}: "{word}" with {valid}')
         for i, r in enumerate(recs):
             nrec += 1
-            for b in check_record(r, park): fail(f'{f} record {i + 1} ({r.get("CALL")}): {b}')
+            for b in check_record(r, park, summit): fail(f'{f} record {i + 1} ({r.get("CALL")}): {b}')
             if r.get('QSO_DATE') != day: fail(f'{f} record {i + 1}: date {r.get("QSO_DATE")} in the file of {day}')
             if r.get('STATION_CALLSIGN', '').replace('/', '-') != m.group(1): fail(f'{f} record {i + 1}: STATION_CALLSIGN')
         print(f'ok    {f}  {name}  {len(recs)} records')

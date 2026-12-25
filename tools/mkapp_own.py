@@ -10,7 +10,8 @@ docs/rewrite/glue.md. Python standard library only.
 File: 64-byte header [+ 32-byte extension] + image (linked at 0) + one u32 image offset per R_ARM_ABS32 word.
 The loader adds the load address to each listed word, zeroes the bss, checks CRC-32 over image + offsets.
 
-usage: mkapp_own.py app.elf OUT.APP --name NAME [--models 1] [--stack BYTES] [--abi 3] [--mode FT8] [--cap tune]
+usage: mkapp_own.py app.elf OUT.APP --name NAME [--models 1] [--stack BYTES] [--abi 3] [--mode FT8] [--cap tune|dv]
+       [--txmax S]   (API 35: the app's own TX limit, 1..600 s, header word rsv1; B-ICAT unkeys at the shorter of it and txmax)
        [--base ADDR --ovl OUT.OVL --ovl-run ADDR --ovl-max N --ovl-want SYMBOL]
 Overlay mode (apps/beast/beast.ld, apps/beast/beastovl.h): the window is linked at --base (subtracted here) and the
 .ovl section below it at --base - (APP_BASE - --ovl-run). Every R_ARM_ABS32 word in .ovl gets its run address here
@@ -31,7 +32,7 @@ STACK_CLASSIC, STACK_MAX = 0x4000, 0x10000
 HEAP_SIZE = 0x18000                        # the 96 KB app heap at 0x207f8000 (loader.c HEAP_BASE)
 RELOC_MAX = HEAP_SIZE - STACK_MAX          # the loader reads the relocation table to the heap's bottom, below any
                                            # big stack (loader.c RELOC_MAX; 2026-12-20, was the window's top)
-CAPS = {'tune': 0x100}                    # header flags bits 8..15, B-ICAT API 31 (bicat.h BICAT_CAP_*)
+CAPS = {'tune': 0x100, 'dv': 0x200}       # header flags bits 8..15, B-ICAT API 31 (bicat.h BICAT_CAP_*); dv: API 35
 APP_BASE = 0x20831000                      # where the window runs (loader.c APP_BASE)
 OVL_MAGIC = 0x4c564f4e                     # "NOVL": struct ovl_tab opens the overlay (apps/beast/beastovl.h)
 
@@ -94,7 +95,9 @@ class Elf:
 
 
 def pack(elf_path, out_path, name, models, stack, abi, mode, caps=0, base=0, ovl=None, ovl_run=0, ovl_max=0,
-         ovl_want=None):
+         ovl_want=None, txmax=0):
+    if not 0 <= txmax <= 600:
+        die('--txmax must be 1..600 s (0 = none)')
     e = Elf(elf_path)
     alloc = [s for s in e.sh if s['flags'] & SHF_ALLOC and s['size']]
     ovs = [s for s in alloc if s['name'] == '.ovl']
@@ -238,7 +241,7 @@ def pack(elf_path, out_path, name, models, stack, abi, mode, caps=0, base=0, ovl
         ext = m.ljust(32, b'\0')
     crc = zlib.crc32(bytes(image) + rel_bytes) & 0xffffffff
     hdr = struct.pack('<IHHIIIIIIII16sII', MAGIC, abi, HDR_SIZE_EXT if ext else HDR_SIZE, models, 0,
-                      load_size, bss_size, entry, len(relocs), stack, crc, nm, caps, 0)
+                      load_size, bss_size, entry, len(relocs), stack, crc, nm, caps, txmax)
     assert len(hdr) == HDR_SIZE
     with open(out_path, 'wb') as f:
         f.write(hdr + ext + bytes(image) + rel_bytes)
@@ -253,7 +256,7 @@ def check(path):
     if len(b) < HDR_SIZE:
         return 'shorter than a header'
     (magic, abi, hsz, models, _, load_size, bss_size, entry, nrel, stack, crc, name, flags,
-     _) = struct.unpack_from('<IHHIIIIIIII16sII', b)
+     rsv1) = struct.unpack_from('<IHHIIIIIIII16sII', b)
     if magic != MAGIC or hsz not in (HDR_SIZE, HDR_SIZE_EXT):
         return 'not an app header'
     if not models & 1:
@@ -281,6 +284,9 @@ def check(path):
         if struct.unpack_from('<I', image, off)[0] > load_size + bss_size:
             return 'relocation %d points past the app' % k
     caps = ''.join(' cap ' + k for k, v in sorted(CAPS.items()) if flags & v)
+    if rsv1 >> 16 or (rsv1 & 0xffff) > 600:
+        return 'header word 60 is not a TX limit (bits 0-15, <= 600 s)'
+    caps += ' txmax %d s' % rsv1 if rsv1 else ''
     print('%s: ok  %s abi %d, image %d + bss %d, entry %d, %d relocs, stack %d, crc %08x%s' % (
         path, name.split(b'\0')[0].decode('ascii', 'replace'), abi, load_size, bss_size, entry, nrel, stack, crc, caps))
     return None
@@ -301,7 +307,9 @@ def main():
     ap.add_argument('--abi', type=int, default=3, help='service table generation the app needs (<= 3)')
     ap.add_argument('--mode', help='decoder mode name (32-byte extension, read by B-ICAT digi.c)')
     ap.add_argument('--cap', action='append', default=[], choices=sorted(CAPS),
-                    help='B-ICAT capability in the header flags (API 31): tune = may tune the main receiver')
+                    help='B-ICAT capability in the header flags (API 31): tune = may tune the main receiver; '
+                         'dv = may hand D-STAR to the radio\'s DV mode (API 35, frnk_dv)')
+    ap.add_argument('--txmax', type=int, default=0, help='API 35: the app\'s own transmit limit, s (1..600; 0 none)')
     hexint = lambda v: int(v, 0)
     ap.add_argument('--base', type=hexint, default=0, help='link address of the window (apps/beast/beast.ld APP_LINK)')
     ap.add_argument('--ovl', help='overlay output file (the .ovl section), e.g. NAV.OVL')
@@ -310,7 +318,7 @@ def main():
     ap.add_argument('--ovl-want', default='ovl_want', help='window word that receives the overlay build ID')
     a = ap.parse_args()
     pack(a.elf, a.out, a.name, a.models, a.stack, a.abi, a.mode, sum(CAPS[c] for c in set(a.cap)),
-         a.base, a.ovl, a.ovl_run, a.ovl_max, a.ovl_want)
+         a.base, a.ovl, a.ovl_run, a.ovl_max, a.ovl_want, a.txmax)
 
 
 if __name__ == '__main__':

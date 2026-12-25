@@ -96,6 +96,11 @@ static void sun_mark(struct gfx_surf *s, int cx, int cy)
     disc(s, cx, cy, 5, k); disc(s, cx, cy, 4, y);
 }
 
+static void moon_mark(struct gfx_surf *s, int cx, int cy, int r)
+{
+    disc(s, cx, cy, r + 1, GFX_ARGB(0xff, 0x20, 0x20, 0x28)); disc(s, cx, cy, r, GFX_ARGB(0xff, 0xd8, 0xd8, 0xd0));
+}
+
 static void pu2(char *p, int v) { p[0] = (char)('0' + v / 10 % 10); p[1] = (char)('0' + v % 10); }
 static char *ps(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
 static char *pu(char *p, uint32_t v) { char t[12]; int n = 0; do { t[n++] = (char)('0' + v % 10u); v /= 10u; } while (v); while (n) *p++ = t[--n]; return p; }
@@ -145,6 +150,7 @@ void nx_map_draw(struct gfx_surf *s, const struct nx_face *f, int r0, int r1)
         disc(s, x, y, 3, GFX_ARGB(0xff, 0x10, 0x10, 0x10)); disc(s, x, y, 2, argb(c, fresh ? 100 : 60));
     }
     {   int x, y; nx_ll_px(f->sun.ss_lat, f->sun.ss_lon, &x, &y); y += NX_MAP_Y0; if (y >= sy0 && y <= sy1) sun_mark(s, x, y); }
+    if (f->moon) { int x, y; nx_ll_px(f->moon_lat, f->moon_lon, &x, &y); y += NX_MAP_Y0; if (y >= sy0 && y <= sy1) moon_mark(s, x, y, 4); }
     if (f->own) { int x, y; nx_ll_px(f->own_lat, f->own_lon, &x, &y); y += NX_MAP_Y0; if (y >= sy0 && y <= sy1) cross(s, x, y, GFX_ARGB(0xff, 0xff, 0xff, 0xff), GFX_ARGB(0xff, 0, 0, 0)); }
     gfx_px fg = GFX_ARGB(0xff, 0xf0, 0xe8, 0xd8), dim = GFX_ARGB(0xff, 0xb0, 0xb0, 0xa8);
     if (r0 < NX_BAND_TOP) {                                     /* top band: UTC big, two small lines */
@@ -171,5 +177,54 @@ void nx_map_draw(struct gfx_surf *s, const struct nx_face *f, int r0, int r1)
         gfx_fill(s, 4, y, w, 21, GFX_ARGB(0xff, 0x10, 0x14, 0x1c)); gfx_frame(s, 4, y, w, 21, argb(nx_cls_rgb[d->cls], 100));
         gfx_text(s, 10, y + 3, l, GFX_FONT_S, fg);
         int x, yy; if (nx_dot_xy(f, f->sel, &x, &yy)) { gfx_frame(s, x - 5, yy - 5, 11, 11, GFX_ARGB(0xff, 0xff, 0xff, 0xff)); }
+    }
+}
+
+void nx_map_mini(struct gfx_surf *s, int x0, int y0, const struct nx_face *f)
+{
+    uint32_t day[4]; gfx_px col[4][NX_SH_N][2];
+    for (int c = 0; c < 4; c++) day[c] = f->world ? f->world->pal[c] : DEF_PAL[c];
+    for (int c = 0; c < 4; c++) for (int h = 0; h < NX_SH_N; h++) for (int g = 0; g < 2; g++) {
+        uint32_t rgb = day[c];
+        if (h >= 3) rgb = mix(rgb, 0x203a78, 30);
+        if (g) rgb = mix(rgb, 0xffffff, 18);
+        col[c][h][g] = argb(rgb, SH_PCT[h]);
+    }
+    float ch[NX_MINI_W];
+    for (int x = 0; x < NX_MINI_W; x++) ch[x] = (float)nx_cosd(nx_px_lon(2 * x) - f->sun.ss_lon);
+    float th[4]; for (int k = 0; k < 4; k++) th[k] = (float)nx_sind(NX_SH_DEG[k]);
+    double sd = nx_sind(f->sun.dec), cd = nx_cosd(f->sun.dec);
+    struct rle R = { 0, 0, 0, 0, 0 };
+    if (f->world) { R.p = f->world->rle; R.e = f->world->rle + f->world->rlen; }
+    uint8_t row[NX_MAP_W];
+    for (int y = 0; y < NX_MAP_H; y++) {
+        if (f->world) for (int x = 0; x < NX_MAP_W; x++) row[x] = rle_next(&R) & 3;
+        else for (int x = 0; x < NX_MAP_W; x++) row[x] = 1;
+        if (y & 1) continue;
+        int yy = y0 + y / 2; if (yy < 0 || yy >= s->h) continue;
+        double la = nx_px_lat(y);
+        float a = (float)(nx_sind(la) * sd), b = (float)(nx_cosd(la) * cd);
+        gfx_px *o = s->px + yy * s->stride + x0;
+        int gy = y % 40 == 0;
+        for (int x = 0; x < NX_MINI_W; x++) {
+            float e = a + b * ch[x];
+            int h = (e < th[0]) + (e < th[1]) + (e < th[2]) + (e < th[3]);
+            uint8_t c = row[2 * x] == 3 || row[2 * x + 1] == 3 ? 3 : row[2 * x];   /* keep thin coasts */
+            o[x] = col[c][h][gy || x % 20 == 0];
+        }
+    }
+    int x, y;
+    for (int i = 0; i < f->ndot; i++) {
+        if (!nx_dot_xy(f, i, &x, &y)) continue;
+        x = x0 + x / 2; y = y0 + (y - NX_MAP_Y0) / 2;
+        put(s, x, y, argb(nx_cls_rgb[f->dot[i].cls], 100)); put(s, x + 1, y, argb(nx_cls_rgb[f->dot[i].cls], 100));
+        put(s, x, y + 1, argb(nx_cls_rgb[f->dot[i].cls], 100)); put(s, x + 1, y + 1, argb(nx_cls_rgb[f->dot[i].cls], 100));
+    }
+    nx_ll_px(f->sun.ss_lat, f->sun.ss_lon, &x, &y);
+    { gfx_px k = GFX_ARGB(0xff, 0x40, 0x30, 0x00); disc(s, x0 + x / 2, y0 + y / 2, 4, k); disc(s, x0 + x / 2, y0 + y / 2, 3, GFX_ARGB(0xff, 0xff, 0xe0, 0x40)); }
+    if (f->moon) { nx_ll_px(f->moon_lat, f->moon_lon, &x, &y); moon_mark(s, x0 + x / 2, y0 + y / 2, 3); }
+    if (f->own) {
+        nx_ll_px(f->own_lat, f->own_lon, &x, &y); x = x0 + x / 2; y = y0 + y / 2;
+        for (int k = -3; k <= 3; k++) { put(s, x + k, y, GFX_ARGB(0xff, 0xff, 0xff, 0xff)); put(s, x, y + k, GFX_ARGB(0xff, 0xff, 0xff, 0xff)); }
     }
 }

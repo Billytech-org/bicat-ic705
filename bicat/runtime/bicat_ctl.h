@@ -54,7 +54,7 @@ struct bicat_ctl {
     uint32_t tx_rate;        /* +0x1b0 app TX audio rate (8000/24000/48000)                             */
     uint32_t tx_gain;        /* +0x1b4 Q15 output gain (BICAT.CFG txgain= percent)                      */
     uint32_t tx_max_s;       /* +0x1b8 hard TX time limit, seconds                                      */
-    uint32_t tx_gate;        /* +0x1bc 0 ok; refused: 1 bind, 2 not armed, 3 mode, 4 DATA MOD, 5 Icom, 6 tx_set, 9 not keyed (EXTERNAL); unkeyed: 7 limit, 8 stalled, 10 PTT released, 11 tail too long, 12 unkeyed by another client; 13 refused: another source transmits; 14 left keyed for another requester */
+    uint32_t tx_gate;        /* +0x1bc 0 ok; refused: 1 bind, 2 not armed, 3 mode, 4 DATA MOD, 5 Icom, 6 tx_set, 9 not keyed (EXTERNAL); unkeyed: 7 limit, 8 stalled, 10 PTT released, 11 tail too long, 12 unkeyed by another client; 13 refused: another source transmits; 14 left keyed for another requester; API 35: 15 unkeyed: app heartbeat missed, 16 (reserved: SWR trip), 17 unkeyed: HALT (tx_abort), 18 refused / unkeyed: RF POWER above txpwr=, 19 refused: no operator for txidle= minutes */
     uint32_t tx_keyed;       /* +0x1c0 1 while keyed                                                    */
     uint32_t tx_count;       /* +0x1c4 transmissions                                                    */
     uint32_t tx_blocks;      /* +0x1c8 48 kHz blocks sent this transmission                             */
@@ -191,15 +191,41 @@ struct bicat_ctl {
     int16_t  scope_floor;    /* +0x406 floor line in Icom's raw sweep units (0.5 dB), -1 = none yet                    */
     uint32_t scope_sweeps;   /* +0x408 sweeps converted by B-ICAT (auto level on)                                      */
     /* Network service (net.c, docs/superpowers/specs/2026-12-19-beast-aprs-is-igate-design.md part 1) */
-    uint32_t net_bind;       /* +0x40c bit 0: NET bind group verified; bits 8-14: bind_net_table entries that did not  */
+    uint32_t net_bind;       /* +0x40c bit 0: NET bind group verified; bits 8-14: bind_net_table entries that did not;
+                                       bit 1: NETSRV verified (API 34); bits 16-20: bind_netsrv_table entries that did not  */
     uint32_t net_opens;      /* +0x410 net_open calls that connected                                                    */
     uint32_t net_fails;      /* +0x414 net_open calls that failed                                                       */
     uint32_t net_rx;         /* +0x418 bytes received                                                                   */
     uint32_t net_tx;         /* +0x41c bytes sent                                                                       */
     int32_t  net_last;       /* +0x420 last raw SimpleLink return code (net_error)                                      */
     uint8_t  net_sd[2];      /* +0x424 open sockets of the running app: SimpleLink sd + 1 (0 = free)                    */
-    uint8_t  net_rsv[2];     /* +0x426                                                                                  */
-};                           /* (struct ends at +0x428; it sits in the image at 0x2036a080, see bicat.ld)            */
+    uint8_t  net_lsd;        /* +0x426 API 34: the app's listening socket (net_listen, handle 2): SimpleLink sd + 1     */
+    uint8_t  net_udp;        /* +0x427 API 34: bit h = connection slot h is a UDP socket (net_open ICAP_NET_UDP)       */
+    /* ---- API 35: runtime release RB (docs/RUNTIME_RB.md) ---- */
+    uint32_t rb_bind;        /* +0x428 bit 0: RB bind group verified (vox_on, rf_band); bits 8-9: entries that did not */
+    uint32_t tx_hb_ms;       /* +0x42c tx_heartbeat period of the running app, ms (0 = off: apps before API 35)       */
+    uint32_t tx_beat;        /* +0x430 audio-clock ms of the last beat (a tx_audio_write that queued, tx_heartbeat)    */
+    uint32_t app_txmax;      /* +0x434 the running app's own TX limit from its .APP header (rsv1 low 16 bits), s; 0 none */
+    uint8_t  tx_boot_off;    /* +0x438 BICAT.CFG txboot=off: tx= does not arm at power-on (SETTINGS > SAVE arms)      */
+    uint8_t  tx_pwr;         /* +0x439 BICAT.CFG txpwr= ceiling, % of Icom's RF POWER (1..100; 0 / 100 = no ceiling)   */
+    uint16_t tx_idle_min;    /* +0x43a BICAT.CFG txidle= minutes without the operator before program keying is refused */
+    uint32_t op_ms;          /* +0x43c audio-clock ms of the operator's last touch, key or PTT (txidle=)              */
+    uint8_t  mic_cfg;        /* +0x440 BICAT.CFG miclisten=1: the mic listen service may be used (radio check MC1)    */
+    uint8_t  mic_state;      /* +0x441 mic listen: BICAT_ML_* (0 off, 1 pending, 2 on, 3 VOX: held off, 4 leaving)     */
+    uint8_t  cfg_src;        /* +0x442 who asked for the BICAT.CFG reload: 2 = LAUNCH.APP (SETTINGS > SAVE), 1 other   */
+    uint8_t  tune_st;        /* +0x443 tune save: 0 none, 1 saved (restore at app end), 2 restore pending, 3 failed    */
+    uint32_t tune_hz;        /* +0x444 frequency saved at the app's first tune with BICAT_TUNE_SAVE                   */
+    uint8_t  tune_mode;      /* +0x448 Icom's mode nibble then (0x203e212f >> 4)                                      */
+    uint8_t  tune_data;      /* +0x449 data flag then (0x203e2130 bit 0)                                              */
+    uint8_t  tune_fil;       /* +0x44a filter then (0x203e212f low nibble, 0..2 = FIL1..3)                             */
+    uint8_t  mic_reruns;     /* +0x44b routing re-runs asked by mic listen (CI-V 1A 05 01 18, current value)          */
+    char     dv_app[16];     /* +0x44c API 35: the app that handed D-STAR to DV (frnk_dv), started again afterwards    */
+};                           /* (struct ends at +0x45c; it sits in the image at 0x2036a080, see bicat.ld)            */
+#define BICAT_ML_OFF     0u
+#define BICAT_ML_PENDING 1u
+#define BICAT_ML_ON      2u
+#define BICAT_ML_VOX     3u
+#define BICAT_ML_LEAVING 4u
 #define REGION_ST_WAIT     0x00u  /* not looked at yet (no BICAT.CFG read, or transmitting)                        */
 #define REGION_ST_JP       0x10u  /* region=jp (or none): Icom's own Japanese plan, nothing changed                 */
 #define REGION_ST_ON       0x20u  /* the plan is active (lists rebuilt, repeater table / offsets in RAM)             */
@@ -280,6 +306,9 @@ uint32_t bicat_tx_reasons(void);
 extern volatile uint32_t bicat_con_gen;
 uint32_t bicat_bind_addr(uint32_t idx);
 uint32_t bicat_bind_net_addr(uint32_t idx);   /* NET bind table entry (BIND_NET_IDX_*); 0 = unavailable (idx out of range or NET not verified): callers must treat 0 as unavailable */
+uint32_t bicat_ms(void);                       /* svc.c: the 48 kHz audio clock in ms */
+int  rt_tx_power_raw(void);                    /* tx.c (API 35): Icom's RF POWER of the band, 0..255 or -1 */
+uint32_t bicat_bind_rb_addr(uint32_t idx);    /* RB bind table entry (BIND_RB_IDX_*, API 35); 0 = not verified */
 uint32_t bicat_os_delay(uint32_t ms);
 uint32_t bicat_rtx_svc4(uint32_t fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
 #endif

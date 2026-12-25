@@ -231,6 +231,9 @@ static void bm_emit(struct bm_modem *m, struct bm_slicer *s, int idx)
 static inline void bm_bit(struct bm_modem *m, struct bm_slicer *s, int idx, int raw, int cf)
 {
     struct bm_hdlc *h = &s->h;
+#ifdef BM_RAW_HOOK
+    BM_RAW_HOOK(m, idx, raw, raw == h->last);          /* MAIL: the line bit and the NRZI bit to FX.25 / IL2P */
+#endif
     int b = raw == h->last; h->last = (uint8_t)raw;    /* NRZI: no change = 1 */
     uint8_t bc = (uint8_t)(cf < h->lastc ? cf : h->lastc); h->lastc = (uint8_t)cf;   /* a decoded bit is as sure as its weaker raw bit */
     h->sr = (uint8_t)(h->sr >> 1 | b << 7);

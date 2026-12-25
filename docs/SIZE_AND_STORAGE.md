@@ -159,6 +159,16 @@ overlay 112.5 KB `0x20810000`, speaker ring 8 KB `0x2082c400`, task stack 8 KB `
 **B-ICAT API 11 (2026-11-26)**: 46.1 KB code + 0.3 KB data + 37.9 KB bss = **84.3 KB of 88 KB** (recording ring
 16 -> 8 KB and the demo eye buffer 2.4 -> 0.8 KB freed 9.6 KB; digi.c, screen.c, civ.c built -Os).
 
+**FRANKEN2 2.4 (2026-12-25, the bring-your-own AMBE+2 receive slot, work/ambe2)**: image 45,792 + bss 51,728 =
+**97,520 of 98,304 B** (784 B left; 2.3 had 704). The slot's glue (look for `AMBE2RX.MOD`, load and check it, swap
+it with the main voice module, `fec72` + `decode49`, turn a failing module off) is +1,040 B code; room from the voice
+PCM frame moving into the module region (-960 B bss) and the badge buffer 2,048 -> 1,856 B (docs/MEMORY_MOVES.md).
+With work/w1add's receive filters merged on top (+480 B code): 98,040 B (264 B left). Module region (248 KB):
+VOXIMBE.MOD as before plus 512 B for FRANKEN's audio frame; AMBE2RX.MOD (user-supplied) must fit image + bss +
+`state_size` + 512 B (`tools/a2rx_modcheck.py` adds it up); the stub is 704 B. Card: `AMBE2RX.MOD` is never on the
+release card. The owner's private module (not in any repository): image 127,128 + bss 23,688 + state 73,356 (64 KB
+allocator pool for mbelib-neo) + 512 = 224,684 of 253,952 B.
+
 **FRANKEN2 2.3 (2026-12-24, the TH-D74 port: DMR mid-call colour code, `rxpol=`, YSF destination check, NXDN
 preamble, the caller's country, NXDN contacts)**: image 44,720 + bss 52,824 = **97,544 of 98,304 B** (760 B left;
 2.2 had 472). With the M17 / P25 terminator fix and the call-start frequency for LOG.CSV (+32 B code, +24 B bss:
@@ -642,6 +652,25 @@ RAMTEST and CARDFULL pass on all four; SYSMON.APP is byte-identical. The tightes
 `icap.h` recv codes, coarse app-pointer check, send -114 retried):** `net.o` 1,196 to 1,220 B. Free in the code gap:
 **E140 2,036 B**, **J140 800 B**, **E141 1,524 B**, **J141 800 B**. RAM rule, RAMTEST and CARDFULL pass on all four.
 
+**2026-12-25, runtime release RB (API 35, branch work/rb, docs/RUNTIME_RB.md):** room first: `bind.c` and the cold
+control paths of `tx.c` as Thumb-2 -Os (MEMORY_MOVES.md). Then the heartbeat / HALT / limits / txpwr / txidle in `tx.c`
+(2,656 B, was 3,016 in ARM), `tune.c` 418 B and `miclisten.c` 388 B (new, Thumb), hook slot 0x4c, the RB bind table,
+the control block 0x428 -> 0x45c B. Runtime blob (with its .bss): **E140 / E141 86,496 B, J140 / J141 87,732 B**; room in
+the code gap (`0x2037fc00 - __bss_end__`), main before RB / RB: **E140 3,768 / 2,592 B**, **J140 2,532 / 1,356 B**,
+**E141 3,256 / 2,080 B**, **J141 2,532 / 1,356 B** (RB costs 1,176 B in each; without the two Thumb moves 2,576 B, more
+than J140 had). RAM rule, RAMTEST, CARDFULL, tests/net, tests/scopewin and tests/runtime_rb pass on all four.
+**LAUNCH.APP** with four more SETTINGS rows: image + bss 44,096 of 98,304 B. Test apps (never on a release card):
+TXGT 1.5-2.4 KB each, MICLSTN 3.0 KB, TUNETST 2.3 KB, DVTEST 0.8 KB.
+
+**2026-12-24, runtime release RA (API 34, branch work/rtra, docs/RUNTIME_RA.md):** room first: `digi.c` and `loader.c`
+as Thumb-2 (MEMORY_MOVES.md). Then the NETSRV bind group (5 entries), UDP and server sockets in `net.c` (2,004 B, was
+1,220), `scope_read` and the window service in `scopeal.c` (1,762 B, was 668), probes and service-table fields. Room in
+the code gap (`0x2037fc00 - __bss_end__`), before / after Thumb-2 / after RA: **E140 2,044 / 6,292 / 3,808 B**,
+**J140 800 / 5,036 / 2,572 B**, **E141 1,532 / 5,780 / 3,296 B**, **J141 800 / 5,036 / 2,572 B**. The tightest variant
+is still J140 / J141, now with 2.5 KB. RAM rule, RAMTEST, CARDFULL, tests/net and tests/scopewin pass on all four.
+**SCOPE3D.APP v2** (RADIO and WIDE sources): image + bss 80,207 of 81,920 B (1,713 left; v1 77,223, 4,697 left); the
+sweep copy, the stitch bins and the raw copy (976 + 1,856 B) are in the heap, not the window.
+
 **2026-12-22, app fixes from the manual screenshots (branch work/appfix; the B-ICAT runtime is not changed):**
 FRANKEN2.APP details line (state first, whole fields only, the contact name drawn beside the call sign) and LAUNCH.APP
 (Band plan row only on J firmware, no AUDMON tile when AUDMON is not on the card). Built with `build.sh`; the -PRJ
@@ -752,3 +781,226 @@ cannot delete or rename, so the design's `MAIL\IN`, `MAIL\OUT`, `MAIL\SENT` fold
 | `MAIL.CFG` | ~250 B (reader: 511) | SETUP > SAVE, connect (the BBS call) |
 | `MAIL.KEY` | the user's own (reader: 79) | never by MAIL; the site wizard or the user |
 | `MAIL.APP` 41,384 B, `MAIL.BIC` 2,318 B | | the release |
+
+**2026-12-25, HOTSPOT.APP (new; branch work/hotspot; design docs/superpowers/specs/2026-12-24-eight-features-design.md F5 v1, listen only):**
+
+| App | before | after | change |
+|---|---|---|---|
+| HOTSPOT.APP (new) | - | 21,924 + 13,460 = **35,384** of 98,304 (62,920 B left); file 23,440 B | big-stack (20 KB) for the full view, SETUP and ABOUT; Thumb-2 -Os; own m17ip.h, m17rx.h, own_c2dec.h (Codec 2 3200 decoder), view.h, about.h; gfx through B-ICAT's table (API 26); no t2exec needed |
+| LAUNCH.APP | 25,828 + 17,044; file 27,532 B | 25,868 + 17,044; file 27,584 B | +40 B code: the HOTSPOT catalogue row (NET) |
+
+HOTSPOT's memory is all bss (no heap use):
+
+| Part | Bytes | Note |
+|---|---|---|
+| Codec 2 decoder `struct c2dec` | ~6,500 | 512-point FFT arrays (re, im, power, phase) + overlap |
+| jitter buffer `struct mrx` | ~1,450 | 64 slots x 16 B payload + flags, two stream records (current, last) |
+| link `struct m17_link`, counters, heard list (6), pending record | ~700 | |
+| PCM frame 320 x 2 | 640 | one 40 ms frame (two Codec 2 frames) |
+| FFT twiddles (own_c2dsp.h) | 1,028 | |
+| settings, screen state, gfx surface | ~400 | |
+| receive buffer (stack) | 1,500 | one datagram, on the app's stack in `hs_poll` |
+
+Card files (`\IC-705\Apps`):
+
+| File | Size | Written |
+|---|---|---|
+| `HOTSPOT.CFG` | ~120 B (reader: 255) | the site wizard, mkcard (call from mycall), SETUP > SAVE |
+| `HOTSPOT.ACK` | 13 B | once, when the first-start notice is touched |
+| `HOTSPOT.APP` 23,440 B, `HOTSPOT.BIC` 2,388 B | | the release |
+
+Daily log: one line per link change and per stream heard (`M17 N0TEST -> M17-TST C 15.4 s, lost 2`).
+**2026-12-25, SAT.APP, FOX.APP, SCOUT.APP and MORSE.APP (new apps, branch work/w1rx; the B-ICAT runtime is not
+changed).** Built with Arm GNU Toolchain 13.3.rel1:
+
+| App | image + bss = total | stack / heap | card files |
+|---|---|---|---|
+| SAT.APP 1.0 | 40,876 + 23,036 = **63,912** of 98,304 B (34,392 B left) | big stack 20 KB; no heap | SAT.APP (41 KB), SAT.BIC (1,892 B), SAT.CFG (wizard, ~60 B); TLE.TXT (yours, CelesTrak amateur group ~25 KB, read in 512 B pieces: any size), SATS.TXT (yours, ~30 B a line, 8 KB read at most) |
+| FOX.APP 1.0 | 20,740 + 6,748 = **27,488** of 98,304 B (70,816 B left) | big stack 20 KB; no heap | FOX.APP (21 KB), FOX.BIC (1,987 B), FOX.CFG (~40 B); LOGS\FOXLOG.CSV ~60 B a reading: 216 KB an hour with log=1 |
+| SCOUT.APP 1.0 | 42,536 + 36,552 = **79,088** of 81,920 B (2,832 B left) | classic 12 KB stack; t2exec heap: channel 12,288 B, decodes + call table ~4 KB, two FT8 period buffers 2 x 93,624 B | SCOUT.APP (43 KB), SCOUT.BIC (1,932 B), SCOUT.CFG (~30 B), SCOUT.TXT (yours, optional); decodes to the daily log and SPOTS.TXT (~60 B each), one activity line a visit |
+| MORSE.APP 1.0 | 16,328 + 29,392 = **45,720** of 98,304 B (52,584 B left) | big stack 20 KB; no heap | MORSE.APP (17 KB), MORSE.BIC (1,622 B), MORSE.CFG (~120 B, written by the app); one score line a test in the daily log |
+| LAUNCH.APP | file 27,532 -> 27,716 B, window **43,008** | | (four catalogue rows) |
+
+Card total for the four apps with icons: about 130 KB, plus the user's TLE.TXT. SCOUT sits 2.8 KB from its window
+(the shared FT8 core is most of it, as in SCOPE3D): the next SCOUT change needs room made first (candidates: its
+drawing code is already Thumb-2; the heard list to the heap).
+
+**2026-12-25, MAIL 1.1 (the answering mailbox), DTMF 1.1 (MQTT), apps/common/txguard.h (branch work/f8v2; the B-ICAT
+runtime is not changed):**
+
+| App | before | after | change |
+|---|---|---|---|
+| MAIL.APP 1.1 | 39,204 + 7,124 = **46,328**; file 41,384 B | 47,680 + 7,176 = **54,856** of 98,304 (43,448 B left); file 50,680 B | +8.5 KB code: pms.h (the mailbox, about 5.5 KB), txguard.h (about 0.9 KB), the arming, HALT and MONITOR's PMS switch; +52 B bss |
+| DTMF.APP 1.1 | 17,844 + 13,924 = **31,768**; file 18,812 B | 21,280 + 14,608 = **35,888** of 98,304 (62,416 B left) | +3.4 KB code: mqtt311.h (about 1.6 KB), the mqtt= lines, the DTMF.CFG text keys; +684 B bss: the MQTT packet buffer 256 B, the password 64 B, DTMF.CFG read buffer 256 -> 512 B, the call |
+| TXGT test apps (apps/txgtest, never on a card) | | 1.5-2.2 KB each | |
+
+MAIL's heap, `struct db` **68,424 -> 72,836 B** of the 77,824 B heap (the `_Static_assert` keeps 4,096 B free, so
+**892 B left** above that reserve). The mailbox costs 4,412 B (`struct pms`): its 2,048 B output FIFO, the 2,049 B body
+of the message being left, line and subject buffers. Two things keep it that small (MEMORY_MOVES.md):
+- it shares the one `struct ax25_link` (4,288 B) with LINK: they never run together;
+- it borrows the reader's 6,144 B buffer as its work buffer.
+A bigger mailbox (a larger FIFO, a second link) needs room taken from somewhere else first: the 150-message index
+(11,432 B) or the monitor scroll-back.
+
+Card files, new:
+
+| File | Size | Written |
+|---|---|---|
+| `MAIL.CFG` | +2 keys (`pmstx=`, `pmsssid=`), about 290 B (reader: 511) | SETUP > SAVE, MONITOR's PMS ON / OFF |
+| `LOGS\MAILA.DAT` | +1 message per `S` of a caller (at most 2 KB text + 300 B header, 20 per caller) | the mailbox |
+| `LOGS\YYMMDD.TXT` | about 6-10 lines per mailbox session (B-ICAT's daily log) | the mailbox (`icap_decode_out`) |
+| `DTMF.CFG` | +3 keys (`mqttka=`, `mqtt=`, `mqttuser=`), about 200 B (reader: 511, was 255) | the setup wizard |
+| `DTMF.KEY` | +1 line (the MQTT password, at most 63 characters; reader: 159 B, was 63) | the user, on a PC |
+| `DTMF.TXT` | lines may use `mqtt=` / `retain=` (same 255-byte line limit) | the user |
+
+**2026-12-25, wave 1 logging lane: POTA/SOTA 1.1, CONTEST.APP 1.0, DXCLUS.APP 1.0 (branch work/w1log;
+docs/research/FEATURE_GAP_SHACKBOX_OPEN705.md G26 / G27 / G30; no runtime change).** Arm GNU Toolchain 13.3.rel1, all
+big-stack (20 KB), full screen (t2exec=1):
+
+| App | before | after | heap | card files |
+|---|---|---|---|---|
+| POTA.APP 1.1 (SOTA in POTA, not a new app: the window had 60 KB free) | 24,996 + 12,508 = 37,504; file 26,524 B | 26,796 + 13,188 = **39,984** of 98,304 (58,320 B left); file 28,372 B | unchanged: 52,800 of 77,824 B (a summit reference fits the 12-byte reference field, `struct pl_qso` stays 88 B) | + `LOGS\Syymmddx.ADI` per summit and UTC day; POTA.CFG may hold 3 references (~140 B) |
+| CONTEST.APP 1.0 (new) | - | 34,148 + 7,084 = **41,232** of 98,304 (57,072 B left); file 36,704 B | 72,000 of 77,824 B (900 contacts x 80 B; `_Static_assert`) | CONTEST.APP, CONTEST.BIC (2,472 B), CONTEST.CFG (wizard / SETUP, ~250 B, reader 1,023), CONTEST.STA (~110 B), `LOGS\CONTEST.ADI` (~330 B per contact, FIX / DEL add a record each), `LOGS\<kind><log>.LOG` (Cabrillo, ~85 B per contact) and `.ADI` |
+| DXCLUS.APP 1.0 (new, `--cap tune`) | - | 22,544 + 10,440 = **32,984** of 98,304 (65,320 B left); file 24,024 B | none (the 64-spot store, 5,140 B, is window bss) | DXCLUS.APP, DXCLUS.BIC (2,434 B), DXCLUS.CFG (wizard / SETUP, ~120 B, reader 511); nothing written while it runs |
+| LAUNCH.APP | 25,828 + 17,044 = 42,872; file 27,532 B | 25,908 + 17,044 = **42,952**; file 27,636 B | | the POTA/SOTA name, two catalogue rows |
+
+Shared headers added: `apps/common/cabrillo.h` (Cabrillo 3.0 writer, ~1.5 KB Thumb in CONTEST), `apps/common/kvstr.h`
+(table-driven settings, ~0.6 KB in each of CONTEST and DXCLUS). CONTEST includes POTA's `potalog.h` (bands, modes, the
+ADIF writer / reader, the FT log reader); its unused parts (the pick-up seen table, 4.8 KB) are not linked.
+
+**2026-12-25, BILLYSPT.APP (BillySpot, new; branch work/billyspot; design docs/superpowers/specs/2026-12-25-billyspot-design.md v1):**
+
+| App | before | after | change |
+|---|---|---|---|
+| BILLYSPT.APP (new) | - | 68,060 + 25,116 = **93,176** of 98,304 (5,128 B left); file 72,624 B | big stack (20 KB); Thumb-2 -Os; FRANKEN's dv_rx / dv_tx / frame layers, the five gateways (net_hbp.h + sha256.h, net_ysf.h, net_p25.h, net_nxdn.h, net_m17.h on m17ip.h), spot_core.h, vox_imbe.h frame FEC (no vocoder), kvstr.h, txguard.h; `--cap tune` |
+| LAUNCH.APP | 26,092 + 17,044 | 26,132 + 17,044; file +40 B | the BILLYSPOT catalogue row (NET+RF) |
+
+The design estimated 50-56 KB of image; the real image is 68 KB (the DMR / P25 / NXDN / YSF / M17 frame layers with
+their FEC and the five gateways inlined). There is room for small fixes only; TALK (v2) will need code moved to a
+module (an encoder module, or the UI's SETUP table to an overlay).
+
+Memory outside the window:
+
+| Part | Where | Bytes | When |
+|---|---|---|---|
+| FRANKEN's receiver `struct dv_rx` | app heap (`icap_heap`, 96 KB minus the 20 KB stack) | 41,832 | only when the RF side is used (Bridge, Custom with a toggle on, or "show RF calls"); never in 705 only with rfshow=0 |
+| SETUP form fields + values (74 x 16 + 74 x 48) | app heap, after the receiver | 4,736 | while SETUP is open |
+| jitter queue (48 call units x 164 B) | bss (in `struct spot`) | 7,872 | always |
+| voice module | module region (t2exec=1) | VOXIMBE.MOD (P25, M17) or AMBE2RX.MOD (DMR, NXDN, YSF DN; bring your own) | half view only; the full view owns the region |
+
+Card files (`\IC-705\Apps`):
+
+| File | Size | Written |
+|---|---|---|
+| `BILLYSPT.CFG` | ~700-900 B (reader: 2,559) | the site wizard, mkcard (705 only), SETUP > SAVE, PROFILE (the mode) |
+| `BILLYSPT.KEY` | the user's own (reader: 511) | never by BillySpot; the site wizard or the user (passwords: never shown or logged) |
+| `BILLYSPT.ACK` | 13 B | once, when the first-start notice is touched |
+| `BILLYSPT.APP` 72,624 B, `BILLYSPT.BIC` 2,431 B | | the release |
+
+Daily log: one line per link change, per call (`DMR NET>RF 3109999 -> 3100 4.2 s`, `... not sent: <reason>`), per
+refusal (`NO TX: ...`) and per CW ID.
+
+## NIXIE v0.4: local time from the position, HAM face (2026-12-25, branch work/w1add; gap G21)
+
+| App | Before | After | Why |
+|---|---|---|---|
+| NIXIE.APP | 39,732 + 5,844 = **45,576**; file 41,144 B | 56,900 + 6,268 = **63,168** of 98,304 (35,136 B left; 62,416 before the MAP face's Moon marker, +752 B) | +16.4 KB code: the HAM face (`nixie_ham.c`, -Os), the Moon (`nxmoon.h`: position, phase, rise / set search), the half-size map (`nx_map_mini`, -O2), `tzgps.h` (table reader, POSIX rule evaluator, CRC-32), the per-minute time-zone lookup; +424 B bss: the table read buffer (256 B), the HAM face's `struct nx_face`, the tube cache |
+| NIXIE heap | `struct mapmem` 47,104 of 77,824 B | unchanged | the time-zone table is read from the card a few dozen bytes a lookup (once a minute), never held |
+
+Card: **`NIXTZ.BIN` 25,699 B** (new; tools/mktz.py: 1440 x 720 cells of 0.25 degree, 88 POSIX rules, identical rows
+shared). NIXIE reads all of it once at the first lookup (CRC check, 256 B at a time), then about 40 B a minute.
+Without it, local time is the hand-set offset as before. A 0.5 degree table would be ~11 KB but places zone lines up
+to 55 km off; the card has room, so 0.25 degree was chosen. `NIXIE.CFG` grows by one key (`tz=`, ~8 B).
+
+## WSPR 1.1: MarsChat receive (2026-12-25, branch work/w1add; gap G3)
+
+| App | Before | After | Why |
+|---|---|---|---|
+| WSPR.APP | 38,516 + 55,644 = **94,160** of 98,304 | 41,168 + 56,032 = **97,200** of 98,304 (1,104 B left); file grows by ~2.7 KB | +2,652 B code: `marschat.h` (frame check, CRC-8, text, joining per station), the receiver hook (`WSPR_ALT_UNPACK`), the list / log lines; +388 B bss: `struct mc_mon` (4 stations x 64 characters) |
+
+No heap change, no card files. WSPR is now 1.1 KB from its window: the next feature there needs room made first
+(the app is -Os ARM; a Thumb-2 build of the UI would give several KB). Other users of `wspr_rx.h` (AUTOSET, the host
+tools) do not define the hook and build byte-identical.
+
+## FRANKEN2 2.4: per-mode receive filters (2026-12-25, branch work/w1add; gap G11)
+
+| App | Before | After | Why |
+|---|---|---|---|
+| FRANKEN2.APP (card: FRANKEN.APP) | 44,752 + 52,848 = **97,600** of 98,304 (704 B left) | 45,232 + 52,896 = **98,128** (176 B left) | +480 B code (Thumb-2): five SETUP rows and keys (`rxcc`, `rxdg`, `rxnac`, `rxran`, `rxcan`, read by the form's own key loop: no new parser), `rx_want`, the per-call check in `heard_update`, the mute in `on_voice`, the `FILTERED` state; +48 B bss: the five fields (14 B) and two flags per mode in `struct heard` |
+
+No heap change. Room was made by reusing the form's generic key loop and the hex / decimal readers already there
+(nothing moved). FRANKEN2 is now 176 B from its window: the next feature there needs a room pass first (candidates:
+the TH-D74 port's test strings, the D-STAR hand-off text).
+
+## MAIL: FX.25 and IL2P (2026-12-25, branch work/w1add; gap G8)
+
+| App | Before | After | Why |
+|---|---|---|---|
+| MAIL.APP | 39,204 + 7,124 = **46,328** of 98,304; file 41,384 B | 45,016 + 21,248 = **66,264** of 98,304 (32,040 B left); file 47,456 B | +5.8 KB code (Thumb-2 -Os): `rs8.h` (Reed-Solomon, Berlekamp-Massey / Chien / Forney), `fx25.h`, `il2p.h`, `mailfec.h` (the hook, de-duplication, transmit in the chosen format); +14.1 KB bss: one FX.25 receiver (~0.6 KB) and one IL2P receiver (~0.8 KB) per slicer (9), the GF tables (768 B), the transmit packet buffer (391 B) |
+| MAIL heap | `struct db` 68,424 of 77,824 B | unchanged | the FEC receivers are in the window's bss, not the heap |
+| BEAST.APP | unchanged, byte for byte | | `afsk1200.h` gained the `BM_RAW_HOOK` knob (undefined in BEAST) |
+
+One receiver per slicer instead of one shared: with a shared one the first slicer to see a tag or sync word was
+followed even when its gain did not suit the signal, and IL2P fell behind plain AX.25 in noise (24 of 30 frames where
+plain got 30); per slicer it gets 30. MAIL.CFG grows by two keys (`fec=`, `il2pcrc=`, ~20 B).
+
+**2026-12-25, MAIL 1.1 (mailbox, f8v2) + FX.25 / IL2P (w1add) merged:** MAIL.APP **53,508 + 21,308 = 74,816** of
+98,304 (23,488 B left); file 56,752 B. Heap unchanged: `struct db` as MAIL 1.1 left it (72,836 of the 73,728 B its
+`_Static_assert` allows, 4 KB reserve kept): the FX.25 / IL2P receivers are window bss, not heap. The mailbox's
+answers and LINK's frames both go out through `link_tx` -> `mfec_tx`, so `fec=` applies to both.
+**2026-12-25, wave 1 emulator fixes (branch work/w1emu; no runtime change).** The emulator check of SAT, FOX, SCOUT,
+MORSE and DXCLUS (screen texts that ran into each other or off the screen, GPS time for FOX's log and SCOUT's slots,
+DXCLUS's message expiry); Arm GNU Toolchain 13.3.rel1:
+
+| App | before | after | file |
+|---|---|---|---|
+| SAT.APP 1.0 | 40,876 + 23,036 = 63,912 | 41,188 + 23,036 = **64,224** of 98,304 (34,080 B left) | 42,436 B |
+| FOX.APP 1.0 | 20,740 + 6,748 = 27,488 | 21,096 + 6,744 = **27,840** of 98,304 (70,464 B left) | 22,188 B |
+| SCOUT.APP 1.0 | 42,543 + 36,552 = 79,095 | 42,655 + 36,552 = **79,207** of 81,920 (2,713 B left) | 44,144 B |
+| MORSE.APP 1.0 | 16,328 + 29,392 = 45,720 | 16,304 + 29,392 = **45,696** of 98,304 (52,608 B left) | 17,112 B |
+| DXCLUS.APP 1.0 | 22,544 + 10,440 = 32,984 | 22,616 + 10,448 = **33,064** of 98,304 (65,240 B left) | 24,104 B |
+
+Card files unchanged. `apps/common/txtfmt.h` gained `tf_wrap` / `tf_rest` (SAT's two-line message, ~0.1 KB).
+
+## CWDX 1.1, CWDXSET 1.1, MORSE 1.1 (2026-12-25, branch work/cwpro; docs/research/CWKEY_PRO_COMPARISON.md)
+
+| App | before (image + bss) | after (image + bss) | file |
+|---|---|---|---|
+| CWDX.APP 1.1 | 47,572 + 11,572 = 59,144 | 57,600 + 18,344 = **75,944** of 81,920 (5,976 B left) | 49,080 -> 59,776 B |
+| CWDXSET.APP 1.1 | 9,250 + 6,148 = 15,398 | 9,496 + 6,288 = **15,784** of 98,304 | 9,748 -> 10,056 B |
+| MORSE.APP 1.1 | 16,304 + 29,392 = 45,696 | 17,952 + 29,496 = **47,448** of 98,304 (50,856 B left) | 17,112 -> 18,892 B |
+
+CWDX gained these pieces:
+
+- **The call assistant** (`apps/common/cwcall.h`): ~3.3 KB of Thumb-2 code (`CC_FN`).
+- **The pile-up tracker** (`apps/common/pileup.h`): ~0.7 KB of Thumb-2 code (`PU_FN`).
+- **The call list reader** (`apps/common/scp.h`): ~1.6 KB of ARM code. `scp_has` is a tail call from the call
+  assistant's callback, so it stays ARM: a Thumb-2 copy made linker veneers that the loader does not rebase.
+- **The rest:** title, PILE line, alert and trust filter, ~1.6 KB. The word list adds ~1 KB of rodata.
+- **bss +6.8 KB:** a `struct cc_lane` per signal, about 280 B per signal in `S[]` (24 signals), plus the tracker and list state.
+
+**Heap.** If `MASTER.SCP` is on the card, its index (256 × 16 B = 4 KB) and a one-block cache (8 KB) go after
+CWNN.BIN in the large heap: 134 + 12 = 146 KB of 248 KB.
+
+**On the card.** `MASTER.SCP` is optional and copied there by the user. It is not shipped. Lists up to 256 blocks ×
+8 KB (about 2 MB) can be read; the real list is about 0.3 MB. CWDX reads it once at the start and then reads one
+block per lookup that misses the cache. On the host test, 3,053 lookups for 252 files needed 757 block reads.
+CWDX.CFG gains 4 keys and stays under 300 bytes. MORSE.CFG gains 2 keys.
+**2026-12-25, BI1BIF wave 1 rows (branch work/bfgap: G45 weather, G46 propagation, G48 late decodes, G49 SSTV
+history, G56 broadcast list; no runtime change).** Arm GNU Toolchain 13.3.rel1:
+
+| App | before | after | file | what |
+|---|---|---|---|---|
+| WX.APP 1.0 (new) | - | 43,448 + 26,952 = **70,400** of 98,304 (27,904 B left) | ~45 KB | weather (Open-Meteo over HTTP), PROP page: NIXIE's `nixie_map.c` linked as is (~9 KB code with `nxmath.h` / `nxsun.h`), 12,288 B bss for NIXWORLD.BIC, 6 KB answer buffer, 2 KB wwv.txt buffer |
+| SWLIST.APP 1.0 (new) | - | 14,352 + 18,920 = **33,272** of 98,304 (65,032 B left) | ~15 KB | 200 shown entries x 48 B (9.6 KB) + a 4.8 KB read chunk in bss |
+| DXCLUS.APP 1.1 | 22,616 + 10,448 = 33,064 | 25,528 + 10,448 = **35,976** of 98,304 (62,328 B left) | ~27 KB | PROP page, `propest.h`, SOLAR.TXT (+2,912 B code) |
+| SSTV.APP 0.6 | 48,100 + 46,428 = 94,528 | 49,912 + 46,864 = **96,776** of 98,304 (**1,528 B left**) | ~51 KB | HIST page and SSTV.IDX (+1,812 code, +436 bss: the ten-line ring) |
+| FT4.APP | 55,500 + 42,732 = 98,232 | 55,516 + 42,732 = **98,248** of 98,304 (**56 B left**) | | G48 late-start cut-off (+16 B) |
+| LAUNCH.APP | 43,208 | 26,200 + 17,040 = 43,240 of 98,304 | | WX and SWLIST tiles |
+| FT8, Q65, JT4 / PI4, AUTOSET | | byte-identical | | `autoseq.h` gained constants only |
+
+Card files: `WX.CFG` (~250 B, the wizard's or WX's own writes), `WX.BIC` 1,772 B, `SWLIST.BIC` 2,050 B, `SOLAR.TXT`
+(~30 B, written by WX or DXCLUS when the solar numbers change), `SSTV.IDX` (~45 B per picture received or sent,
+appended), `SWLIST.CFG` (optional, < 60 B), `SWLIST.BIN` (EiBi season B26: 8,848 entries, 424,720 B; made by
+`tools/mkswlist.py`, not committed). The WX PROP map reads NIXIE's NIXWORLD.BIC (10,268 B) when it is on the card.
+WSPR, FRANKEN2 and SCOUT were not touched.

@@ -162,6 +162,7 @@ def hooks(fw='E140'):
         (*bl('site_keyhold', 'key_hold'), 'API 9: key hold'),
         (*bl('site_civ_ng', 'civ_ng'), 'API 11: CI-V NG call'),
         (*bl('site_scope_conv', 'scope_conv'), 'API 33: scope sweep converter (auto level)'),
+        (*bl('site_micscreen', 'voice_screen'), 'API 35: mic listen (Voice TX screen test in the routing)'),
         (A['vec_dabt'], ENTRY + 0x34, A['icom_dabt'], 'API 19: data abort vector literal'),
         (A['vec_pabt'], ENTRY + 0x38, A['icom_pabt'], 'API 19: prefetch abort vector literal'),
         (A['vec_und'], ENTRY + 0x3c, A['icom_und'], 'API 19: undefined instruction vector literal'),
@@ -170,7 +171,7 @@ def hooks(fw='E140'):
 
 
 SLOT = {'site_audio': 0x00, 'site_tx_audio': 0x10, 'site_mic': 0x1c, 'site_touch': 0x24, 'site_key': 0x28,
-        'site_keyhold': 0x2c, 'site_civ_ng': 0x30, 'site_scope_conv': 0x48}     # entry-block slots of the BL hooks (hook.S)
+        'site_keyhold': 0x2c, 'site_civ_ng': 0x30, 'site_scope_conv': 0x48, 'site_micscreen': 0x4c}     # entry-block slots of the BL hooks (hook.S)
 HOOKS = hooks('E140')              # (address, new word, expected stock word, what) for 705E140
 
 

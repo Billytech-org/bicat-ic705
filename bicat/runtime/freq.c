@@ -54,17 +54,34 @@ static civ_fn civ_handler(uint8_t cmd, int sub)
     uint32_t h = *(const volatile uint32_t *)(ICOM_CIV_HANDLER_RECS + idx * 16u + 4u);
     return h >= 0x20005000u && h < 0x20300000u ? (civ_fn)h : 0;
 }
-int bicat_civ_set(uint8_t cmd, int sub, const uint8_t *d, int n)
+static int civ_run(uint8_t cmd, int sub, const uint8_t *d, int n, uint32_t cnt)
 {
-    if (!(bicat_ctl.bind_ok & BIND_G_TUNE) || LIT_FRAME != ICOM_RAM_CIV_FRAME || n < 0 || n > 8) return -1;
-    if (bicat_tx_active || (*(volatile uint8_t *)0x203806f4u & 0xa0u)) return -1;
+    if (!(bicat_ctl.bind_ok & BIND_G_TUNE) || LIT_FRAME != ICOM_RAM_CIV_FRAME || n < 0 || n > 12) return -1;
     civ_fn h = civ_handler(cmd, sub); if (!h) return -1;
     volatile uint8_t *f = (volatile uint8_t *)ICOM_RAM_CIV_WORK;
-    uint8_t keep[12]; int o = sub >= 0 ? 3 : 2;
+    uint8_t keep[16]; int o = sub >= 0 ? 3 : 2;
     for (int i = 0; i < o + n; i++) keep[i] = f[i];
     f[1] = cmd; if (sub >= 0) f[2] = (uint8_t)sub;
     for (int i = 0; i < n; i++) f[o + i] = d[i];
-    int r = h((uint32_t)(n + (sub >= 0)));
+    int r = h(cnt);
     for (int i = 0; i < o + n; i++) f[i] = keep[i];
     return r;
+}
+int bicat_civ_set(uint8_t cmd, int sub, const uint8_t *d, int n)
+{
+    if (bicat_tx_active || (*(volatile uint8_t *)0x203806f4u & 0xa0u)) return -1;
+    return civ_run(cmd, sub, d, n, (uint32_t)(n + (sub >= 0)));
+}
+/* API 34 window service (scopeal.c): Icom's own scope setters (27 14 mode, 27 1e fixed edges, up to 12 data bytes),
+ * also while transmitting: the user's scope settings are put back when a transmission starts. The scope moves no RF.
+ * The 27 handlers count the data bytes AFTER the sub-command (27 1e: "cmp r4, #0xc", E 0x20023b40): n, not n + 1.
+ * Returns the handler's result: 0 = FB, 2 = NG. */
+int bicat_civ_scope(int sub, const uint8_t *d, int n) { return civ_run(0x27, sub, d, n, (uint32_t)n); }
+/* API 35 (miclisten.c): 1A 05 <item hi> <item lo> <value>. Icom's 1A 05 handler (E 0x20021c74 -> 0x200203b8) also counts
+ * the bytes after the sub-command (value length = count - 2): with n + 1 it read a 2-byte value and did nothing (found on
+ * the emulator: the routing never re-ran). Never while transmitting. */
+int bicat_civ_set1a05(const uint8_t *d, int n)
+{
+    if (bicat_tx_active || (*(volatile uint8_t *)0x203806f4u & 0xa0u)) return -1;
+    return civ_run(0x1a, 0x05, d, n, (uint32_t)n);
 }

@@ -58,6 +58,9 @@ static void say_failed(const char *name, int e)
 }
 void bicat_svc_app_started(void);
 void bicat_net_app_ended(void);                    /* net.c */
+void bicat_scope_app_ended(void);                  /* scopeal.c */
+void bicat_mic_app_ended(void);                    /* miclisten.c (API 35) */
+void bicat_tune_app_ended(void);                   /* tune.c (API 35) */
 
 uint32_t bicat_crc32(uint32_t crc, const uint8_t *p, uint32_t n)
 {
@@ -96,6 +99,10 @@ void bicat_app_finish(uint32_t state)
     bicat_digi_app_ended();                       /* the tier-2 region is free again                            */
     rt_spk_set_mute(0);                           /* receiver audio back to Icom alone          */
     bicat_ctl.scope_panel = 0; bicat_ctl.scr_hidden = 0;
+    bicat_scope_app_ended();                      /* API 34: no more sweep copies; the user's scope settings back (task) */
+    bicat_mic_app_ended();                        /* API 35: mic listen off (B-ICAT's task has Icom re-route)            */
+    bicat_tune_app_ended();                       /* API 35: the saved frequency / mode / filter back (task)             */
+    bicat_ctl.tx_hb_ms = 0;
     if (state == 3 && bicat_ctl.launch_from && !bicat_ctl.app_req[0] && bicat_ctl.launch_ok && bicat_ctl.launch_via < 4) {
         /* EXIT: back to HOMEBREW; an app picked from Icom's QUICK MENU or the held mode box goes back to Icom's screen */
         const char *l = "LAUNCH.APP"; for (int i = 0; i < 11; i++) bicat_ctl.app_req[i] = l[i];
@@ -110,7 +117,8 @@ void bicat_app_exit_self(void)
     ((uint32_t (*)(uint32_t))bicat_bind_addr(BIND_IDX_OSTHREADTERMINATE))(self);
     for (;;) bicat_os_delay(1000);                     /* not reached */
 }
-static void app_trampoline(void *svc)
+/* the app task's RTX entry: ARM (loader.c is Thumb-2; RTX starts a task in ARM state at this address) */
+__attribute__((target("arm"))) static void app_trampoline(void *svc)
 {
     ((void (*)(const void *))app_entry)(svc);
     bicat_app_finish(3);
@@ -129,7 +137,7 @@ static int load(struct bicat_ctl *c, const char *name)
 
     int err = LE_OK;
     struct icap_header h;
-    c->app_caps = 0;                                                        /* no rights until a header grants them */
+    c->app_caps = 0; c->app_txmax = 0;                                      /* no rights until a header grants them */
     uint8_t ext[32];
     if (sd_read_all(fh, &h, sizeof h)) { err = LE_READ; goto out; }
     if (h.magic != ICAP_MAGIC || (h.hdr_size != ICAP_HDR_SIZE && h.hdr_size != ICAP_HDR_SIZE_EXT)) { err = LE_HDR; goto out; }
@@ -173,6 +181,8 @@ static int load(struct bicat_ctl *c, const char *name)
     bicat_app_image = img;
     bicat_digi_app_loaded(ext, h.hdr_size == ICAP_HDR_SIZE_EXT);      /* ICAP decoder modes: @ files, decode list */
     c->app_caps = h.flags & BICAT_CAP_MASK;                                   /* API 31: e.g. BICAT_CAP_TUNE      */
+    {   uint32_t t = h.rsv1 & 0xffffu;                                        /* API 35: the app's own TX limit, s */
+        c->app_txmax = t > 600u ? 600u : t; }                                 /* (mkapp_own.py --txmax; 0 = none)  */
     for (int i = 0; i < 15; i++) c->app_name[i] = h.name[i];
     c->app_name[15] = 0;
     app_entry = APP_BASE + h.entry_off;

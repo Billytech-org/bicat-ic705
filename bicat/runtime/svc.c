@@ -238,7 +238,16 @@ int bicat_clock_utc(struct icap_time *t)
 }
 static int s_clock_app(struct icap_time *t) { return bicat_digi_on() ? bicat_clock_utc(t) : s_clock_now(t); }   /* decoders: UTC (ADIF) */
 uint32_t bicat_ms(void) { return s_tick_ms(); }
-static int s_tx_begin(void) { CALL(); return bicat_digi_on() ? bicat_digi_tx_begin() : rt_tx_begin(); }   /* decoder apps: ICAP keying */
+int bicat_scopewin_busy(void); int rt_scope_read(struct bicat_sweep *s); int rt_scope_win(int32_t c, int32_t h);   /* scopeal.c */
+void rt_tx_abort(void); int rt_tx_heartbeat(uint32_t ms);                 /* tx.c, API 35 */
+static int x_tx_heartbeat(uint32_t ms) { return rt_tx_heartbeat(ms); }
+static void x_tx_abort(void) { CALL(); bicat_digi_tx_end(); rt_tx_abort(); }
+static int s_tx_begin(void)                         /* decoder apps: ICAP keying; API 34: never while a scope window is shown */
+{
+    CALL();
+    if (bicat_scopewin_busy() || C->mic_state) return ICAP_E_BUSY;       /* API 35: and never while mic listen is on */
+    return bicat_digi_on() ? bicat_digi_tx_begin() : rt_tx_begin();
+}
 static int s_tx_audio_write(const int16_t *b, int n)
 {
     if (!b || n < 0) return ICAP_E_ARG;
@@ -248,6 +257,11 @@ static int s_tx_audio_write(const int16_t *b, int n)
 static void s_tx_end(void) { CALL(); bicat_digi_tx_end(); rt_tx_end(); }
 int net_status(void); int net_open(const char *, uint32_t, uint32_t, uint32_t); int net_send(int, const void *, uint32_t, uint32_t);
 int net_recv(int, void *, uint32_t, uint32_t); int net_close(int); int net_error(void);   /* net.c */
+int net_listen(uint32_t, uint32_t); int net_accept(int, uint32_t);                         /* net.c, API 34 */
+static int x_net_listen(uint32_t p, uint32_t f) { CALL(); return net_listen(p, f); }
+static int x_net_accept(int h, uint32_t t) { CALL(); return net_accept(h, t); }
+static int x_scope_read(struct bicat_sweep *s) { CALL(); return rt_scope_read(s); }
+static int x_scope_win(int32_t c, int32_t h) { CALL(); return rt_scope_win(c, h); }
 static int s_net_status(void) { CALL(); return net_status(); }
 static int s_net_open(const char *h, uint32_t p, uint32_t f, uint32_t t) { CALL(); return net_open(h, p, f, t); }
 static int s_net_send(int h, const void *b, uint32_t l, uint32_t t) { return net_send(h, b, l, t); }
@@ -269,11 +283,16 @@ static int x_audio_set_rate(uint32_t hz)
     C->rd = C->wr;                                                              /* drop old-rate samples     */
     return C->rate == hz ? (int)hz : ICAP_E_BUSY;
 }
+int rt_mic_listen(int on);                                                /* miclisten.c (API 35)         */
 static int x_audio_set_stream(uint32_t s)
 {
     CALL();
+    uint32_t l = s & BICAT_MICF_LISTEN; s &= ~BICAT_MICF_LISTEN;
     if ((s & (s - 1)) || !(s & (BICAT_STREAM_RX_AF | BICAT_STREAM_MIC | BICAT_STREAM_MIC_DIRECT | BICAT_STREAM_NETMIC))) return ICAP_E_NOSYS;  /* one known bit */
     if ((s & (BICAT_STREAM_MIC | BICAT_STREAM_MIC_DIRECT)) && !C->mic_blocks) return ICAP_E_NOSYS;   /* mic hook not running */
+    if (l && s != BICAT_STREAM_MIC_DIRECT) return ICAP_E_ARG;                /* listen: ring B only               */
+    int r = rt_mic_listen(l != 0);                                           /* on: may refuse; off: ends it      */
+    if (r) return r;
     C->stream_sel = s; C->rd = C->wr;                                      /* ring restarts with the new source  */
     return 0;
 }
@@ -348,15 +367,22 @@ static int dir_list(const char *dir, struct bicat_appent *a, int max, int apps)
 static int x_app_list(struct bicat_appent *a, int max) { CALL(); return dir_list("", a, max, 1); }
 static int x_dir_list(const char *d, struct bicat_appent *a, int max) { CALL(); return dir_list(d, a, max, 0); }
 int bicat_set_freq(uint32_t hz); int bicat_civ_set(uint8_t cmd, int sub, const uint8_t *d, int n);
+int rt_tune_mode(uint32_t civ_mode, uint32_t data, uint32_t fil); int rt_tune_save(void); int rt_tune_restore(void);   /* tune.c */
+/* fmd -> CI-V 26 mode and data flag (API 27 / 31 / 35): FM-D, USB-D, AM, USB, LSB, CW, FM, LSB-D, AM-D, CW-R */
+static const uint8_t TUNE_CIV[BICAT_TUNE_MODES] = { 0x15, 0x11, 0x02, 0x01, 0x00, 0x03, 0x05, 0x10, 0x12, 0x07 };
 static int x_tune(uint32_t hz, int fmd)        /* API 27; API 31: apps whose header carries BICAT_CAP_TUNE (was: BEAST.APP by name) */
 {
     CALL();
     if (!(C->app_caps & BICAT_CAP_TUNE)) return ICAP_E_PERM;
-    if (fmd < 0 || fmd > BICAT_TUNE_AM) return ICAP_E_ARG;
+    if ((uint32_t)fmd == BICAT_TUNE_RESTORE && !hz) return rt_tune_restore();          /* API 35 */
+    uint32_t m = (uint32_t)fmd & 0xffu;
+    if (((uint32_t)fmd & ~(0xffu | BICAT_TUNE_SAVE)) || m > BICAT_TUNE_MODES) return ICAP_E_ARG;
+    if (((uint32_t)fmd & BICAT_TUNE_SAVE) && rt_tune_save() < 0) return ICAP_E_BUSY;   /* API 35: once per app run */
     /* CI-V 26 00 <mode> <data> <filter>, selected VFO, FIL1: FM-D (05 01), USB-D (01 01), AM (02 00: airband receive) */
-    uint8_t FMD[4] = { 0, (uint8_t)(fmd == BICAT_TUNE_USBD ? 1 : fmd == BICAT_TUNE_AM ? 2 : 5), (uint8_t)(fmd == BICAT_TUNE_AM ? 0 : 1), 1 };
     if (hz && bicat_set_freq(hz) < 0) return ICAP_E_IO;
-    return fmd && bicat_civ_set(0x26, -1, FMD, 4) < 0 ? ICAP_E_IO : 0;
+    if (!m) return 0;
+    uint32_t v = TUNE_CIV[m - 1];                                                      /* mode | data << 4 */
+    return rt_tune_mode(v & 0xfu, v >> 4, 1) < 0 ? ICAP_E_IO : 0;
 }
 static int x_app_start(const char *name)
 {
@@ -369,7 +395,9 @@ static int x_app_start(const char *name)
     C->app_stop = 1;                                   /* the running app (the caller too) ends; the loader starts it */
     return 0;
 }
-static int x_cfg_reload(void) { CALL(); C->cfg_reload = 1; return 0; }
+static int is_file(const char *a) { for (int i = 0; a[i]; i++) if (C->app_file[i] != a[i]) return 0; return 1; }
+/* API 35: a reload from LAUNCH.APP (SETTINGS > SAVE) may arm tx= under txboot=off; any other app's reload never arms */
+static int x_cfg_reload(void) { CALL(); C->cfg_src = is_file("LAUNCH.APP") ? 2u : 1u; C->cfg_reload = 1; return 0; }
 void rt_builtin_open(uint32_t id);
 static int x_builtin_open(int id) { CALL(); if (id < 2 || id > 4) return ICAP_E_ARG; rt_builtin_open((uint32_t)id); return 0; }
 static int x_app_prev(char *b, int max)
@@ -401,10 +429,11 @@ void rt_builtin_open(uint32_t id);
 static void x_rx_panel(void) { rt_builtin_open(5); }
 static int x_sysmon_log(int s) { int old = (int)C->sysmon_s; if (s >= 0) C->sysmon_s = (uint32_t)(s > 9999 ? 9999 : s); return old; }
 /* API 21: only FRANKEN-Verter may hand a D-STAR signal to DV (apps never change the mode otherwise; frnk.c) */
+/* API 35: also apps whose header carries BICAT_CAP_DV; B-ICAT starts that app again (in FM-D) when D-STAR has gone */
 static int x_frnk_dv(void)
 {
-    const char *a = "FRANKEN.APP";
-    for (int i = 0; a[i]; i++) if (C->app_file[i] != a[i]) return ICAP_E_PERM;
+    if (!is_file("FRANKEN.APP") && !(C->app_caps & BICAT_CAP_DV)) return ICAP_E_PERM;
+    for (int i = 0; i < 16; i++) C->dv_app[i] = C->app_file[i];
     C->frnk_dv_req = 1;
     return 0;
 }
@@ -441,6 +470,8 @@ struct bicat_svc bicat_svc_table = {             /* writable: heap_size follows 
     .scope_x = x_scope_x, .scope_panel = x_scope_panel, .frnk_dv = x_frnk_dv,
     .stats = x_stats, .sysmon_log = x_sysmon_log, .rx_panel = x_rx_panel, .dir_list = x_dir_list, .gfx_tab = gfx_tab_, .tune = x_tune,
     .raw_read = rt_raw_read,
+    .scope_read = x_scope_read, .scope_win = x_scope_win, .net_listen = x_net_listen, .net_accept = x_net_accept,   /* API 34 */
+    .tx_heartbeat = x_tx_heartbeat, .tx_abort = x_tx_abort,                                                          /* API 35 */
 };
 
 /* called by the loader before the app task starts: fresh console, ICAP-compatible 8 kHz, ring read from now */
@@ -457,5 +488,6 @@ void bicat_svc_app_started(void)
     C->stream_sel = BICAT_STREAM_RX_AF;
     rt_spk_stop();
     rt_tx_set_keying(BICAT_KEY_IMMEDIATE_);
+    C->tx_hb_ms = 0;                                            /* API 35: no heartbeat until the app asks for one */
     rt_spk_set_mute(2);                                         /* default: mute the receiver while app speech plays */
 }

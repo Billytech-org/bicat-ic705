@@ -27,6 +27,7 @@ struct s3d_view {
     char status[64]; uint32_t status_until;     /* status line (a touched call's decode, messages) until a tick    */
     int settings;                               /* the settings strip is open                                       */
     int decodes; char clock[12];                /* decodes so far; "next 0:07" etc.                                 */
+    int src; int32_t f0, f1, dial;              /* v2: S3D_SRC_* (s3d_radio.h); RADIO / WIDE: the span (Hz), the dial */
 };
 
 static gfx_px s3d__mix(uint32_t a, uint32_t b, int t, int n)   /* RRGGBB a..b, t of n; full alpha                   */
@@ -73,12 +74,13 @@ static const uint8_t *s3d__trace(void *ctx, int k)
     if (k >= S->have) return 0;
     return S->ring[(S->head - k + S3D_MAXDEP) % S3D_MAXDEP];
 }
+static int s3d__bin_f(const struct s3d_view *S, int32_t f) { return S->f1 <= S->f0 || f < S->f0 || f >= S->f1 ? -1 : (int)(((int64_t)(f - S->f0) * S3D_NB) / (S->f1 - S->f0)); }
 /* the anchor of a label: its signal's peak (+-25 Hz) on the sweep it travels with */
 static void s3d__anchor(struct s3d_view *S, const struct s3d_lab *l, int *x, int *y)
 {
     int k = (int)(S->sweep - l->sweep); if (k >= S->V.depth) k = S->V.depth - 1; if (k >= S->have) k = S->have - 1; if (k < 0) k = 0;
     const uint8_t *t = s3d__trace(S, k);
-    int b = s3d_bin_of_hz((float)l->hz + 25.f), lv = 0;   /* FT8 / FT4 tones sit above the decode's base frequency */
+    int b = S->src ? s3d__bin_f(S, S->dial + l->hz + 25) : s3d_bin_of_hz((float)l->hz + 25.f), lv = 0;   /* FT8 / FT4 tones sit above the decode's base frequency; RADIO / WIDE: dial + tone (USB) */
     if (t) for (int i = b - 4; i <= b + 4; i++) if (i >= 0 && i < S3D_NB && t[i] > lv) lv = t[i];
     h3d_point(&S->V, k, b, lv, x, y);
     *y += S3D_TOP;
@@ -87,7 +89,7 @@ static void s3d_layout_labels(struct s3d_view *S)
 {
     struct s3d_cand c[S3D_NLAB]; int nc = 0;
     for (int i = 0; i < S3D_NLAB; i++) {
-        struct s3d_lab *l = &S->L.l[i]; if (!l->used) continue;
+        struct s3d_lab *l = &S->L.l[i]; if (!l->used || (S->src && s3d__bin_f(S, S->dial + l->hz + 25) < 0)) continue;   /* off the span */
         int x, y; s3d__anchor(S, l, &x, &y);
         int n = 0; while (l->call[n]) n++;
         c[nc].ax = (int16_t)x; c[nc].ay = (int16_t)y; c[nc].len = (uint8_t)n; c[nc].lab = (uint8_t)i; c[nc].snr = l->snr; c[nc].sweep = l->sweep; nc++;
@@ -111,6 +113,7 @@ static int s3d_btn_at(int x, int y) { if (y < 40 || y > 76) return -1; for (int 
 
 static char *s3d__ps(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
 static char *s3d__pu(char *p, uint32_t v) { char t[12]; int n = 0; do { t[n++] = (char)('0' + v % 10u); v /= 10u; } while (v); while (n) *p++ = t[--n]; *p = 0; return p; }
+static char *s3d__mhz(char *p, int32_t f) { uint32_t k = (uint32_t)f / 1000u; p = s3d__pu(p, k / 1000u); *p++ = '.'; *p++ = (char)('0' + k / 100u % 10u); *p++ = (char)('0' + k / 10u % 10u); *p++ = (char)('0' + k % 10u); *p = 0; return p; }
 
 static void s3d_draw(struct s3d_view *S, struct gfx_surf *g, uint32_t now)
 {
@@ -120,8 +123,14 @@ static void s3d_draw(struct s3d_view *S, struct gfx_surf *g, uint32_t now)
     char t[72], *p = t;
     if (S->status[0] && (int32_t)(S->status_until - now) > 0) gfx_text(g, 4, 0, S->status, GFX_FONT_S, S3D_C_ACC);
     else {
-        p = s3d__ps(p, "SCOPE3D "); p = s3d__ps(p, S->mode ? "FT4" : "FT8"); *p++ = ' '; p = s3d__pu(p, (uint32_t)s3d_depth(S));
-        p = s3d__ps(p, " sw  tilt "); p = s3d__pu(p, (uint32_t)S->tilt + 1); p = s3d__ps(p, "  dec "); p = s3d__pu(p, (uint32_t)S->decodes);
+        if (S->src && S->f1 > S->f0) {          /* RADIO / WIDE: the span instead of depth and tilt                  */
+            p = s3d__ps(p, S->src == 2 ? "WIDE " : "RADIO "); p = s3d__mhz(p, S->f0); *p++ = '-'; p = s3d__mhz(p, S->f1);
+            p = s3d__ps(p, " MHz "); p = s3d__ps(p, S->mode ? "FT4" : "FT8");
+        } else {
+            p = s3d__ps(p, "SCOPE3D "); p = s3d__ps(p, S->mode ? "FT4" : "FT8"); *p++ = ' '; p = s3d__pu(p, (uint32_t)s3d_depth(S));
+            p = s3d__ps(p, " sw  tilt "); p = s3d__pu(p, (uint32_t)S->tilt + 1);
+        }
+        p = s3d__ps(p, "  dec "); p = s3d__pu(p, (uint32_t)S->decodes);
         if (S->clock[0]) { *p++ = ' '; *p++ = ' '; p = s3d__ps(p, S->clock); }
         gfx_text(g, 4, 0, t, GFX_FONT_S, S3D_C_TXT);
         const char *h = "hold: set"; gfx_text(g, S3D_W - 4 - gfx_text_w(h, GFX_FONT_S), 0, h, GFX_FONT_S, S3D_C_DIM);
@@ -129,20 +138,24 @@ static void s3d_draw(struct s3d_view *S, struct gfx_surf *g, uint32_t now)
     struct gfx_surf a = { g->px + S3D_TOP * g->stride, g->w, g->h - S3D_TOP, g->stride };
     h3d_render(&S->V, s3d__trace, S, a.px, a.stride, (const uint16_t (*)[H3D_NLEV])S->lut);
     /* frequency marks under the front sweep: every 500 Hz */
+    if (S->src && S->f1 > S->f0) {             /* RADIO / WIDE: marks on round frequencies (10 / 100 / 500 kHz)     */
+        int32_t w = S->f1 - S->f0, m = w <= 100000 ? 10000 : w <= 1000000 ? 100000 : 500000;
+        for (int32_t f = (S->f0 / m + 1) * m; f < S->f1; f += m) { int x, y; h3d_point(&S->V, 0, s3d__bin_f(S, f), 0, &x, &y); gfx_vline(g, x, 114, 6, S3D_C_DIM); }
+    } else
     for (int hz = 500; hz < 3500; hz += 500) { int x, y; h3d_point(&S->V, 0, s3d_bin_of_hz((float)hz), 0, &x, &y); gfx_vline(g, x, 117, 3, S3D_C_DIM); }
     if (S->settings) {
         gfx_fill(g, 0, 18, S3D_W, 100, GFX_ARGB(0xff, 0x14, 0x18, 0x20));
         gfx_text(g, 4, 20, "SETTINGS (touch a button; hold: close)", GFX_FONT_S, S3D_C_ACC);
         char b[S3D_NBTN][24];
         s3d__ps(s3d__ps(b[0], "MODE "), S->mode ? "FT4" : "FT8");
-        s3d__ps(b[1], "SOURCE AUDIO");
+        s3d__ps(s3d__ps(b[1], "SOURCE "), S->src == 2 ? "WIDE" : S->src ? "RADIO" : "AUDIO");
         s3d__ps(s3d__ps(b[2], ""), S3D_COLNAME[S->col % S3D_NCOL]);
         s3d__ps(b[3], "SAVE"); s3d__ps(b[4], "CLOSE");
         for (int i = 0; i < S3D_NBTN; i++) {
             gfx_fill(g, S3D_BX[i], 40, S3D_BW[i], 36, S3D_C_BTN); gfx_frame(g, S3D_BX[i], 40, S3D_BW[i], 36, S3D_C_DIM);
             gfx_text(g, S3D_BX[i] + (S3D_BW[i] - gfx_text_w(b[i], GFX_FONT_S)) / 2, 50, b[i], GFX_FONT_S, S3D_C_TXT);
         }
-        gfx_text(g, 4, 82, "RADIO source (Icom's sweep): v2, needs runtime RA", GFX_FONT_S, S3D_C_DIM);
+        gfx_text(g, 4, 82, "AUDIO 0-3.5 kHz, RADIO Icom's sweep, WIDE the scope band", GFX_FONT_S, S3D_C_DIM);
         gfx_text(g, 4, 100, "left third: tilt  right third: depth", GFX_FONT_S, S3D_C_DIM);
         return;
     }

@@ -4,7 +4,8 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "bicat_ctl.h"
-_Static_assert(offsetof(struct bicat_ctl, net_bind) == 0x40c && sizeof(struct bicat_ctl) == 0x428,
+_Static_assert(offsetof(struct bicat_ctl, net_bind) == 0x40c && offsetof(struct bicat_ctl, rb_bind) == 0x428 &&
+               offsetof(struct bicat_ctl, dv_app) == 0x44c && sizeof(struct bicat_ctl) == 0x45c,
                "the control block layout is shared with tools that peek it (radio_bench, emulator gates): append only");
 struct bind_entry { const char *name; uint32_t addr; uint32_t group; uint32_t hash; };
 #include "bind_table.h"
@@ -29,12 +30,24 @@ void bicat_bind_verify(struct bicat_ctl *c)
     uint32_t nb = 0;                                    /* NET group: own table, all or nothing */
     for (uint32_t i = 0; i < BIND_NET_COUNT; i++)
         if (fnv((const uint8_t *)(bind_net_table[i].addr & ~1u), BIND_HASH_LEN) != bind_net_table[i].hash) nb |= 1u << (8 + i);
-    c->net_bind = BIND_NET_COUNT && !nb ? 1u : nb;
+    uint32_t sb = 0;                                    /* NETSRV (API 34): own table, all or nothing, needs NET */
+    for (uint32_t i = 0; i < BIND_NETSRV_COUNT; i++)
+        if (fnv((const uint8_t *)(bind_netsrv_table[i].addr & ~1u), BIND_HASH_LEN) != bind_netsrv_table[i].hash) sb |= 1u << (16 + i);
+    c->net_bind = (BIND_NET_COUNT && !nb ? 1u : nb) | (BIND_NET_COUNT && !nb && BIND_NETSRV_COUNT && !sb ? 2u : sb);
+    uint32_t rb = 0;                                    /* RB (API 35): own table, all or nothing */
+    for (uint32_t i = 0; i < BIND_RB_COUNT; i++)
+        if (fnv((const uint8_t *)(bind_rb_table[i].addr & ~1u), BIND_HASH_LEN) != bind_rb_table[i].hash) rb |= 1u << (8 + i);
+    c->rb_bind = BIND_RB_COUNT && !rb ? 1u : rb;
     c->bind_done = 1;
 }
 
 uint32_t bicat_bind_addr(uint32_t idx) { return bind_table[idx].addr; }
+/* idx 0..6: NET (bind_net_table); 7..11: NETSRV (bind_netsrv_table, net.c SL_BIND..). 0 = not verified / bad index */
 uint32_t bicat_bind_net_addr(uint32_t idx)
 {
-    return idx < BIND_NET_COUNT && (bicat_ctl.net_bind & 1u) ? bind_net_table[idx].addr : 0;
+    if (idx < BIND_NET_COUNT) return (bicat_ctl.net_bind & 1u) ? bind_net_table[idx].addr : 0;
+    idx -= 7;
+    return idx < BIND_NETSRV_COUNT && (bicat_ctl.net_bind & 2u) ? bind_netsrv_table[idx].addr : 0;
 }
+/* RB group entry (BIND_RB_IDX_*), 0 = not verified */
+uint32_t bicat_bind_rb_addr(uint32_t idx) { return idx < BIND_RB_COUNT && (bicat_ctl.rb_bind & 1u) ? bind_rb_table[idx].addr : 0; }

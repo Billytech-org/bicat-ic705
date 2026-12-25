@@ -8,6 +8,13 @@
  * Algorithm sources: see the headers above; UI after docs/APP_LAYOUT.md and the decoder views (docs/manual). */
 #include "bicat.h"
 #include "gfx.h"
+#include "../common/marschat.h"
+/* MarsChat (v1.1, gap G3): a WSPR frame whose 50 bits pass MarsChat's marker and CRC is kept as type 100, its 7
+ * data bytes in m.grid, "MC" in m.call (the waterfall label), the bytes in hex in m.msg (the duplicate check) */
+#define WSPR_MC_TYPE 100
+struct wspr_msg;
+static int mc_unpack(const uint8_t d[7], struct wspr_msg *o);
+#define WSPR_ALT_UNPACK mc_unpack
 #include "../common/wspr_rx.h"
 #include "../common/tone.h"
 #include "../common/view.h"
@@ -18,7 +25,7 @@
 void *memcpy(void *d, const void *s, __SIZE_TYPE__ n) { uint8_t *a = d; const uint8_t *b = s; while (n--) *a++ = *b++; return d; }
 void *memset(void *d, int c, __SIZE_TYPE__ n) { uint8_t *a = d; while (n--) *a++ = (uint8_t)c; return d; }
 
-#define VER "1.0"
+#define VER "1.1"
 #define W 480
 #define C_BG   GFX_ARGB(0xff, 0x10, 0x14, 0x18)
 #define C_ACC  GFX_ARGB(0xff, 0xff, 0x9a, 0x2e)
@@ -70,6 +77,24 @@ static int ms_of_day(uint32_t *ms)                                /* radio clock
 }
 static uint32_t dial(void) { struct icap_radio rs; return icap_radio_state(&rs) == 0 ? rs.freq_hz : 0; }
 static void add_line(const char *s, int type) { cpy(L[nl % NL], s, 64); LT[nl % NL] = (uint8_t)type; nl++; dirty = 1; }
+static int mc_unpack(const uint8_t d[7], struct wspr_msg *o)
+{
+    struct mc_frame f; if (!mc_parse(d, &f)) return 0;
+    o->type = WSPR_MC_TYPE; o->call[0] = 'M'; o->call[1] = 'C'; o->call[2] = 0; o->hash = 0; o->dbm = 0;
+    char *p = o->msg; *p++ = 'M'; *p++ = 'C'; *p++ = ' ';
+    for (int i = 0; i < 7; i++) { o->grid[i] = (char)d[i]; *p++ = "0123456789ABCDEF"[d[i] >> 4]; *p++ = "0123456789ABCDEF"[d[i] & 15]; }
+    *p = 0;
+    return 1;
+}
+static struct mc_mon MC; static char mc_pre[24];               /* the line's time and SNR, set per decode       */
+static void mc_line(void *ctx, float hz, const char *t)
+{
+    (void)ctx; (void)hz; char l[72], *p = l; const char *q = mc_pre; while (*q) *p++ = *q++;
+    q = t; while (*q && p < l + 70) *p++ = *q++; *p = 0;
+    add_line(l, 0);
+    char g[80]; p = g; q = "WSPR "; while (*q) *p++ = *q++; q = l; while (*q && p < g + 78) *p++ = *q++; *p = 0;
+    icap_decode_out(g);                                         /* the daily log (not SPOTS.TXT: no WSPR spot)  */
+}
 
 /* ---------------------------------------------------------------- screen */
 static int rows(void) { return !V.half ? 5 : view ? 4 : 6; }
@@ -145,7 +170,7 @@ static void about(void)
 {
     static const char *const A[] = { "WSPR-2: 2 minute periods, 4-FSK.", "Decodes every even minute, 1400-1600 Hz",
                                      "audio (USB-D on the WSPR dial).", "BCN: beacon CALL LOC4 dBm, every other", "period (tx=1 in BICAT.CFG).",
-                                     "Own decoder and encoder, B-ICAT." };
+                                     "Own decoder and encoder; MarsChat text." };
     int was_half = V.half;
     view_to(0); if (V.half) { view_to(was_half); return; }       /* ABOUT needs the full screen                 */
     about_show(&S, "WSPR", VER, "wspr", A, 6);
@@ -229,6 +254,12 @@ static void decode_period(uint32_t start_ms)
         const struct wspr_dec *x = &O[i]; char l[72], *p = l;
         p = p2(p, s / 3600u); p = p2(p, s / 60u % 60u); *p++ = ' ';
         int snr = (int)(x->snr < 0 ? x->snr - 0.5f : x->snr + 0.5f);
+        if (x->m.type == WSPR_MC_TYPE) {                           /* MarsChat: joined per station across slots   */
+            struct mc_frame f; mc_parse((const uint8_t *)x->m.grid, &f);
+            p = pf(p, (float)snr, 3, 0); *p++ = ' '; *p = 0; cpy(mc_pre, l, 24);
+            mc_feed(&MC, &f, x->freq, s / 120u, 0, mc_line);
+            continue;
+        }
         p = pf(p, (float)snr, 3, 0); *p++ = ' '; p = pf(p, x->dt, 4, 1); *p++ = ' ';
         { uint32_t rf = d + (uint32_t)(x->freq + 0.5f); p = pu(p, rf / 1000000u); *p++ = '.'; uint32_t r = rf % 1000000u;
           for (uint32_t k = 100000u; k; k /= 10u) *p++ = (char)('0' + r / k % 10u);

@@ -69,6 +69,7 @@ void bicat_touch_filter(uint16_t *px, uint16_t *py)
     int16_t x = (int16_t)*px, y = (int16_t)*py;
     int down = !(x == 9999 && y == 9999);
     c->in_touch_calls++;
+    if (down && !t_down) c->op_ms = bicat_ms();   /* API 35: the operator is there (txidle=)                     */
     static uint8_t t_eat;                         /* a press on the HOMEBREW button: Icom never sees it      */
     if (down && !t_down) { int b = bicat_menu_btn_hit(x, y);
         if (b) { t_eat = 1; if (b == 2) c->frnk_req = 1; else if (b == 3) { c->scr_hidden = 0; c->in_grab = 1; }
@@ -124,6 +125,7 @@ void bicat_icom_key_force(uint8_t code) { icom_inj_force = 1; icom_inj_key = cod
 uint32_t bicat_key_filter(uint32_t r, uint32_t hold)
 {
     struct bicat_ctl *c = &bicat_ctl;
+    if (r && !hold) c->op_ms = bicat_ms();        /* API 35: a key press is the operator (txidle=)                  */
     if (r && c->bi_screen) {                      /* built-in pop-up: keys are its own; EXIT closes it       */
         volatile uint8_t *e = (volatile uint8_t *)ICOM_KEYEV;
         if (!hold && e[5] == BICAT_KEYC_EXIT) bicat_builtin_close();

@@ -7,7 +7,9 @@
  * how many digits were right).
  *   sc_pin(text, pin)   line 1 of the text: exactly 4 digits (blanks around allowed) -> pin[5]; 0, or -1 (pin "")
  *   sc_eq(a, b, n)      1 when the n bytes are equal; the time does not depend on where they differ
- *   sc_wipe(p, n)       zero n bytes (volatile, so the compiler keeps it) */
+ *   sc_wipe(p, n)       zero n bytes (volatile, so the compiler keeps it)
+ *   sc_line(text, k, out, max)   line k (1 = the first) without its CR / LF into out: its length, or -1 (no such line,
+ *                       empty, or longer than max - 1; out "" then). DTMF.APP v1.1: line 2 of DTMF.KEY = the MQTT password */
 #ifndef SECRET_H
 #define SECRET_H
 #include <stdint.h>
@@ -30,5 +32,19 @@ SC_FN int sc_pin(const char *t, char *pin)
     if (n != 4 || (t[i] && t[i] != '\r' && t[i] != '\n')) { sc_wipe(pin, 5); return -1; }
     pin[4] = 0;
     return 0;
+}
+SC_FN int sc_line(const char *t, int k, char *out, int max)
+{
+    out[0] = 0;
+    for (int line = 1; *t; line++) {
+        int n = 0; while (t[n] && t[n] != '\r' && t[n] != '\n') n++;
+        if (line == k) {
+            if (!n || n > max - 1) return -1;
+            for (int i = 0; i < n; i++) out[i] = t[i];
+            out[n] = 0; return n;
+        }
+        t += n; if (*t == '\r') t++; if (*t == '\n') t++;
+    }
+    return -1;
 }
 #endif

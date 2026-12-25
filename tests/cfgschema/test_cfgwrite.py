@@ -201,7 +201,7 @@ def test_keep_values():
     eq('kept BEAST.CFG keeps freq and path, digi set to what step 5 showed', ('freq=144.800' in t, 'path=WIDE2-2' in t,
        'digi=0' in t, 'digi=1' in t), (True, True, True, False))
     eq('BICAT: the step-3 IDs given and the transmit keys (region, rxwide ... kept)', sorted(W.keep_values(P.J140, 'BICAT.CFG')),
-       sorted(['mycall', 'locator', 'tx', 'txmax', 'txgain', 't2exec']))
+       sorted(['mycall', 'locator', 'tx', 'txmax', 'txgain', 'txboot', 'txpwr', 'txidle', 't2exec']))
     eq('FT8: auto and sched as shown (hzlo / hzhi kept)', W.keep_values(P.TEST, 'FT8.CFG'), {'auto': '1', 'sched': '0'})
     p = copy.deepcopy(P.TEST); p['files']['BICAT.CFG']['txmax'] = '601'
     refused(p, 'BICAT.CFG', 'BICAT.CFG txmax: 5 to 600', keep=True)
@@ -294,7 +294,7 @@ def test_changed_mode():
     try:
         S.FILES['BICAT.CFG']['write'] = 'changed'
         w = written(W.render(P.TEST, 'BICAT.CFG'))
-        eq('changed keys and id keys only', sorted(w), sorted(['mycall', 'locator', 'gpsloc', 'tx', 'txmax', 'txgain',
+        eq('changed keys and id keys only', sorted(w), sorted(['mycall', 'locator', 'gpsloc', 'tx', 'txmax', 'txgain', 'txboot',
                                                             'run', 't2exec', 'hfview', 'sysmon', 'uistyle', 'overlay']))
     finally: S.FILES['BICAT.CFG']['write'] = old
 
@@ -364,6 +364,32 @@ def test_roundtrip_dtmf():
     for prof in (P.TEST, P.EMPTY, P.worst(S)):
         got = read_back(exe, 'DTMF.CFG', W.render(prof, 'DTMF.CFG'))
         eq('DTMF.CFG values dt_rules_init keeps', got, {k['key']: W.value(prof, 'DTMF.CFG', k) for k in S.FILES['DTMF.CFG']['keys']})
+
+
+def test_roundtrip_kvstr():
+    """CONTEST.CFG and DXCLUS.CFG through kvstr.h's kvs_get with the app's own table (copied out of contest.c /
+    dxclus.c unchanged) and the app's read size"""
+    for f, path, table in (('CONTEST.CFG', 'apps/contest/contest.c', 'CT_CK'), ('DXCLUS.CFG', 'apps/dxclus/dxclus.c', 'DX_CK')):
+        c = open(os.path.join(REPO, path)).read()
+        i = c.index(f'static const struct kvs_ck {table}[] = {{'); body = c[i:c.index('};', i) + 2]
+        lim = int(re.search(r'static char cfgb\[(\d+)\];', c).group(1)) - 1
+        th = os.path.join(TMP, f'{table}.h')
+        with open(th, 'w') as fp: fp.write(f'{body}\n#define KVS_TABLE {table}\n#define KVS_N (int)(sizeof {table} / sizeof {table}[0])\n#define KVS_LIMIT {lim}\n')
+        exe = os.path.join(TMP, f'kvs_read_{table}')
+        subprocess.run(['gcc', '-O1', '-w', f'-DKVS_TABLE_H="{th}"', '-o', exe, os.path.join(HERE, 'host', 'kvs_read.c')], check=True, cwd=os.path.join(HERE, 'host'))
+        for prof in (P.TEST, P.EMPTY, P.worst(S)):
+            got = read_back(exe, f, W.render(prof, f))
+            eq(f'{f} values kvs_get keeps', got, {k['key']: W.value(prof, f, k) for k in S.FILES[f]['keys']})
+
+
+def test_roundtrip_w1rx():
+    for f, hdr, tab in (('SAT.CFG', 'apps/sat/satfile.h', 'SAT'), ('FOX.CFG', 'apps/fox/foxcalc.h', 'FOX'),
+                        ('SCOUT.CFG', 'apps/scout/scout.h', 'SCOUT'), ('MORSE.CFG', 'apps/morse/morsetrain.h', 'MORSE'),
+                        ('SWLIST.CFG', 'apps/swlist/swl.h', 'SWL')):
+        exe = build(f'kv_read_{tab}', 'kv_read.c', f'-DHDR="../../../{hdr}"', f'-DTAB={tab}_CK', f'-DNTAB={tab}_NCK')
+        for prof in (P.TEST, P.EMPTY, P.worst(S)):
+            got = read_back(exe, f, W.render(prof, f))
+            eq(f'{f} values kv_load keeps', got, {k['key']: W.value(prof, f, k) for k in S.FILES[f]['keys']})
 
 
 def test_line_rules_of_the_other_readers():

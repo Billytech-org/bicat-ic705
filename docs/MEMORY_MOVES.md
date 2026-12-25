@@ -38,6 +38,13 @@ Free in the code gap after these: about 760 bytes (2026-11-30, after the SYSMON 
 | 2026-12-11 | `bicat_ctl.ui_style` / `launch_via` / `ui_rsv[2]` (UI style, merge with main) | `bicat_ctl` +0x3fc..+0x3ff (branch work/uistyle; collided with main's `app_caps`) | `bicat_ctl` +0x400..+0x403; the block grows 0x400 -> 0x404 B, still in the runtime image (0x2036a080..0x2036a484; the block is at 0x2036a080, not 0x2036a040: the entry block is 68 B) | +4 B; runtime both variants 87,704 of 89,088 B (1,384 free) | a tool or app that read `ui_style` at +0x3fc (none outside this branch: LAUNCH.APP uses the probe `BICAT_F_UI`) would now read `app_caps`; +0x3fc is main's `app_caps` again |
 | 2026-12-13 | `bicat_ctl.region` / `region_st` (API 33, J140 band plans, docs/rewrite/regionscope/DESIGN.md) | `ui_rsv[2]` (+0x402..+0x403, zero) | same bytes, renamed | 0 B | a tool that expected `ui_rsv` to stay zero: on 705J140 they now hold the plan; zero on 705E140 |
 | 2026-12-13 | `bicat_ctl.scope_al` / `scope_ev` / `scope_floor` / `scope_sweeps` (API 33, scope auto level) | (new) | `bicat_ctl` +0x404..+0x40b; block 0x404 -> 0x40c B, still at 0x2036a080 in the runtime image | +8 B | none known: nothing reads past +0x404; ramtest checks the block on dirty RAM |
+| 2026-12-25 | bind.c (binding check, once at init) code, runtime release RB (docs/RUNTIME_RB.md) | code | ARM -O2 | Thumb-2 -Os, same code gap (1,806 -> 1,713 B with the RB table added) | the hash check at init a little slower (once); `bicat_bind_addr` is called from ARM code everywhere: interworking by the linker (BLX). ramtest runs the init on dirty RAM in all four variants |
+| 2026-12-25 | tx.c cold paths: rt_tx_gate, rt_tx_begin, rt_tx_end, rt_tx_watchdog, rt_tx_set_keying, rt_tx_set_rate and the API 35 services (`COLD` = target("thumb") + optimize("Os")) | code | ARM -O2 | Thumb-2 -Os in the same object (tx.o 3,016 -> 2,656 B with RB added); the audio fill `bicat_tx_fill` (every 0.75 ms) and `rt_tx_write` stay ARM -O2 | the static helpers (tx_set, now_ms ...) are no longer inlined into the Thumb functions (target mismatch): called out of line; slower key-up / watchdog by a few hundred cycles, nothing in the audio path. TXGT checks on the emulator (RUNTIME_RB.md 9.2) |
+| 2026-12-25 | `bicat_ctl` +0x428..+0x45b (API 35: rb_bind, tx_hb_ms, tx_beat, app_txmax, tx_boot_off, tx_pwr, tx_idle_min, op_ms, mic_cfg, mic_state, cfg_src, tune_st, tune_hz, tune_mode / data / fil, mic_reruns, dv_app[16]) | (new) | `bicat_ctl`, appended; block 0x428 -> 0x45c B, still at entry + 0x80 in the runtime image (zero in the blob) | +52 B | a tool that read past +0x428 (none: `bind.c` asserts the layout); `tx_pwr` is set to 100 by the task before BICAT.CFG is read (0 would also mean no ceiling) |
+| 2026-12-25 | entry block slot 0x4c (hook `bicat_micscreen_hook`) | (unused word of the 128-byte entry block) | `b bicat_micscreen_hook` | 0 B (the block is padded to 128 B before `bicat_ctl`) | Icom's routing calls it in its receive branch; ramtest enters it on dirty RAM before init (Icom's own test, unchanged) |
+| 2026-12-24 | digi.c (decoder panel) + loader.c (app loader) code, runtime release RA (docs/RUNTIME_RA.md) | code | ARM -Os | Thumb-2 -Os, same code gap (-4.2 KB on each variant: J140 / J141 800 -> 5,036 B free, E140 2,044 -> 6,292, E141 1,532 -> 5,780); `app_trampoline` stays ARM (RTX task entry) | the decoder panel (20 Hz drawing, touch) and the app load (CRC, relocation) slower per instruction mix; a task entry compiled as Thumb would start in ARM state and fault (why app_trampoline is ARM). Watch B-ICAT task CPU and app start time in SYSMON on the radio |
+| 2026-12-24 | `bicat_ctl.net_rsv[2]` -> `net_lsd` / `net_udp` (API 34: the listen socket, UDP slot flags) | `bicat_ctl` +0x426..+0x427 (zero) | same bytes, renamed | 0 B | a tool that expected them to stay zero: now non-zero while an app has a listen socket or a UDP socket |
+| 2026-12-24 | API 34 state: `peer[2][2]` (net.c, UDP peers, 16 B), the window service and scope_read state (scopeal.c, 40 B) | (new) | runtime .bss in the code gap (zero in the blob and at init) | +56 B bss | `sw_dst` (the app's sweep buffer) is written by the converter hook in Icom's DSP comms task: it is cleared in bicat_app_finish, and a buffer outside app memory is refused; a window left active by a power loss leaves the user's edge set of that band changed (O2) |
 | 2026-12-13 | scope auto-level histogram `struct sal` (scopeal.c) | (new) | runtime .bss (272 B, cleared by bicat_runtime_init) | +272 B bss | written once per sweep from Icom's DSP comms handler (task); not used while `scopeal=0` |
 | 2026-12-13 | frnk.c, gps.c, civ.c (paid for API 33) | code, ARM -Os | Thumb-2 -Os, same code gap | -1.6 KB | slightly slower MODE-panel scan / GPS locator / CI-V command handling (cold code, task context); interworking by the linker |
 | 2026-12-19 | B-ICAT runtime, **705E141 only** (Icom 1.41, docs/F141.md) | `0x2036a000` (entry block, `bicat_ctl` at `0x2036a080`), start-up table `0x20369de0` | `0x2036a200` (`bicat_ctl` `0x2036a280`), start-up table `0x2036a1a0` (right after Icom's image, which now ends at `0x2036a1a0`) | gap 89,088 -> 88,576 B: 1,200 B left (E140 1,712) | a tool that reads the control block pointer at `0x2036a004` finds Icom data on E141: look for `BCAT` at entry+8 (radio_bench, verify_backup do); E140 / J140 / J141 unchanged (J141's table moves to `0x20369e60`, its blob stays) |
@@ -160,6 +167,11 @@ Free in the code gap after these: about 760 bytes (2026-11-30, after the SYSMON 
 | 2026-12-24 | DTMF.APP 1.0 (new, work/f8-dtmfpota) | (new) the action table `A[32]` (6,208 B), the detector window (820 B), the audio block (1,024 B), the screen lines (768 B), the request / answer buffers (640 B) | (new) | window bss (13,924 B, big-stack app: 31,768 of 98,304 B) | none in another app: a new app. The webhook call blocks the app task for up to `tmo=` seconds; the audio heard meanwhile overruns the ring and is dropped (the detector restarts) |
 | 2026-12-24 | POTA.APP 1.0 (new, work/f8-dtmfpota) | (new) the day's list, 600 contacts x 88 B = 52,800 B | (new) | app heap (77,824 B after the 20 KB stack; 25,024 B left) | a smaller heap gets fewer contacts (`maxq` from `icap_heap_size()`), "today's list is full" past it; the pick-up's seen table `PL_SEEN` (4,800 B) and the reader state sit in window bss (12,508 B: 37,504 of 98,304 B) |
 | 2026-12-24 | LAUNCH.APP (DTMF and POTA tiles) | catalogue `CAT[]` +2 rows | same | same | +76 B image, -4 B bss (42,232 of 98,304 B) |
+| 2026-12-25 | SAT.APP 1.0 (new, work/w1rx) | (new) 24 satellites x (propagator state + elements + pass) = 22.2 KB, the sky track (96 points, 384 B), file read buffers (1.2 KB) | (new) | window bss (23,036 B; big-stack app: 63,912 of 98,304 B) | none in another app. All double-precision math is inline (`dmath.h`): 40 KB of code. A TLE.TXT of any size is streamed in 512 B pieces |
+| 2026-12-25 | FOX.APP 1.0 (new, work/w1rx) | (new) readings ring 360 x 6 B, a sweep 240 x 6 B, 16 marks, a 2,048 B log buffer | (new) | window bss (6,748 B: 27,488 of 98,304 B) | the log buffer is flushed every 10 s: up to 10 readings lost if the radio is switched off in between |
+| 2026-12-25 | SCOUT.APP 1.0 (new, work/w1rx) | (new) decoder work `struct ftx_work` (window bss, as SCOPE3D); the decodes `D[40]` and the call table | (new; first in bss) | heap, after the channel buffer and before the two period buffers | the window was 1,344 B over 81,920 with D[] and HT in bss: moved to the heap (classic stack, t2exec heap 248 KB: 2 x 93.6 KB buffers + 12 KB channel + 4 KB). 79,088 of 81,920 B, 2,832 left: the next change needs room made first |
+| 2026-12-25 | MORSE.APP 1.0 (new, work/w1rx) | (new) the element list of a test (640 x 16 B = 10,240 B), the edit-distance table (129 x 129 = 16,641 B), sine and edge tables | (new) | window bss (29,392 B: 45,720 of 98,304 B) | the copy score compares at most 128 signs (chars= <= 100 fits) |
+| 2026-12-25 | LAUNCH.APP (SAT, FOX, SCOUT, MORSE tiles) | catalogue `CAT[]` +4 rows | same | same | file 27,532 -> 27,716 B (window 43,008 of 98,304 B) |
 
 ## Bootstrap block (flash 0x000000-0x00ffff, only in builds made with --bootkey)
 
@@ -173,6 +185,8 @@ Free in the code gap after these: about 760 bytes (2026-11-30, after the SYSMON 
 |---|---|---|---|---|---|
 | 2026-12-24 | FRNK.CFG text `CFG[1280]` (2.3, work/frankport) | bss | the stack of `cfg_load` and `cfg_save` (`cfg_read` reads the file into it; `cfg_save` reads it again before rewriting) | -1,280 B bss; SETUP > SAVE path +1.3 KB stack (out 2.5 KB + two CFG copies: ~5.2 KB of 20 KB) | not zeroed: `cfg_read` NUL-terminates at the bytes read. A SAVE now re-reads the card, so a FRNK.CFG edited on the PC while the app runs is kept (before: the copy from the start was). Stack overflow only if SETUP were ever called from inside the receive chain (it is not) |
 | 2026-12-24 | Eye samples `EYE[240]` (int16) | bss | `draw()`'s stack, passed to `ui_fill(eye)` | -480 B bss, +480 B stack in `draw` | `UI.eye` points into `draw`'s frame: B-ICAT's `ui_frank_draw` draws at once and keeps nothing (bicat/runtime/svc.c), and `draw` clears `UI.eye` after it. Anything that keeps `UI` and redraws later would read a dead stack |
+| 2026-12-25 | Voice PCM frame `PCM[480]` (int16; 2.4, work/ambe2) | app bss (960 B) | 160 samples (320 B) in the **module region**, right after the loaded module's state (`state_size` rounded up to 64 B); `A2RX_APPMEM` = 512 B reserved for it: VOXOWN / VOXIMBE need `state_size + 512` to fit and a2rx_check check 5 asks the same of AMBE2RX.MOD | -960 B bss | the frame is gone with the module: it is used only while a module is loaded (the decode path), and every load sets the pointer again. A module that writes past its `state_size` would now overwrite the audio frame (the PC harness checks the guard area). DMR's three frames are decoded one at a time (was 480 samples in one call) |
+| 2026-12-25 | Mode badge buffer `BADGE[2048]` (2.4, work/ambe2) | 2,048 B bss | 1,856 B bss | -192 B | a badge `.BIC` over 1,855 B is not used (B-ICAT draws the coloured badge instead). The largest shipping badge is NXDN.BIC, 1,808 B; a user-made bigger badge would silently fall back |
 
 ## Planned / candidate moves
 
@@ -196,3 +210,82 @@ Free in the code gap after these: about 760 bytes (2026-11-30, after the SYSMON 
 | 2026-12-24 | MAIL (new) | the mail folders of the design (`MAIL\IN`, `MAIL\OUT`, `MAIL\SENT`) | SD folders (planned) | one append-only log `LOGS\MAILA.DAT` / `MAILB.DAT` with folder letters; index in the heap (150 x 76 B) | app-only by necessity: `s_f_open` allows the Apps folder and one level of `LOGS\`, `remove` is NOSYS. A cut-off last record (power loss) is dropped and the file copied clean at the next start; a copy cut before its seal leaves the older file current. Real folders need a runtime change (L-RT item) |
 | 2026-12-24 | BEAST / MAIL | `afsk1200.h`: the shortest frame passed on (18 B with FCS) became `BM_MINFRAME` | literal 18 in `bm_emit` | macro, default 18 | BEAST.APP rebuilt byte-identical; MAIL sets 17 so SABM / UA / RR without digipeaters (15 B + FCS) are heard. With 17, a 17-byte frame that fails its CRC is still dropped (the repair path is for UI frames only) |
 | 2026-12-24 | LAUNCH | MAIL catalogue row + unread badge (`mail_new`, reads `LOGS\MAILNEW.TXT` at start) | (new) | window (+592 B code, +8 B bss) | none: a missing file means no badge |
+
+## HOTSPOT.APP (new app, 2026-12-25, branch work/hotspot)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | HOTSPOT (new) | Codec 2 3200 decoder state (~6.5 KB) and the 64-frame jitter buffer (~1.5 KB) | (new) | app bss (window 35,384 of 98,304 B) | none outside the app: no heap, no module region (the decoder is compiled in, not VOXIMBE.MOD), no runtime change. The receive datagram buffer (1,500 B) is on the app's 20 KB stack |
+| 2026-12-25 | LAUNCH | HOTSPOT catalogue row | (new) | window (+40 B code) | none |
+## MAIL 1.1 and DTMF 1.1 (2026-12-25, branch work/f8v2)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | MAIL 1.1 | the mailbox's AX.25 link | a second `struct ax25_link` (4,288 B, first draft: the heap would have been 80,696 B, over the limit) | **shared with LINK**: one `D->L`, its role (0 LINK, 1 mailbox) chosen while it is idle; `ax25_link_init` again at each switch | a frame routed to the wrong role. LINK is refused while a caller is on (and the reverse); typing in LINK while the mailbox has a caller is dropped; app end drops either. Watch for a session that ends the moment the owner touches CONNECT |
+| 2026-12-25 | MAIL 1.1 | the mailbox's work buffer (a message read for a caller, a message built for the store, the To: header of each outbox message for L) | its own 2,560 B (first draft) | **the reader's 6,144 B `D->view`** | the owner's open message is overwritten. The reader closes while a caller is connected, and opening a message is refused then ("the mailbox is serving a caller"). compose / link_save also build in `view`, in the same task, never at the same time as the mailbox's use |
+| 2026-12-25 | MAIL 1.1 | the mailbox's output FIFO | 3,072 B (first draft) | 2,048 B (`PMS_OBUF`) | a message longer than about 2 KB of output at once is cut. Packet messages are at most 2 KB of text plus the header, read in one pass; an outbox message longer than the work buffer says "(cut: too long for the mailbox)" |
+| 2026-12-25 | MAIL 1.1 | TX audio | `icap_tx_write` straight into the 8,192-sample ring (1 s at 8 kHz queued ahead) | through txguard.h: at most 400 ms queued ahead | **an underrun in a transmitted frame** if MAIL's task is held off for more than 0.4 s while transmitting (the frame then fails its CRC at the other end and is sent again after T1). Check on the radio with a long transmission (k = 7, paclen 256) while the SD card is busy |
+| 2026-12-25 | DTMF 1.1 | DTMF.CFG read buffer | 256 B | 512 B static | none: static bss (+256 B) |
+| 2026-12-25 | DTMF 1.1 | DTMF.KEY read buffer | 64 B on the stack | 160 B on the stack | stack use +96 B (20 KB stack) |
+| 2026-12-25 | DTMF 1.1 | MQTT packet buffer | (new) | 256 B static, wiped after each command (the CONNECT holds the password) | a topic + payload over about 240 B is refused ("bad topic or too long"); DTMF.TXT limits them to 95 + 63 |
+
+## Wave 1 logging lane (2026-12-25, branch work/w1log): POTA/SOTA, CONTEST, DXCLUS
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | POTA 1.1 | export table `struct pl_exp` +20 B each (program kind, 4 station hashes for the summit count), 32 rows | window bss | window bss (+680 B: 39,984 of 98,304) | none in another app; a summit's export count stops at 4 (shown "valid"), the live counter is exact |
+| 2026-12-25 | POTA 1.1 | the activation's references 2 -> 3 (`PL_NREF`), input field 24 -> 32 B (5 fields) | window bss | window bss | POTA.CFG `active=` up to 3 references; an older POTA.APP reading a 3-reference POTA.CFG refuses it and starts with no activation (no damage) |
+| 2026-12-25 | CONTEST (new) | the log, 900 contacts x 80 B = 72,000 B | (new) | app heap (77,824 B after the 20 KB stack; 5,824 B left) | a smaller heap gets fewer contacts (`maxq` from `icap_heap_size()`), "the log is full: NEW starts another"; `_Static_assert` on the size |
+| 2026-12-25 | CONTEST (new) | reader state (ADIF reader + one record), the 1,024 B export line buffer, CONTEST.CFG buffer 1,024 B, values 15 x 48 B | (new) | window bss (7,084 B) | none |
+| 2026-12-25 | CONTEST (new) | FIX / DEL of a contact | (rewriting the log) | appended records in `LOGS\CONTEST.ADI` (APP_BICAT_EDIT / APP_BICAT_DEL by number), NEW = the next log number | app-only by necessity (no rename / remove in the file service); other ADIF readers of the working log see the FIX / DEL records as contacts: use the exported files |
+| 2026-12-25 | DXCLUS (new) | spot store 64 x 80 B (5,140 B with the WWV values), stream line 160 B, receive buffer 512 B, DXCLUS.CFG 512 B, values 9 x 48 B | (new) | window bss (10,440 B) | none; a full store drops the oldest spot |
+| 2026-12-25 | LAUNCH | POTA tile name POTA/SOTA, CONTEST and DXCLUS catalogue rows (on one source line) | | window (+80 B code) | none |
+
+## BILLYSPT.APP (BillySpot, new app, 2026-12-25, branch work/billyspot)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | BILLYSPOT (new) | FRANKEN's receiver `struct dv_rx` (41,832 B) | FRANKEN2 keeps it in bss | app heap (`icap_heap`), carved once at the first link that uses the RF side (design 6.1). Not `bicat_alloc` (B-ICAT's own small heap refused 41.8 KB on the emulator) | a new app, no existing buffer moved. In "705 only" with rfshow=0 it is never allocated. A failed allocation turns the RF side off with a log line (relay impossible, network listening still works) |
+| 2026-12-25 | BILLYSPOT (new) | SETUP form fields and values (4,736 B) | (new) | app heap after the receiver while SETUP is open | the window was 576 B over with them in bss; "SETUP: no heap" pop-up if it does not fit |
+| 2026-12-25 | BILLYSPOT (new) | voice module | (new) | module region: VOXIMBE.MOD or AMBE2RX.MOD, one at a time, swapped by the call's mode, never while transmitting or while the full view is open | a missing module is tried once per link (the emulator showed a retry per voice frame starving the UI loop) |
+| 2026-12-25 | LAUNCH | BILLYSPOT catalogue row | (new) | window (+40 B code) | none |
+
+## NIXIE v0.4 (2026-12-25, branch work/w1add)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | NIXIE | time-zone table NIXTZ.BIN (25,699 B) | (new) | stays on the card: read through `bicat_f_seek` + `icap_read` (header 16 B, a rule 28 B, a row offset 2 B, the row up to the column in 64 B pieces) with a 256 B bss buffer for the one-time CRC pass | a card read once a minute; a damaged / short file is refused (CRC) and NIXIE keeps the hand-set offset |
+| 2026-12-25 | NIXIE | HAM face state: `struct nx_face` (static in `ham_tick`), tube cache 12 ints | (new) | bss (+~170 B) | none: the heap layout (`struct mapmem` 47,104 B) is unchanged; the HAM face reuses the MAP face's dots and world map |
+
+## FRANKEN2 2.4 (2026-12-25, branch work/w1add)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | FRANKEN2 | receive-filter fields `c_rxcc`, `c_rxnac`, `c_rxran`, `c_rxdg`, `c_rxcan` (14 B) and `struct heard` + `pk`, `filt` (2 B x 7) | (new) | window bss (+48 B with alignment); nothing moved | 176 B left in the 96 KB window: the next change needs a room pass (`SIZE_AND_STORAGE.md`) |
+
+## MAIL FX.25 / IL2P (2026-12-25, branch work/w1add)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | MAIL | FX.25 and IL2P receive state, 9 slicers x (FX.25 ~0.6 KB + IL2P ~0.8 KB), GF(2^8) tables 768 B, IL2P / FX.25 transmit buffer 391 B | (new) | window bss (+14.1 KB; 32 KB left) | not in the heap union with the Winlink buffers: the receivers keep their state across a Winlink session and are reset by `mfec_init` when the AFSK receiver restarts |
+| 2026-12-25 | BEAST / MAIL | `afsk1200.h`: every slicer bit offered to a hook (`BM_RAW_HOOK(m, idx, raw, nrzi)`) | (none) | macro, undefined by default | BEAST.APP rebuilt byte-identical; MAIL defines it (`mailfec.h`) |
+| 2026-12-25 | MAIL (merge of w1add into MAIL 1.1) | nothing moved: the FEC receivers stay in window bss beside MAIL 1.1's heap layout | - | - | window 74,816 of 98,304; heap `struct db` unchanged (the `_Static_assert` with the 4 KB reserve still holds) |
+
+## CWDX 1.1 and MORSE 1.1 (2026-12-25, branch work/cwpro)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | CWDX | per-signal call assistant state (`struct cc_lane` + word buffer, ~280 B x 24) | (new) | window bss `S[]` (+6.8 KB; 5,976 B of the 80 KB window left) | the window is now the limit for the next CWDX feature (worked-before colours, confidence letters): move `S[].cc` into the heap first |
+| 2026-12-25 | CWDX | MASTER.SCP index (4 KB) + one-block cache (8 KB) | (new) | large heap after CWNN.BIN (146 of 248 KB) | a CWNN.BIN that grows would shrink the room: CWDX then runs without the list (scp_ok 0), silently; the start reads the whole list once (startup delay with a big file) |
+| 2026-12-25 | CWDX | cwcall.h / pileup.h code as Thumb-2, out of line (`CC_FN`, `PU_FN`) | - | - | runs per decoded word, not per sample: no CPU worry; a tail call from ARM into this Thumb code makes a veneer that mkapp_own refuses (scp.h stays ARM for that reason) |
+| 2026-12-25 | MORSE | CALLS drill state (`struct mt_drill`, 44 B) and two config values | (new) | window bss (+104 B) | none (50 KB of the window left) |
+
+## BI1BIF wave 1 rows (2026-12-25, branch work/bfgap)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | WX (new) | Open-Meteo answer 6,144 B, wwv.txt 2,048 B, FTP reply 512 B, NIXWORLD.BIC 12,288 B, URL / path 920 B | (new) | window bss (70,384 of 98,304) | none in the heap; NIXWORLD.BIC is 10,268 B today: a bigger world map needs the buffer raised (WX says "no NIXWORLD.BIC" when it does not parse) |
+| 2026-12-25 | SWLIST (new) | 200 shown entries (9,600 B), read chunk 4,800 B | (new) | window bss | more than 200 matches: the first 200 by frequency, the status line says "200+" |
+| 2026-12-25 | SSTV | the HIST ring (10 x 44 B) | (new) | window bss (+436 B; 1,528 B left) | the next SSTV change needs a room pass first |
+| 2026-12-25 | FT4 | G48 cut-off (one compare, `as_sent(&A, 0)`) | - | code (+16 B; 56 B left) | FT4's window is all but full |
+| 2026-12-25 | DXCLUS | nothing moved: PROP page code only | - | - | 62 KB left |

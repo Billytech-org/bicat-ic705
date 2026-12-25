@@ -313,5 +313,261 @@
    }
   ],
   "tool": "tools/gate_randomram.sh"
+ },
+ "e3f509e08dde2953f46964d2e7a41307": {
+  "output_md5": "e3f509e08dde2953f46964d2e7a41307",
+  "main_md5": "609f4ad50f2ac1967bda49a09df54e03",
+  "patch": "705E140_bicat_PRJ-20261224c.json",
+  "region": "E",
+  "fw": "E140",
+  "date": "2026-12-24",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh"
+ },
+ "cddac771eb864d67753224efa4985ad9": {
+  "output_md5": "cddac771eb864d67753224efa4985ad9",
+  "main_md5": "53ff9f974796a354e3d51f293217b855",
+  "patch": "705E141_bicat_PRJ-20261224c.json",
+  "region": "E",
+  "fw": "E141",
+  "date": "2026-12-24",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh"
+ },
+ "3b5e323e75dfda9f635f9470ca42295a": {
+  "output_md5": "3b5e323e75dfda9f635f9470ca42295a",
+  "main_md5": "43f68cb6a51344934b90e231145af242",
+  "patch": "705J140_bicat_PRJ-20261224c.json",
+  "region": "J",
+  "fw": "J140",
+  "date": "2026-12-24",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh"
+ },
+ "35c7715f94a34ea5b2be4ed4a3d3a86e": {
+  "output_md5": "35c7715f94a34ea5b2be4ed4a3d3a86e",
+  "main_md5": "70e9f4a07b4dc2036ff4ba4270d26e10",
+  "patch": "705J141_bicat_PRJ-20261224c.json",
+  "region": "J",
+  "fw": "J141",
+  "date": "2026-12-24",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh"
+ },
+ "e2831f253bdf10bc009499ca535eb207": {
+  "output_md5": "e2831f253bdf10bc009499ca535eb207",
+  "main_md5": "75e667aaebd9ab0179e1bf2c4ce6c3b2",
+  "patch": "705E140_bicat_PRJ-20261225rb.json",
+  "region": "E",
+  "fw": "E140",
+  "date": "2026-12-25",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh (0xFF fill in a separate run: the first one hit the harness's 600 s command timeout after the main screen)"
+ },
+ "31c420bffca65bf1b8ee40ecc5bc8a8d": {
+  "output_md5": "31c420bffca65bf1b8ee40ecc5bc8a8d",
+  "main_md5": "a318ce5f5116adc8bd081e30db994ca5",
+  "patch": "705J140_bicat_PRJ-20261225rb.json",
+  "region": "J",
+  "fw": "J140",
+  "date": "2026-12-25",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh"
+ },
+ "941b1de6eb2782fe8794b8bef4835df6": {
+  "output_md5": "941b1de6eb2782fe8794b8bef4835df6",
+  "main_md5": "cd578489e25c33d44619bdab796d7169",
+  "patch": "705E141_bicat_PRJ-20261225rb.json",
+  "region": "E",
+  "fw": "E141",
+  "date": "2026-12-25",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh"
+ },
+ "521f346063d0b418325167c911c2077b": {
+  "output_md5": "521f346063d0b418325167c911c2077b",
+  "main_md5": "635892b4888ee0c3204023e62a9a0ca9",
+  "patch": "705J141_bicat_PRJ-20261225rb.json",
+  "region": "J",
+  "fw": "J141",
+  "date": "2026-12-25",
+  "apps": [
+   "SYSMON",
+   "FRANKEN"
+  ],
+  "result": "PASSED",
+  "runs": [
+   {
+    "fill": "seed1",
+    "pass": true
+   },
+   {
+    "fill": "seed2",
+    "pass": true
+   },
+   {
+    "fill": "seed3",
+    "pass": true
+   },
+   {
+    "fill": "ff",
+    "pass": true
+   }
+  ],
+  "tool": "tools/gate_randomram.sh"
  }
 }

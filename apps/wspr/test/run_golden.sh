@@ -7,6 +7,7 @@ G=${GOLDEN:-tests/golden}
 O=${1:-${TMPDIR:-/tmp}/wspr_golden}
 mkdir -p "$O"
 CF="-O2 -Wall -Wno-unused-function -fno-math-errno -ffp-contract=off"
+cc $CF -o "$O/t_marschat" t_marschat.c -lm && "$O/t_marschat"   # MarsChat (marschat.h) and the receiver hook
 cc $CF -o "$O/wsprhost" wsprhost.c
 cc $CF -o "$O/wsprtx" wsprtx.c
 FILES=$(python3 -c "import json;print(' '.join(e['file'] for e in json.load(open('$G/wspr/expected.json'))['files']))")

@@ -5,10 +5,11 @@ budget, then write the set's index.json for the map maker.
   navset.py --date YYMMDD [--set DIR] [--jobs 4] [--mem-gb 24] [--reserve-gb 10] [--only ID ...] [--voice FILE]
             [--verify 200] [--dry-run] [--plan]
 
-  default --set <work>/publish/nav/<YYMMDD>   (served as billytech.org/nav/<YYMMDD>/, see docs/BEAST_NAV_HOSTING.md)
+  default --set <work>/publish/nav/<YYMMDD>   (served as billytech.org/nav/<YYMMDD>/, see docs/BEAST_NAV_HOSTING.md;
+  a rebuild of the same OSM data goes to a later date: --date 261223 --set .../261225 --rebuild)
 
 The set: one pack per state (the 48 contiguous states + DC), one per US Census division (Pacific without AK / HI),
-and SE4 (AL MS TN GA, kept from the first publish). A division over navch's 1 GB block limit is split: add it to
+SE4 (AL MS TN GA, kept from the first publish), and ENC-W / ENC-E (ENC in two halves). A division over navch's 1 GB block limit is split: add it to
 SPLITS below (the split is written to plan.json and index.json). Inputs come from navpack.py fetch (one download
 at a time); the builds read them from <out>/src and the TIGER folder and do not download anything.
 
@@ -36,7 +37,11 @@ DIVISIONS = [   # US Census Bureau divisions (Pacific: the contiguous three)
 ]
 # a division that does not fit one ROUTE.NAV: id -> [(id, name, states), ...] (none needed for OSM 2026-12-23)
 SPLITS = {}
-EXTRAS = [('SE4', 'Southeast 4 (AL MS TN GA)', ['AL', 'MS', 'TN', 'GA'])]
+EXTRAS = [('SE4', 'Southeast 4 (AL MS TN GA)', ['AL', 'MS', 'TN', 'GA']),
+          # ENC's route check peaked at 927 of the radio's 950 search entries (2026-12-24): its two halves as well,
+          # for long trips (ENC stays in the set; the map maker takes the smaller pack that has the ticked states)
+          ('ENC-W', 'East North Central west (IL IN WI)', ['IL', 'IN', 'WI']),
+          ('ENC-E', 'East North Central east (MI OH)', ['MI', 'OH'])]
 
 
 def packs():
@@ -72,6 +77,7 @@ def main(argv=None):
     ap.add_argument('--wait-hours', type=float, default=6, help='how long a pack waits for its TIGER files')
     ap.add_argument('--no-addresses', action='store_true',
                     help='build a pack whose TIGER files are not complete without house numbers (addresses: false)')
+    ap.add_argument('--rebuild', action='store_true', help='--set is dated after --date: the same extracts built again (navpack --rebuild)')
     ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--plan', action='store_true', help='print the plan and stop')
     a = ap.parse_args(argv)
     out = os.path.abspath(a.out); setdir = os.path.abspath(a.set or os.path.join(out, a.date)); src = os.path.join(out, 'src')
@@ -141,7 +147,7 @@ def main(argv=None):
             if fits and avail - t['est_mb'] >= a.reserve_gb * 1024 and os.getloadavg()[0] < (os.cpu_count() or 4) - 2:
                 cmd = [sys.executable, os.path.join(HERE, 'navpack.py'), 'build', t['id'], *t['slugs'], '--out', out,
                        '--set', setdir, '--date', a.date, '--name', t['name'], '--kind', t['kind'], '--voice', voice,
-                       *(['--no-addresses'] if a.no_addresses and not ready(t) else []), '--tiger-dir', tdir, '--tiger-year', str(a.tiger_year), '--verify', str(a.verify)]
+                       *(['--no-addresses'] if a.no_addresses and not ready(t) else []), *(['--rebuild'] if a.rebuild else []), '--tiger-dir', tdir, '--tiger-year', str(a.tiger_year), '--verify', str(a.verify)]
                 if a.dry_run: log('DRY ' + ' '.join(cmd)); queue.remove(t); continue
                 fo = open(os.path.join(setdir, '_logs', f'{t["id"]}.out'), 'w')
                 p = subprocess.Popen(cmd, stdout=fo, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)

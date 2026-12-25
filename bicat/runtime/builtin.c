@@ -81,7 +81,7 @@
 #endif
 
 static const char ABOUT[] =
-"B-ICAT for the IC-705                     API 33\n"
+"B-ICAT for the IC-705                     API 34\n"
 "Application runtime added to Icom firmware\n"
 ICOM_FW_NAME ". Icom's own functions are unchanged;\n"
 "B-ICAT adds apps, modes and tools on top.\n"
@@ -224,7 +224,8 @@ static void draw(struct bicat_ctl *c)
             p = ps(p, "API "); p = pu(p, BICAT_API_VERSION); p = ps(p, "   audio "); p = pu(p, c->rate); p = ps(p, " Hz\n");
             p = ps(p, "App: "); p = ps(p, c->app_state == 2 ? c->app_file : "none");
             if (c->app_state == 2) { p = ps(p, "  stack used "); p = pu(p, c->app_stack_used); }
-            p = ps(p, "\nTransmit for apps: "); p = ps(p, c->tx_armed ? "armed (tx=1)\n" : "off (tx=0)\n");
+            p = ps(p, "\nTransmit for apps: "); p = ps(p, c->tx_armed ? "armed (tx=1)\n" : c->tx_boot_off ?
+                   "off (txboot=off)\n" : "off (tx=0)\n");   /* API 35 */
             p = ps(p, "Module region (t2exec): "); p = ps(p, c->mod_t2exec ? "on\n" : "off\n");
             p = ps(p, "Extended receive (rxwide): "); p = pu(p, c->rx_wide); *p++ = '\n';
 #ifdef ICOM_FW_JAPAN

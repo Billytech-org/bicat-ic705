@@ -32,12 +32,14 @@
  *   the same CODE again within again_s seconds: DT_E_REPEAT (an accidental double send)
  * The PIN is compared in constant time (secret.h) and never stored here beyond the entry buffer, which dt_key wipes
  * when the entry ends. dt_show gives the entry with the PIN digits as '*'.
- * Settings (DTMF.CFG, tools/cfgschema.py): the DT_CK table - key, default, min, max; the first line of a key counts. */
+ * Settings (DTMF.CFG, tools/cfgschema.py): the DT_CK table - key, default, min, max - and the DT_CS text keys (v1.1:
+ * the MQTT broker host:port and user name); the first line of a key counts. */
 #ifndef DTMF_H
 #define DTMF_H
 #include <stdint.h>
 #include "secret.h"
 #include "httpmsg.h"
+#include "mqtt311.h"
 
 #if defined(__arm__)
 #define DT_FN static __attribute__((target("thumb"), noinline, unused))   /* cold code: Thumb-2 (smaller)               */
@@ -113,18 +115,28 @@ static __attribute__((unused)) int dt_feed(struct dt_det *d, const int16_t *s, i
 /* ---------------------------------------------------------------- the command rules */
 enum { DT_NONE = 0, DT_START, DT_DIGIT, DT_CMD, DT_E_FORMAT, DT_E_PIN, DT_E_LOCKED, DT_E_LOCKOUT, DT_E_REPEAT, DT_E_GAP,
        DT_E_NOPIN };
-struct dt_cfg { uint8_t tries, lockmin, gap_s, again_s, tmo_s; };
+struct dt_cfg { uint8_t tries, lockmin, gap_s, again_s, tmo_s, ka_s; };
 /* DTMF.CFG keys: name, default, min, max (tools/cfgschema.py DTMF.CFG; tests/cfgschema/test_schema.py reads this) */
 struct dt_ck { const char *key; uint8_t def, min, max; };
-static const struct dt_ck DT_CK[5] = {
+#define DT_NCK 6
+static const struct dt_ck DT_CK[DT_NCK] = {
     { "tries", 3, 1, 9 },              /* wrong PINs in a row before the lock                                        */
     { "lockmin", 10, 1, 60 },          /* lock, minutes                                                              */
     { "gap", 3, 1, 9 },                /* seconds at most between two keys of an entry                               */
     { "again", 5, 0, 60 },             /* the same code again within this many seconds is refused (0 = never)        */
     { "tmo", 5, 1, 30 },               /* HTTP timeout, seconds                                                      */
+    { "mqttka", 60, 10, 255 },         /* v1.1: MQTT keep alive in CONNECT, seconds                                   */
+};
+/* DTMF.CFG text keys (v1.1): name, the most characters kept (a longer value is dropped, not cut) */
+struct dt_cs { const char *key; uint8_t max; };
+#define DT_NCS 2
+static const struct dt_cs DT_CS[DT_NCS] = {
+    { "mqtt", 39 },                    /* the broker, host:port (port 1883 when left out); empty = no MQTT            */
+    { "mqttuser", 23 },                /* MQTT user name; the password is line 2 of DTMF.KEY                          */
 };
 struct dt_rules {
     struct dt_cfg c;
+    char mq_host[40], mq_user[24];     /* DT_CS values                                                                */
     char buf[16]; uint8_t n, on, fails, locked, has_last;
     uint32_t t_last, lock_until, t_code;
     char last_code[8];
@@ -144,13 +156,33 @@ DT_FN int dt_cfg_val(const char *b, const char *k)
     }
     return -1;
 }
+/* the text value of key k (first line that has it, trailing blanks dropped) into out; 1, or 0 (missing or too long) */
+DT_FN int dt_cfg_str(const char *b, const char *k, char *out, int max)
+{
+    out[0] = 0;
+    for (const char *l = b; l && *l; ) {
+        int i = 0; while (k[i] && l[i] == k[i]) i++;
+        if (!k[i] && l[i] == '=') {
+            const char *p = l + i + 1; int n = 0; while (p[n] && p[n] != '\r' && p[n] != '\n') n++;
+            while (n && (p[n - 1] == ' ' || p[n - 1] == '\t')) n--;
+            if (n > max - 1) return 0;
+            for (int j = 0; j < n; j++) out[j] = p[j];
+            out[n] = 0; return n > 0;
+        }
+        while (*l && *l != '\n') l++;
+        if (*l) l++;
+    }
+    return 0;
+}
 DT_FN void dt_rules_init(struct dt_rules *r, const char *cfg)
 {
-    uint8_t *f[5] = { &r->c.tries, &r->c.lockmin, &r->c.gap_s, &r->c.again_s, &r->c.tmo_s };
-    for (int i = 0; i < 5; i++) {
+    uint8_t *f[DT_NCK] = { &r->c.tries, &r->c.lockmin, &r->c.gap_s, &r->c.again_s, &r->c.tmo_s, &r->c.ka_s };
+    for (int i = 0; i < DT_NCK; i++) {
         int v = cfg ? dt_cfg_val(cfg, DT_CK[i].key) : -1;
         *f[i] = v >= DT_CK[i].min && v <= DT_CK[i].max ? (uint8_t)v : DT_CK[i].def;
     }
+    char *t[DT_NCS] = { r->mq_host, r->mq_user };
+    for (int i = 0; i < DT_NCS; i++) if (!cfg || !dt_cfg_str(cfg, DT_CS[i].key, t[i], DT_CS[i].max + 1)) t[i][0] = 0;
     sc_wipe(r->buf, sizeof r->buf); r->n = r->on = r->fails = r->locked = r->has_last = 0;
     r->t_last = r->lock_until = r->t_code = 0; r->last_code[0] = 0;
 }
@@ -203,6 +235,20 @@ DT_FN void dt_show(const struct dt_rules *r, char *out, int max)
     for (int i = 0; r->on && i < r->n && i < 15 && o < max - 1; i++) out[o++] = i < 4 ? '*' : r->buf[i];
     out[o] = 0;
 }
+/* "host:port" or "host" (port 1883) -> 0, or -1 */
+DT_FN int dt_hostport(const char *s, char *host, int hmax, uint16_t *port)
+{
+    int h = 0;
+    for (; *s && *s != ':'; s++) {
+        char c = *s; if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-')) return -1;
+        if (h >= hmax - 1) return -1;
+        host[h++] = c;
+    }
+    host[h] = 0; if (!h) return -1;
+    uint32_t p = 1883;
+    if (*s == ':') { s++; p = 0; int d = 0; while (*s >= '0' && *s <= '9') { p = p * 10u + (uint32_t)(*s++ - '0'); if (++d > 5) return -1; } if (!d || *s || p < 1 || p > 65535) return -1; }
+    *port = (uint16_t)p; return 0;
+}
 /* hour (0-23) inside h1..h2 (both included; h1 > h2 wraps past midnight; h1 = 255: any hour) */
 static __attribute__((unused)) int dt_hours_ok(int h1, int h2, int hour)
 {
@@ -213,15 +259,20 @@ static __attribute__((unused)) int dt_hours_ok(int h1, int h2, int hour)
 /* ---------------------------------------------------------------- the action table (DTMF.TXT, one line per code)
  *   code=21 name=Porch light on http=POST http://203.0.113.20:8123/api/webhook/porch_on
  *   code=30 name=Status http=POST http://192.0.2.5:1880/x body={"state":"on"} hours=7-23
- * Keys in any order after code=; a value runs to the next " name=" / " http=" / " body=" / " hours=" or the line's
- * end. http= is "POST url", "GET url" or a url alone (POST). Only http:// (no TLS). Lines that do not start with
- * code= (comments, blank lines) are not actions. */
+ *   code=20 name=Porch light off mqtt=home/porch/set OFF retain=1                  (v1.1: MQTT 3.1.1, QoS 0)
+ * Keys in any order after code=; a value runs to the next " name=" / " http=" / " body=" / " hours=" / " mqtt=" /
+ * " retain=" or the line's end. http= is "POST url", "GET url" or a url alone (POST). Only http:// (no TLS).
+ * mqtt= is "TOPIC PAYLOAD" (the topic up to the first blank, no + or #; the payload may be empty) to the broker of
+ * DTMF.CFG mqtt=; retain=1 asks the broker to keep it. Exactly one of http= and mqtt=; body= only with http=.
+ * Lines that do not start with code= (comments, blank lines) are not actions. */
 #define DT_E_HTTPS (-2)
-struct dt_act { char code[7], name[24]; uint8_t post, h1, h2; char url[96], body[64]; };
+#define DT_E_TOPIC (-3)
+#define DT_MQTT 2                      /* dt_act.post: 0 GET, 1 POST, 2 MQTT (url = topic, body = payload)            */
+struct dt_act { char code[7], name[24]; uint8_t post, h1, h2, retain; char url[96], body[64]; };
 DT_FN int dt__isk(const char *p, const char **val)
 {
-    static const char *const K[4] = { "name=", "http=", "body=", "hours=" };
-    for (int k = 0; k < 4; k++) { int i = 0; while (K[k][i] && p[i] == K[k][i]) i++; if (!K[k][i]) { *val = p + i; return k; } }
+    static const char *const K[6] = { "name=", "http=", "body=", "hours=", "mqtt=", "retain=" };
+    for (int k = 0; k < 6; k++) { int i = 0; while (K[k][i] && p[i] == K[k][i]) i++; if (!K[k][i]) { *val = p + i; return k; } }
     return -1;
 }
 DT_FN int dt_parse_act(const char *l, struct dt_act *a)
@@ -234,8 +285,8 @@ DT_FN int dt_parse_act(const char *l, struct dt_act *a)
     while (*l >= '0' && *l <= '9') { if (n >= 6) return -1; a->code[n++] = *l++; }
     a->code[n] = 0;
     if (!n || (*l && *l != ' ' && *l != '\r' && *l != '\n')) return -1;
-    a->name[0] = a->url[0] = a->body[0] = 0; a->post = 1; a->h1 = a->h2 = 255;
-    char http[110]; http[0] = 0; int got_http = 0;
+    a->name[0] = a->url[0] = a->body[0] = 0; a->post = 1; a->h1 = a->h2 = 255; a->retain = 0;
+    char http[110]; http[0] = 0; int got_http = 0, got_mq = 0, got_body = 0;
     while (*l == ' ') l++;
     while (*l && *l != '\r' && *l != '\n') {
         const char *v; int k = dt__isk(l, &v);
@@ -244,7 +295,18 @@ DT_FN int dt_parse_act(const char *l, struct dt_act *a)
         while (*e && *e != '\r' && *e != '\n' && !(*e == ' ' && dt__isk(e + 1, &w) >= 0)) e++;
         const char *z = e; while (z > v && (z[-1] == ' ' || z[-1] == '\t')) z--;
         char *dst = k == 0 ? a->name : k == 1 ? http : k == 2 ? a->body : 0; int cap = k == 0 ? 24 : k == 1 ? 110 : 64;
-        if (k == 3) {
+        if (k == 5) {                                              /* retain=0 / 1                                    */
+            if (z != v + 1 || (*v != '0' && *v != '1')) return -1;
+            a->retain = (uint8_t)(*v - '0');
+        } else if (k == 4) {                                       /* mqtt=TOPIC PAYLOAD                              */
+            const char *p = v; int m = 0;
+            while (p < z && *p != ' ') { if (m >= 95) return -1; a->url[m++] = *p++; }
+            a->url[m] = 0;
+            while (p < z && *p == ' ') p++;
+            m = 0; while (p < z) { if (m >= 63) return -1; a->body[m++] = *p++; }
+            a->body[m] = 0; got_mq = 1;
+            if (!mq_topic_ok(a->url)) return DT_E_TOPIC;
+        } else if (k == 3) {
             int h1 = 0, h2 = 0, d1 = 0, d2 = 0; const char *p = v;
             while (p < z && *p >= '0' && *p <= '9' && d1 < 2) { h1 = h1 * 10 + (*p++ - '0'); d1++; }
             if (p >= z || *p != '-') return -1;
@@ -256,10 +318,17 @@ DT_FN int dt_parse_act(const char *l, struct dt_act *a)
             int m = 0; for (const char *p = v; p < z; p++) { if (m >= cap - 1) { if (k == 0) break; return -1; } dst[m++] = *p; }
             dst[m] = 0;
             if (k == 1) got_http = 1;
+            if (k == 2) got_body = 1;
         }
         l = e; while (*l == ' ') l++;
     }
-    if (!got_http) return -1;
+    if (got_mq) {
+        if (got_http || got_body) return -1;                       /* one way per code; the payload is in mqtt=      */
+        a->post = DT_MQTT;
+        if (!a->name[0]) for (int i = 0; i <= n; i++) a->name[i] = a->code[i];
+        return 0;
+    }
+    if (!got_http || a->retain) return -1;
     const char *u = http;
     if (u[0] == 'P' && u[1] == 'O' && u[2] == 'S' && u[3] == 'T' && u[4] == ' ') { a->post = 1; u += 5; }
     else if (u[0] == 'G' && u[1] == 'E' && u[2] == 'T' && u[3] == ' ') { a->post = 0; u += 4; }

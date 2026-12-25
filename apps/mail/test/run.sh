@@ -3,6 +3,9 @@
 #   the shared modules (apps/common/test t_md5, t_lzhuf, t_ax25, t_mailstore, t_b2f; with ASan + UBSan), MAIL's frame
 #   frame classifier (t_mailrx), the generated N0 test channel decoded back (pktwav), and Winlink sessions of test/host_wl against test/fake_cms.py on
 #   127.0.0.1 (never a real server). LHASA=/path/to/lhasa adds the black-box -lh1- check of the compressor.
+#   v2 (1.1): t_pms (the answering mailbox against a simulated peer) and t_txguard (apps/common/txguard.h against a
+#   model of B-ICAT's transmit path). FX.25 and IL2P (t_fec: the specifications' vectors, a published FX.25
+#   codeblock, AFSK end to end through BEAST's receiver with MAIL's hook).
 #   sh apps/mail/test/run.sh            exit 1 on any failure
 set -e
 cd "$(dirname "$0")"
@@ -16,13 +19,20 @@ gcc $CF -I../../common -o $B/t_mailrx t_mailrx.c
 gcc -O2 -Wall -o $B/lzh_tool lzh_tool.c
 gcc -O2 -Wall -Wno-unused-function -Wno-misleading-indentation -I../../common -o $B/pktwav pktwav.c -lm
 gcc $CF -I../../common -o $B/host_wl host_wl.c
+gcc $CF -I../../common -o $B/t_pms t_pms.c
+gcc $CF -o $B/t_txguard $C/t_txguard.c
+gcc -O2 -Wall -Wno-unused-function -Wno-misleading-indentation -I../../common -o $B/t_fec t_fec.c -lm   # FX.25 / IL2P (gap G8)
 $B/t_md5 || fail=1
 TMPD=$B $B/t_lzhuf || fail=1
 $B/t_ax25 | tail -6 || fail=1
 mkdir -p $B/card && $B/t_mailstore $B/card || fail=1
 $B/t_b2f || fail=1
 $B/t_mailrx || fail=1
-$B/pktwav $B/mail_n0test.wav || fail=1             # the generated channel, decoded back by BEAST's receiver
+$B/pktwav $B/mail_n0test.wav || fail=1
+rm -rf $B/pms && mkdir -p $B/pms
+$B/t_pms $B/pms > $B/t_pms.out 2>&1 || { fail=1; cat $B/t_pms.out; }; tail -1 $B/t_pms.out
+$B/t_txguard || fail=1             # the generated channel, decoded back by BEAST's receiver
+$B/t_fec || fail=1                                  # FX.25 / IL2P: spec vectors, round trips, AFSK end to end
 
 # ---- Winlink over telnet against the fake CMS (127.0.0.1)
 PORT=${FAKE_CMS_PORT:-18772}

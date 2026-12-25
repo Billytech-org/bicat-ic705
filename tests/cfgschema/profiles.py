@@ -7,7 +7,8 @@ import re
 TEST = {
     'version': 1, 'release': 'TEST', 'date': '2026-12-21', 'firmware': 'E140',
     'apps': ['launch', 'franken', 'beast', 'ft8', 'ft4', 'q65', 'jt4', 'js8', 'wspr', 'bbit2', 'cwdx', 'nixie', 'sstv',
-             'freedv', 'scope3d', 'dtmf'],
+             'freedv', 'scope3d', 'dtmf', 'hotspot', 'sat', 'fox', 'scout', 'morse', 'contest', 'dxclus',
+             'billyspot', 'wx', 'swlist'],
     'files': {
         'BICAT.CFG': {'mycall': 'N0TEST', 'locator': 'EM73AB', 'tx': '1', 'txmax': '90', 'txgain': '80',
                       'run': 'FT8.APP', 't2exec': '1', 'hfview': '1', 'sysmon': '60', 'region': 'us'},
@@ -32,6 +33,22 @@ TEST = {
         'SSTV.CFG': {'mode': 'Scottie S1', 'save': 'both'},
         'FREEDV.CFG': {'mode': '700D'},
         'DTMF.CFG': {'tries': '5', 'lockmin': '30', 'again': '0'},
+        'HOTSPOT.CFG': {'host': 'm17.example.net', 'port': '17001', 'module': 'C', 'listen': '1', 'jitter': '600', 'mute': '1'},
+        # BillySpot (work/billyspot): a bridge profile with every limit changed from its default (example.net hosts only)
+        'BILLYSPT.CFG': {'dmrid': '9990001', 'essid': '01', 'nxdnid': '4242', 'mode': 'P25', 'dmr_net': 'TGIF', 'dmr_host': 'dmr.example.net',
+                         'dmr_tg': '3100', 'dmr_ts2': '91 3100', 'p25_host': 'p25.example.net', 'p25_tg': '10200', 'p25_nac': '293',
+                         'rfside': '1', 'rftx_on': '1', 'rfmhz': '446.55000', 'pwrcap': '5', 'satguard': '1', 'noband': '430.0-431.0',
+                         'cwid': '15', 'cwidwpm': '25', 'attend': '1', 'presmin': '30', 'tot': '120', 'callsph': '30', 'netrun': '5'},
+        'BILLYSPT.KEY': {'tgif': 'test-password'},
+        'SWLIST.CFG': {'utcoff': '-300', 'am': '0'},
+        # WX (work/bfgap): on, a test server, a locator, imperial units
+        'WX.CFG': {'on': '1', 'url': 'http://wx.example.org:8080/v1/forecast', 'pos': 'EM73', 'temp': 'f', 'wind': 'mph', 'rain': 'in', 'press': 'inhg', 'sol': 'swpc', 'solurl': 'ftp://ftp.example.org:2121/pub/latest/wwv.txt'},
+        'SAT.CFG': {'minel': '10', 'utcoff': '-300', 'alt': '190'},
+        'FOX.CFG': {'hold': '8', 'log': '0'},
+        'SCOUT.CFG': {'dwell': '45', 'rounds': '3'},
+        'MORSE.CFG': {'wpm': '25', 'eff': '12', 'lesson': '7'},
+        'CONTEST.CFG': {'contest': 'WFD', 'exch': '2O AL', 'power': '5', 'dupe': 'b', 'cat_power': 'QRP', 'operators': 'N0TEST N0OP'},
+        'DXCLUS.CFG': {'host': 'dxc.example.org', 'port': '7373', 'cmd': 'sh/dx 20', 'band': '20m', 'tune': '0'},
     },
 }
 J140 = dict(TEST, firmware='J140')
@@ -54,6 +71,16 @@ def longest(k):
     if t == 'freqlist': return ('144.390,' * 8)[:n].rstrip(',.')
     if t == 'hostport': return 'a' * (n - 6) + ':14580'
     if k['key'] == 'utcoff': return '-11.75'                # NIXIE.CFG: hours ahead of UTC (its pattern), 6 characters
+    # BillySpot (BILLYSPT.CFG): the longest values of its patterned text keys
+    if k['key'] == 'dmr_key': return 'w' * n
+    if k['key'] in ('dmr_ts1', 'dmr_ts2'): return ('9999 ' * n)[:n].rstrip(' ')
+    if k['key'] == 'rfmhz': return '446.550000'
+    if k['key'] == 'noband': return '430.0000-431.0000 432.0000-433.0000'
+    if k['key'] == 'allow': return ('99999999 ' * 5).rstrip(' ')
+    # WX (WX.CFG): the longest values of its patterned text keys
+    if k['key'] == 'url' and k['default'].startswith('http://api.open-meteo'): return ('http://wx.example.org:65535/' + 'v' * n)[:n]
+    if k['key'] == 'solurl': return ('ftp://ftp.example.org:2121/' + 'w' * n)[:n]
+    if k['key'] == 'pos' and k['maxlen'] == 23: return '-33.865143,-151.209900'[:n] if n < 22 else '-33.8651434,-151.209900'[:n]
     return 'W' * n                                          # call, text
 
 

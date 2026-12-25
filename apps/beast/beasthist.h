@@ -78,7 +78,11 @@ static int hist_scan(int mode, int tx, int ty, struct hrec *hit)
             if (mode) { int d = (sx - tx) * (sx - tx) + (sy - ty) * (sy - ty); if (d < bd) { bd = d; *hit = *r; found = 1; } continue; }
             int zn = MP.z >= 13 ? 24 : 16, lx = 6;
             if (sym_draw(r->symtab, r->sym, sx, sy, zn)) lx = zn / 2 + 2; else gfx_fill(&S, sx - 2, sy - 2, 5, 5, C_DIM);
+#ifdef BEAST_UI
+            if (MP.z >= 9 && sx + lx + 8 * 9 < W) ui_map_label(sx + lx, sy, r->call, C_DIM);
+#else
             if (MP.z >= 9 && sx + lx + 8 * 9 < W) gfx_text(&S, sx + lx, sy - 8, r->call, GFX_FONT_S, C_DIM);
+#endif
         }
         audio_pump();
     }

@@ -18,6 +18,12 @@
 #include "bicat.h"
 #include "gfx.h"
 #include "gfx_shared.h"                                           /* B-ICAT's gfx (API 26): not linked into BEAST */
+#ifdef BEAST_UI                                                    /* the restyle (beastui.h): every text through the pack's fonts */
+static int ui_gtext(struct gfx_surf *s, int x, int y, const char *t, int font, gfx_px c); static int ui_gtext_w(const char *t, int font);
+#define gfx_text(s, x, y, t, f, c) ui_gtext(s, x, y, t, f, c)
+#define gfx_text_w(t, f) ui_gtext_w(t, f)
+static int ui_theme, ui_fsize = 1;                                 /* theme= 0 dark 1 day 2 night 3 auto; fontsize= 0 classic 1 normal 2 large */
+#endif
 #define BM_NSLICE 9
 #include "afsk1200.h"
 #include "aprs_parse.h"
@@ -29,10 +35,17 @@
 #define W 480
 #define H BICAT_SCREEN_H                                           /* 252: Icom's whole status bar stays visible (API 28) */
 #define SCR_Y BICAT_SCREEN_Y
+#ifdef BEAST_UI                                                    /* restyle grid: 20 status, 22 px rows, 34 px buttons, 36 px tabs */
+#define TAB_Y 216
+#define ROW_H 22
+#define ROWS 8
+#define LIST_Y 20
+#else
 #define TAB_Y 220
 #define ROW_H 16
 #define ROWS 12
 #define LIST_Y 19
+#endif
 
 /* ---------------------------------------------------------------- data (in the app heap) */
 #define NST 56                                                      /* 128 -> 104 (2026-12-02: map buffers to the heap) -> 72 (2026-12-03: older stations live in the station file on the card, scratch to the heap) -> 56 (2026-12-20: window buffers + APRS-IS to the heap) */
@@ -246,6 +259,10 @@ static void cfg_load(void)
     if (bc_kv(b, n, "symbols", v, 8)) { int k = atoi_(v); if (k >= 0 && k <= 2) sym_set = k; }
     if (bc_kv(b, n, "trail", v, 8)) { int h = atoi_(v); if (h == 1 || h == 3 || h == 6 || h == 12 || h == 24 || h == 120) trail_h = h; }
     cfg_load2(b, n);                                                /* page-2 keys (after the key table) */
+#ifdef BEAST_UI
+    if (bc_kv(b, n, "theme", v, 8)) { int k = atoi_(v); if (k >= 0 && k <= 3) ui_theme = k; }
+    if (bc_kv(b, n, "fontsize", v, 8)) { int k = atoi_(v); if (k >= 0 && k <= 2) ui_fsize = k; }
+#endif
 }
 /* SETTINGS screen: one row per key; editing uses the composer; saving keeps the file's other lines */
 #define NSK 38                                                     /* pages of 11: 0-10, 11-21, 22-32, 33-37 */
@@ -697,6 +714,27 @@ static void on_frame_(void *u, const uint8_t *f, int n, int slicer, int fixed)
 #define C_GRN  GFX_ARGB(0xff, 0x40, 0xe0, 0x60)
 #define C_RED  GFX_ARGB(0xff, 0xff, 0x50, 0x50)
 #define C_SEL  GFX_ARGB(0xff, 0x2a, 0x4a, 0x7a)
+#ifdef BEAST_UI
+#undef C_BG
+#undef C_BAR
+#undef C_KEY
+#undef C_TXT
+#undef C_DIM
+#undef C_ACC
+#undef C_GRN
+#undef C_RED
+#undef C_SEL
+#define C_BG TH[T_BG]
+#define C_BAR TH[T_SURF]
+#define C_KEY TH[T_KEY]
+#define C_TXT TH[T_TXT]
+#define C_DIM TH[T_DIM]
+#define C_ACC TH[T_ACC]
+#define C_GRN TH[T_GRN]
+#define C_RED TH[T_RED]
+#define C_SEL TH[T_SEL]
+#include "beastui.h"
+#endif
 static const char *const TABS[] = { "MAP", "NAV", "HEARD", "STATIONS", "MSG", "BEACON", "EXIT" };
 static const int TABID[] = { 4, 5, 0, 1, 2, 3, -1 };  /* tab ids: 0 heard 1 stations 2 msg 3 beacon 4 map 5 nav */
 #define NTAB 7
@@ -704,7 +742,7 @@ static const int TABID[] = { 4, 5, 0, 1, 2, 3, -1 };  /* tab ids: 0 heard 1 stat
 static int norder;                                                 /* order: D->order_ */
 static int btn_at(int x, int y, int n);
 static char conv[10];                                             /* conversation view: the other station        */
-
+#ifndef BEAST_UI
 static void title(void)
 {
     char t[96], *p = t;
@@ -728,6 +766,7 @@ static void button(int i, int n, const char *t, gfx_px c)          /* button i o
     int w = W / n, x = i * w, y = LIST_Y + 2 + (ROWS - 1) * ROW_H - 2;
     gfx_fill(&S, x + 2, y, w - 4, ROW_H + 2, C_KEY); int tw = gfx_text_w(t, GFX_FONT_S); gfx_text(&S, x + (w - tw) / 2, y + 1, t, GFX_FONT_S, c);
 }
+#endif
 static int x_far(const struct station *s) { float km; int b; return C.range && s->has_pos && dist_brg(s->lat, s->lon, &km, &b) && km > C.range; }
 static int st_pass(const struct station *s)
 {
@@ -744,6 +783,7 @@ static void row(int r, const char *s, gfx_px c) { gfx_text(&S, 4, LIST_Y + 2 + r
 static const char *mstate(const struct msg *m) { return m->state == 1 ? (m->tries ? "retry" : "queued") : m->state == 2 ? "ACK" : m->state == 3 ? "no ack" : m->state == 4 ? "REJ" : ""; }
 
 static void x_card(const struct station *s, int *r);
+#ifndef BEAST_UI
 static void draw_card(void)
 {
     struct station *s = &D->st[card]; char t[100], *p; int r = 0; uint32_t now = icap_ticks();
@@ -770,6 +810,7 @@ static void draw_card(void)
     button(0, 6, "BACK", C_TXT); button(1, 6, "MESSAGE", C_ACC); button(2, 6, "ON MAP", s->has_pos ? C_ACC : C_DIM); button(3, 6, "NAV TO", s->has_pos ? C_GRN : C_DIM);
     button(4, 6, "LOS", s->has_pos ? C_ACC : C_DIM); button(5, 6, "GPX", s->has_pos ? C_ACC : C_DIM);
 }
+#endif
 static void draw_conv(void)
 {
     char t[100], *p; int r = 0;
@@ -861,7 +902,11 @@ static void cp_touch(int x, int y)
 /* ---------------------------------------------------------------- MAP: packs TOPO.MAP / SAT.MAP / RELIEF.MAP (tools/mkmaps.py),
  * Web-Mercator 256 px tiles, 8-bit palette, PackBits rows; drawn row by row into the screen (no tile buffer) */
 #define MAP_Y LIST_Y
+#ifdef BEAST_UI
+#define MAP_H 160                                                  /* MAP_Y + MAP_H / 2 = 100, as the web tour's toScreen */
+#else
 #define MAP_H (TAB_Y - 2 * ROW_H - 4 - MAP_Y)                     /* the button row stays below the map          */
+#endif
 static const char *const MAPN[5] = { "TOPO", "SAT", "RELIEF", "HEIGHT", "ROADS" };
 #define NLAYER 5
 static struct { int layer, z, follow, fd, open_layer, z0, z1, ok, roads, ver; double cx, cy; } MP = { 0, 10, 1, -1, -1 };   /* palette + zoom table: D->mpal / D->mzt (heap) */
@@ -994,6 +1039,9 @@ static int pk_open(int i)                                          /* MP.fd = pa
     uint8_t h[64]; if (icap_read(MP.fd, h, 64) != 64 || h[0] != 'B' || h[1] != 'M' || (h[4] != 2 && h[4] != 3)) { icap_close(MP.fd); MP.fd = -1; return 0; }
     MP.ver = h[4]; MP.z0 = h[8]; MP.z1 = h[9]; if (MP.z1 - MP.z0 >= 24) MP.z1 = MP.z0 + 23;
     bicat_f_seek(MP.fd, rd32(h + 28)); icap_read(MP.fd, D->mpal, 512);
+#ifdef BEAST_UI
+    for (int k = 0; k < 256; k++) D->mpal[k] = ui_tint(D->mpal[k]);
+#endif
     bicat_f_seek(MP.fd, rd32(h + 32)); icap_read(MP.fd, D->mzt, 20 * (MP.z1 - MP.z0 + 1));
     pk_cur = i; MP.ok = 1; return 1;
 }
@@ -1108,6 +1156,7 @@ static int elev_at(int32_t lat, int32_t lon)                     /* metres, -327
 }
 /* line of sight to station i: terrain profile with earth bulge (k = 4/3), 2 m antennas (mine: BEAST.CFG ant=),
  * the radio path and the 60 % first-Fresnel-zone boundary at 144.39 MHz */
+#ifndef BEAST_UI
 #define NLOS 120
 static void draw_los(int i)
 {
@@ -1154,6 +1203,7 @@ static void draw_los(int i)
     row(9, t, blocked ? C_RED : fres ? C_ACC : C_GRN);
     #undef PY
 }
+#endif
 static void map_latlon(int x, int y, int32_t *la, int32_t *lo)    /* screen point on the MAP -> micro-degrees */
 {
     double n = 256.0 * (double)(1u << MP.z), gx = MP.cx + (x - W / 2), gy = MP.cy + (y - (MAP_Y + MAP_H / 2));
@@ -1227,7 +1277,11 @@ static int rpt_file(const char *name, int mode, int tx, int ty, char *line, int 
                 while (k < 8 && f[0][k] != ',' && (d < 0 || k - d <= 3)) { if (f[0][k] == '.') d = k; t[k] = f[0][k]; k++; }
                 int kf = k; if (MP.z >= 13) { t[k++] = ' '; for (int q = 0; q < 7 && f[3][q] && f[3][q] != ','; q++) t[k++] = f[3][q]; }
                 t[k] = 0; if (x + 8 + gfx_text_w(t, GFX_FONT_S) > W) t[kf] = 0;   /* no room at the right edge: frequency only */
+#ifdef BEAST_UI
+                ui_map_label(x + 7, y, t, c); }
+#else
                 int w = gfx_text_w(t, GFX_FONT_S); gfx_fill(&S, x + 6, y - 8, w + 2, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, x + 7, y - 8, t, GFX_FONT_S, c); }
+#endif
         }
         keep = n - a; if (keep > 200) keep = 0; for (int i = 0; i < keep; i++) b[i] = b[a + i];
     }
@@ -1271,7 +1325,13 @@ static int sym_blit(int t, int code, int x, int y, int n)
     bicat_f_seek(sym_fd, off + (n == 16 ? 0u : 512u)); if (icap_read(sym_fd, px, (uint32_t)(2 * n * n)) != 2 * n * n) return 0;
     x -= n / 2; y -= n / 2;
     for (int r = 0; r < n; r++) { int yy = y + r; if (yy < MAP_Y || yy >= MAP_Y + MAP_H) continue;
-        gfx_px *d = S.px + yy * S.stride; for (int k = 0; k < n; k++) { int xx = x + k; if (px[r * n + k] && xx >= 0 && xx < W) d[xx] = px[r * n + k]; } }
+        gfx_px *d = S.px + yy * S.stride; for (int k = 0; k < n; k++) { int xx = x + k; if (px[r * n + k] && xx >= 0 && xx < W) d[xx] =
+#ifdef BEAST_UI
+            ui_tint(px[r * n + k]);
+#else
+            px[r * n + k];
+#endif
+        } }
     return 1;
 }
 static int sym_draw(char tab, char code, int x, int y, int n)    /* 1: drawn */
@@ -1293,6 +1353,9 @@ static void draw_map(void)
     if (MP.follow == 1 && my_fix) merc(my_lat, my_lon, MP.z, &MP.cx, &MP.cy);
     if (MP.follow == 2) map_fit_all();
     if (MP.cx == 0 && MP.cy == 0) map_center_default();
+#ifdef BEAST_UI
+    if (ui_repal) { if (MP.fd >= 0) icap_close(MP.fd); MP.fd = -1; pk_cur = -1; ui_repal = 0; }
+#endif
     if (clip_on) gfx_fill(&S, clx0, cly0, clx1 - clx0 + 1, cly1 - cly0 + 1, GFX_ARGB(0xff, 0x20, 0x24, 0x2c));
     else gfx_fill(&S, 0, MAP_Y, W, MAP_H, GFX_ARGB(0xff, 0x20, 0x24, 0x2c));
     if (have) {
@@ -1336,7 +1399,11 @@ static void draw_map(void)
         if (now - s->last > 1800000) c = C_DIM;
         int lx = 6, zn = MP.z >= 13 ? 24 : 16;                       /* label right of the marker or the symbol */
         if (sym_draw(s->symtab, s->sym[0], sx, sy, zn)) lx = zn / 2 + 2; else { gfx_fill(&S, sx - 3, sy - 3, 7, 7, GFX_ARGB(0xff, 0, 0, 0)); gfx_fill(&S, sx - 2, sy - 2, 5, 5, c); }
+#ifdef BEAST_UI
+        if (MP.z >= 9 && sx + lx + 8 * 9 < W) ui_map_label(sx + lx, sy, s->call, now - s->last > 1800000 ? C_DIM : C_TXT);
+#else
         if (MP.z >= 9 && sx + lx + 8 * 9 < W) { int w = gfx_text_w(s->call, GFX_FONT_S); gfx_fill(&S, sx + lx - 1, sy - 8, w + 2, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, sx + lx, sy - 8, s->call, GFX_FONT_S, C_TXT); }
+#endif
     }
     hist_scan(0, 0, 0, 0);                                       /* stations from the card's history in the SHOW window */
     if (sym_fd >= 0) { icap_close(sym_fd); sym_fd = -1; }       /* only while the stations are drawn (4 handles) */
@@ -1344,29 +1411,52 @@ static void draw_map(void)
     rt_map_draw();
     if (NV.on && my_fix && !rt_sim_on() && !rt_road_on()) { double ax, ay, bx, by; merc(my_lat, my_lon, MP.z, &ax, &ay); merc(NV.lat, NV.lon, MP.z, &bx, &by);
         if (ax - bx < 30000 && bx - ax < 30000 && ay - by < 30000 && by - ay < 30000) { gfx_line(&S, map_sx(ax), map_sy(ay), map_sx(bx), map_sy(by), C_GRN); gfx_line(&S, map_sx(ax) + 1, map_sy(ay), map_sx(bx) + 1, map_sy(by), C_GRN); } }
+#ifdef BEAST_UI
+    if (my_fix) { double x, y; merc(my_lat, my_lon, MP.z, &x, &y); ui_me(map_sx(x), map_sy(y)); }
+#else
     if (my_fix) { double x, y; merc(my_lat, my_lon, MP.z, &x, &y); int sx = map_sx(x), sy = map_sy(y);
         gfx_line(&S, sx - 8, sy, sx + 8, sy, C_RED); gfx_line(&S, sx, sy - 8, sx, sy + 8, C_RED); gfx_frame(&S, sx - 4, sy - 4, 9, 9, C_RED); }
+#endif
     if (tap_e != -32768 && icap_ticks() - tap_t < 15000) { char g[40], *q = ps(g, "ground "); q = pi(q, tap_e); q = ps(q, " m  "); q = pi(q, (int32_t)(tap_e * 3.28084f)); ps(q, " ft");
         int w = gfx_text_w(g, GFX_FONT_S); gfx_fill(&S, 0, MAP_Y, w + 8, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, 4, MAP_Y, g, GFX_FONT_S, C_TXT); }
+#ifdef BEAST_UI
+    if (!my_fix) { ui_chip(W / 2 - 50, MAP_Y + MAP_H - 24, "NO GPS LOCK", UF_SMALL, TH[T_ONACC], TH[T_ACC]); }
+#else
     if (!my_fix) { gfx_fill(&S, 0, MAP_Y + MAP_H - 16, 8 * 11 + 8, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, 4, MAP_Y + MAP_H - 16, "no GPS lock", GFX_FONT_S, C_ACC); }
+#endif
     if (vec || rt_road_on()) osm_credit();                         /* ODbL: road data from the card is on the map */
     p = ps(t, MAPN[MP.layer]); p = ps(p, " z"); p = pu(p, (uint32_t)MP.z); if (!have && MP.layer != 4) ps(p, vec ? " roads" : " (none)"); else if (vec && MP.layer != 4) p = ps(p, (MP.roads & 1) ? "+roads" : " roads");
     if (cfg_ms && have) { while (*p) p++; p = ps(p, " "); p = pu(p, map_ms); ps(p, "ms"); }
+#ifdef BEAST_UI
+    { int w = ui_w(t, UF_SMALL) + 30; ui_rrect(W - w - 4, MAP_Y + 3, w, 20, 10, TH[T_HALO]); ui_icon(UI_LAYERS, W - w + 2, MAP_Y + 5, 15, TH[T_TXT], TH[T_ACC], 0);
+      ui_text(W - w + 22, MAP_Y + 3 + (20 - ui_cell(UF_SMALL)) / 2, t, UF_SMALL, TH[T_TXT]); }
+    ui_map_chrome();
+#else
     gfx_fill(&S, W - 8 * 16 - 4, MAP_Y, 8 * 16 + 4, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, W - 8 * 16, MAP_Y, t, GFX_FONT_S, C_TXT);
     /* zoom on the map itself as well (always there, also under the guidance strip) */
     for (int k = 0; k < 2; k++) { int zx = 4, zy = MAP_Y + 22 + 34 * k; gfx_fill(&S, zx, zy, 30, 30, GFX_ARGB(0xff, 0x26, 0x34, 0x48)); gfx_frame(&S, zx, zy, 30, 30, C_DIM);
         gfx_text(&S, zx + 9, zy + 3, k ? "-" : "+", GFX_FONT_L, C_TXT); }
+#endif
     button(0, 6, "ZOOM +", C_TXT); button(1, 6, "ZOOM -", C_TXT); button(2, 6, MAPN[MP.layer], C_ACC);
     { static const char *const OV[4] = { "TOWERS", "RD+TWR", "NO OVLY", "ROADS" };     /* MP.roads: bit 0 roads, bit 1 towers hidden */
       button(3, 6, OV[MP.roads & 3], (MP.roads & 3) == 2 ? C_DIM : C_GRN); }
     button(4, 6, MP.follow == 1 ? "FOLLOW ME" : MP.follow == 2 ? "FOLLW ALL" : "FOLLW OFF", MP.follow ? C_GRN : C_DIM);
     p = ps(t, "SHOW "); if (trail_h == 120) ps(p, "5d"); else { p = pu(p, (uint32_t)trail_h); ps(p, "h"); } button(5, 6, t, C_TXT);   /* stations + trails window */
 }
-static char *cfg_extra(char *q) { q = ps(q, "maplayer="); q = pu(q, (uint32_t)MP.layer); q = ps(q, "\r\nroads="); q = pu(q, (uint32_t)MP.roads); q = ps(q, "\r\ntrail="); q = pu(q, (uint32_t)trail_h); q = ps(q, "\r\nsymbols="); q = pu(q, (uint32_t)sym_set); *q++ = '\r'; *q++ = '\n'; *q = 0; return q; }
+static char *cfg_extra(char *q) { q = ps(q, "maplayer="); q = pu(q, (uint32_t)MP.layer); q = ps(q, "\r\nroads="); q = pu(q, (uint32_t)MP.roads); q = ps(q, "\r\ntrail="); q = pu(q, (uint32_t)trail_h); q = ps(q, "\r\nsymbols="); q = pu(q, (uint32_t)sym_set);
+#ifdef BEAST_UI
+    q = ps(q, "\r\ntheme="); q = pu(q, (uint32_t)ui_theme); q = ps(q, "\r\nfontsize="); q = pu(q, (uint32_t)ui_fsize);
+#endif
+    *q++ = '\r'; *q++ = '\n'; *q = 0; return q; }
 static void map_touch(int x, int y)
 {
+#ifdef BEAST_UI
+    int b = btn_at(x, y, 6);
+    if (b >= 0) ;
+#else
     int b = -1, by = LIST_Y + 2 + (ROWS - 1) * ROW_H - 2;
     if (y >= by && y < by + ROW_H + 2) b = x / (W / 6);
+#endif
     else if (x >= 4 && x < 34 && y >= MAP_Y + 22 && y < MAP_Y + 22 + 64) b = y < MAP_Y + 52 ? 0 : 1;   /* + / - on the map */
     if (b == 0) map_zoom(1); else if (b == 1) map_zoom(-1);
     else if (b == 2) { MP.layer = (MP.layer + 1) % NLAYER; cfg_save(); }
@@ -1392,6 +1482,9 @@ _Static_assert(((sizeof(struct db) + 7u) & ~7u) + 4u * RT_EDGES <= 0x18000u - BE
 /* NAV.OVL runs from the stack area's bottom (above RTX's check words); at least 12 KB of stack stay above it */
 _Static_assert(OVL_RUN >= 0x20810000u - BEAST_STACK + 64u && OVL_RUN + OVL_MAX + 12288u <= 0x20810000u, "NAV.OVL's area in the stack area (build.sh)");
 #include "beastovl.h"
+#ifdef BEAST_UI
+#include "beastui_scr.h"
+#endif
 static int rt_sim_on(void) { return RT.active && RT.sim; }
 static int rt_road_on(void) { return RT.active; }
 
@@ -1510,6 +1603,10 @@ static void draw(void)
     if (losv >= 0) { draw_los(losv); audio_pump(); x_draw(); bicat_screen_present(); return; }
     if (card >= 0) { draw_card(); audio_pump(); x_draw(); bicat_screen_present(); return; }
     if (conv[0]) { draw_conv(); audio_pump(); x_draw(); bicat_screen_present(); return; }
+#ifdef BEAST_UI
+    if (ui_body()) ;
+    else
+#endif
     if (tab == 4) draw_map();
     else if (tab == 5) draw_nav();
     else if (tab == 0) {                                            /* HEARD */
@@ -1607,14 +1704,23 @@ static void draw(void)
 
 /* ---------------------------------------------------------------- input */
 static int quit, drag, dgx, dgy; static uint32_t bn_t;     /* bn_t: BEACON NOW pressed at (long press = SMART on / off) */                                   /* drag: a map touch waiting for its release */
+#ifndef BEAST_UI
 static int btn_at(int x, int y, int n) { int by = LIST_Y + 2 + (ROWS - 1) * ROW_H - 2; return (y >= by && y < by + ROW_H + 2) ? x / (W / n) : -1; }
+#endif
 static void touch(int x, int y)
 {
     dirty = 1;
+#ifdef BEAST_UI
+    ui_tx = x; ui_ty = y; ui_tt = icap_ticks(); ui_kick = 1;      /* pressed state: drawn at once */
+    if (!CP.on && y < LIST_Y && x >= W - 64) { ui_theme = (ui_theme + 1) % 4; ui_set_theme(); cfg_save(); return; }   /* the theme chip */
+#endif
     if (CP.on) { cp_touch(x, y); return; }
     if (y >= TAB_Y) { int i = x / TABW; if (i > NTAB - 1) i = NTAB - 1; if (TABID[i] < 0) quit = 1; else { tab = TABID[i]; scroll = 0; card = -1; conv[0] = 0; setv = 0; losv = -1; } return; }
     if (tab == 5 && card < 0 && !conv[0]) { nav_touch(x, y); return; }
     if (tab == 4 && card < 0 && !conv[0] && y >= MAP_Y) { map_touch(x, y); return; }
+#ifdef BEAST_UI
+    if (y < LIST_Y) return;
+#endif
     if (y < LIST_Y) { if (x >= W - 44 && x < W - 22) scroll = scroll > 0 ? scroll - ROWS / 2 : 0; else if (x >= W - 22) scroll += ROWS / 2; if (scroll < 0) scroll = 0; return; }
     int r = (y - LIST_Y - 2) / ROW_H, b;
     if (losv >= 0) { if (btn_at(x, y, 4) == 0) losv = -1; return; }
@@ -1636,6 +1742,9 @@ static void touch(int x, int y)
         if (setv == 2) { if ((b = btn_at(x, y, 2)) == 0) { setv = 1; scroll = 0; } else if (b == 1) maps_scan();
             else if (r >= 1 && r - 1 + scroll < npk) { PK[r - 1 + scroll].on ^= 1; maps_save(); if (MP.fd >= 0) icap_close(MP.fd); MP.fd = -1; pk_cur = -1;
                 if (EV.fd >= 0) icap_close(EV.fd); EV.fd = -1; EV.tried = 0; } return; }
+#ifdef BEAST_UI
+        if (setv) { ui_set_touch(x, y, r); return; }
+#endif
         if (setv) { int kr = r + (setv == 3 ? 11 : setv == 4 ? 22 : setv == 5 ? 33 : 0);
             if ((b = btn_at(x, y, 4)) == 0) setv = 0; else if (b == 1) { setv = 2; scroll = 0; } else if (b == 2) { sym_set = (sym_set + 1) % 3; if (sym_fd >= 0) icap_close(sym_fd); sym_fd = -1; cfg_save(); }
             else if (b == 3) setv = setv == 1 ? 3 : setv == 3 ? 4 : setv == 4 ? 5 : 1;
@@ -1645,7 +1754,11 @@ static void touch(int x, int y)
         else if (b == 5 && mycall[0]) pl_gpx(mycall, gpx_msg, sizeof gpx_msg);
         else if (b == 3) compose(5, 0);
         else if (b == 4) setv = 1;
+#ifdef BEAST_UI
+        else if (y >= LIST_Y + 4 && y < LIST_Y + 40 && x >= 240 && x < 360) { char f[12]; C.fidx++; if (!fq_item(C.fidx, f)) C.fidx = 0; fq_tune(); }
+#else
         else if (r == 9) { char f[12]; C.fidx++; if (!fq_item(C.fidx, f)) C.fidx = 0; fq_tune(); }
+#endif
     }
 }
 
@@ -1671,7 +1784,11 @@ __attribute__((noinline)) static int beast_main(const struct icap_svc *svc)
     { int fd = icap_open("@MYCALL", ICAP_O_READ); if (fd >= 0) { int k = icap_read(fd, mycall_raw, sizeof mycall_raw - 1); icap_close(fd); mycall_raw[k > 0 ? k : 0] = 0;
         for (int i = 0; mycall_raw[i]; i++) if (mycall_raw[i] == '\r' || mycall_raw[i] == '\n' || mycall_raw[i] == ' ') mycall_raw[i] = 0; } }
     bc_call(mycall, sizeof mycall, mycall_raw, -1);                  /* ssid= of BEAST.CFG (cfg_load) may add "-N" */
-    SBC = sb_default(); cfg_load(); maps_load(); fq_tune(); if (cfg_ml >= 0) MP.layer = cfg_ml; if (cfg_rd >= 0) MP.roads = cfg_rd;
+    SBC = sb_default(); cfg_load();
+#ifdef BEAST_UI
+    ui_init();                                                      /* BFONT.PAK into the module region's tail (beastui.h) */
+#endif
+    maps_load(); fq_tune(); if (cfg_ml >= 0) MP.layer = cfg_ml; if (cfg_rd >= 0) MP.roads = cfg_rd;
     is_start();                                                     /* mycall (@MYCALL) and BEAST.CFG are read */
     msgseq = icap_ticks() % 900;                                    /* do not reuse numbers right after a restart   */
     int rate = bicat_audio_set_rate(8000); if (rate <= 0) rate = icap_audio_rate(); if (rate <= 0) rate = 8000;
@@ -1707,12 +1824,19 @@ __attribute__((noinline)) static int beast_main(const struct icap_svc *svc)
                 int y = e.y - SCR_Y;                                   /* on the map: wait for the release (drag = pan) */
                 if (tab == 4 && card < 0 && !conv[0] && !CP.on && y >= MAP_Y && y < MAP_Y + MAP_H) { drag = 1; dgx = e.x; dgy = y; }
                 else if (tab == 3 && !setv && card < 0 && !CP.on && btn_at(e.x, y, 6) == 0) bn_t = icap_ticks() | 1;   /* on release */
+#ifdef BEAST_UI
+                else if ((tab <= 2 || (tab == 3 && setv)) && card < 0 && !conv[0] && !CP.on && losv < 0 && y >= LIST_Y && y < BTN_Y) { drag = 2; dgx = e.x; dgy = y; }   /* a list: drag scrolls */
+#endif
                 else touch(e.x, y); }
             else if (e.type == BICAT_IN_TOUCH_UP && bn_t) {
                 if (icap_ticks() - bn_t >= 800) { C.beacon = C.beacon == 2 ? 0 : 2; beacons = 0; SBS.sent = 0; cfg_save(); }
                 else { tx_now = 1; beacon_now(); tx_now = 0; } bn_t = 0; dirty = 1; }
             else if (e.type == BICAT_IN_TOUCH_UP && drag) {
-                int dx = e.x - dgx, dy = e.y - SCR_Y - dgy; drag = 0;
+                int dx = e.x - dgx, dy = e.y - SCR_Y - dgy;
+#ifdef BEAST_UI
+                if (drag == 2) { drag = 0; if (dy > 12 || dy < -12) { scroll -= dy / (ROW_H / 2) ; if (scroll < 0) scroll = 0; dirty = 1; } else touch(dgx, dgy); continue; }
+#endif
+                drag = 0;
                 if (dx * dx + dy * dy > 100) { MP.cx -= dx; MP.cy -= dy; MP.follow = 0; dirty = 1; } else touch(dgx, dgy); }
         }
         uint32_t before = pumped; audio_pump(); int got = (int)(pumped - before);
@@ -1725,6 +1849,11 @@ __attribute__((noinline)) static int beast_main(const struct icap_svc *svc)
                 if (clx0 <= clx1 && cly0 <= cly1) { clip_on = 1; draw_map(); clip_on = 0; x_draw(); bicat_screen_present(); } }
             pdirty = dr_n = 0; last_draw = now;                   /* packets: only the changed places (no change: nothing) */
         }
+#ifdef BEAST_UI
+        if (ui_kick) { ui_kick = 0; dirty = 1; last_draw = now - 500; }        /* a touch: the pressed button at once */
+        if (ui_tx >= 0 && now - ui_tt >= 350u && now - ui_tt < 900u && !dirty && now - last_draw >= 300) { ui_tx = -1; dirty = 1; last_draw = now - 500; }   /* and released */
+        if (ui_theme == 3 && now - last_draw >= 4000) ui_set_theme();
+#endif
         if ((dirty && now - last_draw >= 500) || (pdirty && now - last_draw >= (tab == 4 ? 3000u : 500u)) || now - last_draw >= 5000) { draw(); dirty = pdirty = dr_n = dr_full = 0; last_draw = now; }   /* full redraws */
         if (!got) icap_sleep_ms(10);
     }

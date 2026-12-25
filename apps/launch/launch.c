@@ -27,8 +27,12 @@ static const struct cat CAT[] = {
     { "WSPR.APP", "WSPR", 'A', "RX+TX" }, { "BBIT.APP", "B-BIT", 'A', "RX+TX" }, { "BBIT2.APP", "B-BIT 2", 'A', "RX+TX" }, { "CWDX.APP", "CWDX", 'A', "RX" },
     { "FRANKEN.APP", "FRANKEN", 'A', "RX+TX" }, { "HELL.APP", "HELL", 'A', "TX" }, { "NAVTEX.APP", "NAVTEX", 'A', "RX" }, { "WEFAX.APP", "WEFAX", 'A', "RX" }, { "FREEDV.APP", "FREEDV", 'A', "RX" }, { "POCSAG.APP", "POCSAG", 'A', "RX" }, { "SSTV.APP", "SSTV", 'A', "TX" },
     { "BEAST.APP", "BEAST", 'A', "RX" }, { "NIXIE.APP", "NIXIE", 'A', "CLOCK" }, { "SCOPE3D.APP", "SCOPE3D", 'A', "RX" },
-    { "DTMF.APP", "DTMF", 'A', "RX" }, { "POTA.APP", "POTA", 'A', "LOG" },          /* 2026-12-24: DTMF automation, POTA log */
+    { "DTMF.APP", "DTMF", 'A', "RX" }, { "POTA.APP", "POTA/SOTA", 'A', "LOG" }, { "CONTEST.APP", "CONTEST", 'A', "LOG" }, { "DXCLUS.APP", "DX CLUS", 'A', "NET" },   /* 2026-12-24: DTMF, POTA; 2026-12-25 (w1log): SOTA, CONTEST, DX cluster */
     { "MAIL.APP", "MAIL", 'A', "RX+TX" },          /* 2026-12-24: packet mailbox + Winlink telnet */
+    { "HOTSPOT.APP", "HOTSPOT", 'A', "NET" },     /* 2026-12-25: M17 reflector listener over Wi-Fi (never RF) */
+    { "BILLYSPT.APP", "BILLYSPOT", 'A', "NET+RF" },   /* 2026-12-25 (work/billyspot): DMR / YSF / P25 / NXDN / M17 hotspot and bridge */
+    { "WX.APP", "WEATHER", 'A', "NET" }, { "SWLIST.APP", "SW LIST", 'A', "RX" },   /* 2026-12-25 (work/bfgap): G56 EiBi broadcast list */          /* 2026-12-25 (work/bfgap): G45 weather over plain HTTP (Open-Meteo) */
+    { "SAT.APP", "SAT", 'A', "RX" }, { "FOX.APP", "FOX", 'A', "RX" }, { "SCOUT.APP", "SCOUT", 'A', "RX" }, { "MORSE.APP", "MORSE", 'A', "TRAIN" },   /* 2026-12-25: wave 1 receive apps */
     { "SYSMON.APP", "SYSMON", 'U', "TOOL" }, { "AUDMON.APP", "AUDMON", 'U', "TOOL" }, { "BACKUP.APP", "BACKUP", 'U', "TOOL" },
     { "CWMF.APP", "CW MF", 'U', "LAB" }, { "CWFIT.APP", "CW FIT", 'U', "LAB" }, { "CWSKIM.APP", "CW SKIM", 'U', "LAB" },
     { "CWBAYES.APP", "CW BAYES", 'U', "LAB" }, { "CWNN.APP", "CW NN", 'U', "LAB" },
@@ -216,6 +220,14 @@ static const struct sk SK[] = {
       "B-ICAT unkeys any app transmission after this many seconds, whatever the app does. 5 to 600." },
     { "txgain", "TX audio level (%)", K_NUM, 3, 1, 100, 0, 0, "100",
       "Level of the app audio sent to the transmitter, 1 to 100 %. Lower it if the ALC meter rises." },
+    { "txboot", "Transmit at power-on", K_OPT, 4, 0, 0, "Keep tx|Off at power-on", "keep|off", "keep",
+      "Off at power-on: no app transmits after switch-on until you SAVE here (arms it until switch-off). Keep: "
+      "Transmit allowed holds from power-on." },
+    { "txpwr", "TX power ceiling (%)", K_NUM, 3, 1, 100, 0, 0, "100",
+      "Apps may not transmit while Icom's RF POWER is above this. B-ICAT never changes RF POWER. 100 = no ceiling." },
+    { "txidle", "Idle operator (min)", K_NUM, 3, 0, 600, 0, 0, "0",
+      "Refuse transmissions an app starts by itself when nobody touched the radio, a key or the PTT for this long. "
+      "0 = off." },
     { 0, "APPS AND MEMORY", K_HEAD, 0, 0, 0, 0, 0, 0, 0 },
     { "run", "Start at power-on", K_APP, 12, 0, 0, 0, 0, "",
       "App started when the radio powers on with this card. None: the radio starts like stock." },
@@ -253,6 +265,9 @@ static const struct sk SK[] = {
       "Experimental: receive 200-225 and 470-510 MHz (Wide + LF: also down to 10 kHz). Receive only." },
     { "dev", "Developer link", K_OPT, 1, 0, 0, "Off|On", 0, "0",
       "Lets a PC write radio memory over CI-V (12 2d). Development only: keep it Off." },
+    { "miclisten", "Mic listen for apps", K_OPT, 1, 0, 0, "Off|On", 0, "0",
+      "Experimental: apps may hear the hand mic while the radio receives (never transmits for it). Not yet checked "
+      "on a real radio: keep it Off." },
 };
 #define NSK (int)(sizeof SK / sizeof SK[0])
 #define CFG_MAX 511                                  /* the runtime reads the first 511 bytes of BICAT.CFG (cfg.c)  */
@@ -300,7 +315,7 @@ static void cfg_get(int n)
  * known keys the file did not have. Over 511 bytes: comment lines are left out. Returns the length or -1. */
 static int cfg_build(int n, int comments)
 {
-    int o = 0; uint8_t done[NSK] = { 0 };
+    int o = 0; uint8_t done[NSK]; for (int i = 0; i < NSK; i++) done[i] = 0;   /* a loop: an initialiser of 40+ bytes is a memset call */
     for (int a = 0; a < n; ) {
         int e = a; while (e < n && cin[e] != '\n') e++;
         int le = e; while (le > a && (cin[le - 1] == '\r' || cin[le - 1] == ' ')) le--;
