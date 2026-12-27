@@ -144,6 +144,21 @@ AL 152.9 MB, MS 97.1 MB, TN 155.7 MB, GA 211.9 MB, SE4 (all four, routed togethe
 `ROUTE.NAV` + `SEARCH.NAV` + `ROADS.MAP` + `VOICE.PAK` (1.9 MB) + `NAVDATA.TXT` in `\IC-705\Apps\`, one pack per
 card. Sizes, limits and delivery: docs/BEAST_NAV_DELIVERY.md.
 
+**2026-12-25: BEAST UI restyle (work/beastui2; design docs/superpowers/specs/2026-12-25-beast-ui-restyle-design.md,
+moves in docs/MEMORY_MOVES.md).** Packer: `image 97164 + bss 1132 = 98296 of 98304 B, 1523 relocs, stack 26672 ...
+NAV.OVL 18852 of 18944 B`: window **98,296 of 98,304 B (8 B free)**; NAV.OVL 5,468 -> 18,852 B (18,884 with the NIGHT partial-redraw fix of 2026-12-26; window unchanged) (the restyle's screens,
+strings and tables joined the route planner and the search; loaded at start), its area 6,144 -> 18,944 B at
+0x208098d0; stack 20,480 -> **26,672 B** (0x208097d0..0x20810000), 7,472 B of it above NAV.OVL = 1.3 x the 5,748 B
+measured 2026-12-21 (`_Static_assert`). Heap: `struct db` 73,520 -> 68,048 B (stations 56 -> 48, HEARD lines 48 -> 40,
+`scratch` into the map buffer union), route edges 1,024 -> 896 (3,584 B); 98,304 = 68,048 + 3,584 + 26,672.
+Card files: **BFONT.PAK 11,687 B, BFONTL.PAK 11,885 B** (fonts + icons, tools/mkui.py; read once at start into the
+module region's tail 0x208ab100..0x208ae000, 12,032 B, behind the 480 x 252 full screen), BFONT.TXT 4,880 B (OFL).
+Measured on the emulator (rel-e3f509e08d.bin, four boots with random RAM seeds 7, 8, 9, 10, one instance; seed 10 = the final build): BEAST starts
+with and without BFONT.PAK; **deepest stack 5,620 B** (place search, route plan, SIM, LOS; 1.33 x below the 7,472 B
+above NAV.OVL; 4,060 B on map / lists, 5,204 B without the pack); a full MAP frame (tiles 25-36 ms of it) **31-46 ms**
+in emulated time, the screen's `mapms=1` read-out. Host bench (test/t_ui.c): the chrome of a frame touches 42,793
+pixels, 35,314 of them partial-alpha; the division-free blend handles the opaque ones.
+
 Card: one folder per region `\IC-705\Apps\MAPS\<ID>\` (v3 estimates per state "Detail": 2.2-3.4 GB maps; US base
 option A ~7 GB). Apps get 4 file handles in all: BEAST keeps one map file open at a time.
 
@@ -1004,3 +1019,31 @@ Card files: `WX.CFG` (~250 B, the wizard's or WX's own writes), `WX.BIC` 1,772 B
 appended), `SWLIST.CFG` (optional, < 60 B), `SWLIST.BIN` (EiBi season B26: 8,848 entries, 424,720 B; made by
 `tools/mkswlist.py`, not committed). The WX PROP map reads NIXIE's NIXWORLD.BIC (10,268 B) when it is on the card.
 WSPR, FRANKEN2 and SCOUT were not touched.
+
+**2026-12-25, JT65 / JT9 (branch work/jtk, gap G4; no runtime change).** Arm GNU Toolchain 13.3.rel1, classic 8 KB
+stack (80 KB window):
+
+| App | before | after | file | what |
+|---|---|---|---|---|
+| JT65.APP 1.0 (new; with the false-decode checks of 2026-12-26) | - | 43,808 + 19,416 = **63,224** of 81,920 (18,696 B left) | 45,656 B | RS(63,12) + soft search (`rs63.h`), receiver (`jt65_rx.h`), JT4's panel / automation code |
+| JT9.APP 1.0 (new) | - | 43,948 + 19,340 = **63,288** of 81,920 (18,632 B left) | 45,580 B | the same source with `-DJT_JT9` |
+| AUTOSET.APP | 25,584 + 7,976 | 25,632 + 7,976 = 33,608 of 98,304 | 26,964 B | JT65 / JT9 in its app list (72-bit slots) |
+| LAUNCH.APP | 26,200 + 17,040 | 26,264 + 17,040 = 43,304 of 98,304 | 28,112 B | JT65 and JT9 tiles |
+
+Decoder heap (248 KB, `t2exec=1`): the receiver's work area 41,028 B at the top (periodogram 4096-point FFT, then the
+sync dumps, then JT65's 63 x 64 tone energies), autoseq's station table 1 KB below it, the capture below that: 3 bits
+per sample (JT65 52 s = 162,505 B, JT9 54 s = 168,755 B; 49 / 43 KB left). 4 bits would need 214,505 / 222,755 B and
+does not fit beside this work area (a real-input FFT would halve it; the measured gain of 4 bits is ~0.1 dB). The
+full-screen view's 112 KB heap is too small for either app: they say "needs t2exec=1 (decoder heap)".
+Card files: `JT65.BIC` 2,114 B, `JT9.BIC` 2,289 B, `JT65.CFG` / `JT9.CFG` (the wizard's or AUTOSET's, < 800 B),
+`JT65DEC.TXT` / `JT9DEC.TXT` (the newest ~2 KB of decodes, rewritten).
+
+**2026-12-25, MAIL 1.2: KISS TNC over TCP (G53) and HF packet (G57)** (branch work/jtk; no runtime change):
+
+| App | before | after | file | what |
+|---|---|---|---|---|
+| MAIL.APP 1.2 | 53,508 + 21,308 = 74,816 of 98,304 | 56,836 + 25,156 = **81,992** of 98,304 (16,312 B left) | 60,440 B | `kiss.h` + `mailkiss.h` (+3.3 KB code); bss +3.8 KB: the TNC state (4 queued frames x 340 B, 2,048 B of KISS bytes waiting for the PC, the KISS decoder 345 B); HF: BillyBEAST's existing 300 Bd settings, a few bytes |
+| MAIL heap | `struct db` 72,836 of 73,728 B | unchanged | | nothing of the TNC in the heap (892 B left there) |
+
+`MAIL.CFG` grows by four keys (`kiss=`, `kissport=`, `kisstx=`, `hf=`, ~40 B; worst case still inside the 511 B read).
+BillyBEAST is unchanged: its HF 300 Bd modem (2026-12-03, d6a3de3) is the one MAIL now uses.

@@ -124,3 +124,17 @@ export function oldName(name: string, have: Set<string>): string | null {
   }
   return null;
 }
+
+// "Write to SD card": the names the browser refuses in the picked folder. Chrome on Windows refuses .CFG (its list of
+// dangerous file types; seen 2026-12-26). Looking a name up without create makes nothing on the card: a refused name
+// is a TypeError, a missing file another error.
+export async function refusedNames(dir: { getFileHandle(n: string): Promise<unknown> }, names: string[]): Promise<string[]> {
+  const bad: string[] = [];
+  for (const n of names) { try { await dir.getFileHandle(n); } catch (e: any) { if (e?.name === 'TypeError') bad.push(n); } }
+  return bad;
+}
+export function refusedText(bad: string[]): string {
+  const more = bad.length > 3 ? ` and ${bad.length - 3} more` : '';
+  return `this browser does not let a web page write ${bad.slice(0, 3).join(', ')}${more} (Chrome and Edge on Windows block .CFG files). `
+    + 'Nothing was written. Use "Download as .zip" and unzip it to the top of the card.';
+}

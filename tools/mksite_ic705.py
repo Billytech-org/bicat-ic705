@@ -69,6 +69,9 @@ APPS = [
     ('q65', 'Q65', 'weak', ['Q65.APP', 'Q65.BIC'], 'q65', False, False),
     ('jt4', 'JT4', 'weak', ['JT4.APP', 'JT4.BIC'], 'jt4', False, False),
     ('pi4', 'PI4', 'weak', ['PI4.APP', 'PI4.BIC'], 'pi4', False, False),
+    # 2026-12-25 (work/jtk, G4): JT65 / JT9 decoder apps (own code); not ticked by default; JT65.CFG / JT9.CFG are the wizard's
+    ('jt65', 'JT65', 'weak', ['JT65.APP', 'JT65.BIC'], 'jt65', False, False),
+    ('jt9', 'JT9', 'weak', ['JT9.APP', 'JT9.BIC'], 'jt9', False, False),
     ('js8', 'JS8', 'weak', ['JS8.APP', 'JS8.BIC'], 'js8', True, False),
     ('scope3d', 'SCOPE3D 3D scope', 'weak', ['SCOPE3D.APP', 'SCOPE3D.BIC'], None, False, False),
     ('bbit2', 'B-BIT 2', 'keyboard', ['BBIT2.APP', 'BBIT2.BIC'], 'bbit', True, False),
@@ -119,7 +122,7 @@ APPS = [
 # (apps/common/app_api.h, app_start.S, app.ld, tools/mkapp_own.py): nothing of the ICAP SDK.
 # Map packs are not on the site (hundreds of MB per region, and the owner's packs show his home area).
 EXTRA_APPS = [
-    ('beast', 'BillyBEAST', 'aprs', ['BEAST.APP', 'NAV.OVL', 'BEAST.BIC', 'BEAST.CFG', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT'],
+    ('beast', 'BillyBEAST', 'aprs', ['BEAST.APP', 'NAV.OVL', 'BFONT.PAK', 'BFONTL.PAK', 'BFONT.TXT', 'BEAST.BIC', 'BEAST.CFG', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT'],
      'beast', False, False),
 ]
 EXTRA_ROLES = {
@@ -129,7 +132,9 @@ EXTRA_ROLES = {
     'BEASTDEV.TXT': 'APRS device names: aprs-deviceid by OH7LZB / aprs.fi, CC BY-SA 2.0',
     'SYMBILLY.PAK': 'map symbols, BillyBEAST set', 'SYMAPRS.PAK': 'map symbols, aprs.fi set by OH7LZB (licences in SYMAPRS.TXT)',
     'SYMAPRS.TXT': 'aprs.fi symbol set: source and licences',
-    'NAV.OVL': 'BillyBEAST-NAV route planner and place search, loaded by BEAST.APP when you plan a route or search',
+    'NAV.OVL': 'BillyBEAST-NAV route planner, place search and the screen layout, loaded by BEAST.APP at start',
+    'BFONT.PAK': 'screen fonts and icons (Atkinson Hyperlegible, SIL OFL 1.1)', 'BFONTL.PAK': 'large text fonts (fontsize=2)',
+    'BFONT.TXT': 'the fonts\' licence (SIL Open Font License 1.1) and copyright',
 }
 LICENCE = {'beast': 'MIT'}
 CREDITS = {'wx': [['Weather data by Open-Meteo.com, CC BY 4.0 (free API for non-commercial use; WX.CFG url= for a paid plan)', 'https://open-meteo.com/'],
@@ -138,9 +143,11 @@ CREDITS = {'wx': [['Weather data by Open-Meteo.com, CC BY 4.0 (free API for non-
            'swlist': [['Broadcast schedule: EiBi (Eike Bierwirth), free to download, use, copy and distribute', 'http://www.eibispace.de/']],
            'beast': [
     ['aprs.fi APRS symbol set by Heikki Hannikainen OH7LZB (SYMAPRS.PAK; sources and terms in SYMAPRS.TXT)', 'https://github.com/hessu/aprs-symbols'],
-    ['APRS device identification list by OH7LZB / aprs.fi, CC BY-SA 2.0 (BEASTDEV.TXT)', 'https://github.com/aprsorg/aprs-deviceid']]}
+    ['APRS device identification list by OH7LZB / aprs.fi, CC BY-SA 2.0 (BEASTDEV.TXT)', 'https://github.com/aprsorg/aprs-deviceid'],
+    ['Atkinson Hyperlegible by the Braille Institute of America, SIL Open Font License 1.1 (BFONT.PAK, BFONTL.PAK; licence in BFONT.TXT)', 'https://github.com/googlefonts/atkinson-hyperlegible']]}
 # apps that need BICAT.CFG t2exec=1 (module region) for the part named; the page warns when one is ticked and t2exec is off
-NEEDS_T2 = {'franken': 'voice (VOXIMBE.MOD)', 'scope3d': 'its decoder heap: without it SCOPE3D only says "needs t2exec=1"', 'beast': 'its full screen: without it BillyBEAST does not open',
+NEEDS_T2 = {'jt65': 'its decoder heap: without it JT65 only says "needs t2exec=1"', 'jt9': 'its decoder heap: without it JT9 only says "needs t2exec=1"',
+            'franken': 'voice (VOXIMBE.MOD)', 'scope3d': 'its decoder heap: without it SCOPE3D only says "needs t2exec=1"', 'beast': 'its full screen: without it BillyBEAST does not open',
             'pota': 'its full screen: without it POTA does not open',
             'contest': 'its full screen: without it CONTEST does not open', 'dxclus': 'its full screen: without it DXCLUS does not open',
             'wx': 'its full screen: without it WX does not open', 'swlist': 'its full screen: without it SWLIST does not open',
@@ -169,7 +176,7 @@ def build_beast(work):
                        env=dict({k: v for k, v in os.environ.items() if k != 'ICAP_SDK'}, ARM_TC=TC, APRSFI=APRSFI))
     if r.returncode: sys.exit('BillyBEAST build failed:\n' + (r.stdout + r.stderr)[-1500:])
     b = os.path.join(src, 'apps', 'beast')
-    out = {f: open(os.path.join(b, f), 'rb').read() for f in ('BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT')}
+    out = {f: open(os.path.join(b, f), 'rb').read() for f in ('BEAST.APP', 'NAV.OVL', 'BFONT.PAK', 'BFONTL.PAK', 'BFONT.TXT', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT')}
     out['BEAST.BIC'] = open(os.path.join(src, 'art', 'radio', 'BEAST.BIC'), 'rb').read()
     out['BEAST.CFG'] = beast_cfg()
     committed = subprocess.run(['git', 'show', 'HEAD:apps/beast/BEAST.APP'], cwd=REPO, capture_output=True).stdout
@@ -186,7 +193,7 @@ def beast_cfg():
 
 REQUIRES = {'sstvcards': ['sstv']}
 # shared files: on the card when any of these apps is
-SHARED = {'AUTOSET.APP': (['ft8', 'ft4', 'q65', 'jt4', 'js8'], 'autoseq'), 'TXMEM.TXT': (['hell', 'sstv', 'bbit2'], None)}
+SHARED = {'AUTOSET.APP': (['ft8', 'ft4', 'q65', 'jt4', 'js8', 'jt65', 'jt9'], 'autoseq'), 'TXMEM.TXT': (['hell', 'sstv', 'bbit2'], None)}
 GENERATED = {'BICAT.CFG'}            # written by the page from the release's template and the user's choices
 USER_FILES = list(cfgschema.FILES) + ['TXMEM.TXT']   # every file the wizard writes: kept if already on the card (.NEW beside it)
 GROUPS = [('standard', 'Standard (always on the card)'), ('weak', 'Weak-signal and QSO modes'),

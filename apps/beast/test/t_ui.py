@@ -43,9 +43,10 @@ def main():
     tmp = tempfile.mkdtemp(); pak = os.path.join(tmp, 'BFONT.PAK')
     mkui.build(pak); check_pack(pak); mkui.build(os.path.join(tmp, 'BFONTL.PAK'), large=True); check_pack(os.path.join(tmp, 'BFONTL.PAK'))
     exe, raw = os.path.join(tmp, 't_ui'), os.path.join(tmp, 'ui.raw')
-    subprocess.run(['gcc', '-O2', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-misleading-indentation', '-I', os.path.join(HERE, '../../../bicat/gfx'),
+    subprocess.run(['gcc', '-O2', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-misleading-indentation', '-I', os.path.join(HERE, '../../../bicat/gfx'), '-I', os.path.join(HERE, '../../common'),
                     '-o', exe, os.path.join(HERE, 't_ui.c'), '-lm'], check=True)
     subprocess.run([exe, pak, raw], check=True)
+    if subprocess.run([exe, pak, raw, 'sun']).returncode: print('t_ui: FAIL (sun)'); sys.exit(1)
     c = open(raw, 'rb').read()
     pk = mkui.Pack(open(pak, 'rb').read()); cv = Alpha(); Wc = (255, 255, 255); y = 2
     for f in range(4): mkui.draw_text(pk, cv, f, 4, y, TXT[f], Wc); y += pk.font(f)['cell_h'] + 4
@@ -62,7 +63,7 @@ def main():
             if cx is None or cy is None: cv.blend(rx + i, ry + j, Wc, 15); continue
             d = ((i + 0.5 - (cx + 0.5)) ** 2 + (j + 0.5 - (cy + 0.5)) ** 2) ** 0.5; cvv = r + 0.5 - d
             if cvv > 0: cv.blend(rx + i, ry + j, Wc, 15 if cvv >= 1 else int(cvv * 15 + 0.5))
-    for ox, oy in ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)):   # the halo: dark theme, alpha 0xc
+    for ox, oy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):   # the halo: 4 diagonals (beastui.h ui_halo), alpha 0xc
         mkui.draw_text(pk, cv, 2, 140 + ox, y + 6 + oy, 'HALO-1', Wc, alpha=12)
     mkui.draw_text(pk, cv, 2, 140, y + 6, 'HALO-1', Wc)
     diff = [abs(a - b) for a, b in zip(c, cv.a)]; ink = sum(1 for v in cv.a if v)

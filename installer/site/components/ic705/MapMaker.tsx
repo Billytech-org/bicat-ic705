@@ -4,7 +4,13 @@
 // this page and its scripts (public/ic705-maps/: beastmaps.js, beastmaps-worker.js, pako.min.js, copied from the IC705
 // repo by tools/mksite_maps.py). Formats and line of sight are tested against the PC tools and beast.c
 // (IC705 tests/installer/test_beastmaps.py).
+// The area is the states ticked at the top of the page (StatePicker.tsx; lib/statemask.ts picks the tiles inside their
+// outlines, plus a margin) or a box drawn on the map. The top zooms come down by themselves to keep each file under
+// 4 GB and the lot on the card (lib/statemask.ts planZooms).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FILE_MAX, LayerPlan, MARGIN_M, Mask, STATES_URL, StateGeo, decodeStates, maskJobs, planZooms, stateMask, statesBox } from '@/lib/statemask';
+import { STATE_NAME } from '@/lib/navpacks';
+import { lockPick, useStatePick } from '@/lib/statepick';
 
 const BASE = '/ic705-maps';
 const V = '20261219';
@@ -24,6 +30,8 @@ const LDESC: Record<LKey, string> = {
   height: 'Coloured height with hillshade, made here from AWS terrain heights. Worldwide.',
 };
 const CAP_USGS = 50000, CAP_AWS = 100000, CAP_MEM = 1.5e9;
+const CARD_USE = 0.95, CARD_RESERVE = 0.3e9;   // of a card's nominal size, what files get; kept for the apps and settings
+const ELEV_KEEP = 20000;                       // ELEV tiles kept in this tab for step 5 after a build (8 KB each)
 const C_TERR = '#d97706', C_LOS = '#0fa898', C_FRES = '#c026d3';   // validated on the dark surface (dataviz validator)
 
 function loadScript(src: string): Promise<void> {
@@ -45,14 +53,16 @@ const lonOf = (x: number, z: number) => x / (256 * 2 ** z) * 360 - 180;
 const latOf = (y: number, z: number) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (256 * 2 ** z)))) * 180 / Math.PI;
 
 // ---------------------------------------------------------------- one output file, index filled in last
-interface Sink { add(k: number, data: Uint8Array | null): void; finish(): Promise<number>; abort(): Promise<void> }
+interface Sink { add(k: number, K: number, data: Uint8Array | null): void; finish(): Promise<number>; abort(): Promise<void> }
 // Tiles arrive out of order (several requests in flight); they are written in grid order, as the PC tools write
 // them, so the same tiles always make the same file. A null is a tile the source doesn't have.
-function inOrder(write: (k: number, d: Uint8Array) => void) {
-  const pend = new Map<number, Uint8Array | null>(); let nk = 0;
-  return (k: number, d: Uint8Array | null) => {
-    pend.set(k, d);
-    while (pend.has(nk)) { const x = pend.get(nk)!; pend.delete(nk); if (x) write(nk, x); nk++; }
+// k: the worker's job number (0, 1, 2 ... in grid order); K: where the tile sits in the pack's index (= k for a box;
+// for states the jobs skip the tiles outside them, which keep offset 0).
+function inOrder(write: (K: number, d: Uint8Array) => void) {
+  const pend = new Map<number, [number, Uint8Array | null]>(); let nk = 0;
+  return (k: number, K: number, d: Uint8Array | null) => {
+    pend.set(k, [K, d]);
+    while (pend.has(nk)) { const [x, y] = pend.get(nk)!; pend.delete(nk); if (y) write(x, y); nk++; }
   };
 }
 async function makeSink(target: any, name: string, head: Uint8Array, idx: { pos: number; n: number }[], dataStart: number,
@@ -169,6 +179,27 @@ function Profile({ r }: { r: Los }) {
   );
 }
 
+// the top zoom auto zoom chose, when it is below the one asked for
+function Lowered({ r }: { r?: { want: number; z1: number; why?: string } }) {
+  if (!r || r.z1 >= r.want) return null;
+  return <span className="block whitespace-normal mt-1 text-amber-200/90 text-xs" data-testid="lowered">top zoom {r.z1} ({r.why})</span>;
+}
+
+// how the maps sit on the card, with the road pack from section 7 and room for the apps
+function CardFit({ est, cardGB, road }: { est: { bytes: number; usable: number }; cardGB: number; road: number }) {
+  const fits = est.bytes <= est.usable, pct = est.usable > 0 ? Math.min(100, (100 * est.bytes) / est.usable) : 100;
+  return (
+    <div className="mt-2" data-testid="cardfit" data-fits={fits ? '1' : '0'}>
+      <div className="h-2 rounded bg-white/10 overflow-hidden" aria-hidden><div className={`h-full ${fits ? 'bg-accent' : 'bg-red-400'}`} style={{ width: `${pct}%` }} /></div>
+      <p className={`mt-1 ${fits ? 'text-white/70' : 'text-red-300'}`}>
+        {fits ? 'Fits' : 'Does not fit'} a {cardGB} GB card: these maps take about {mb(est.bytes)} of the {mb(Math.max(0, est.usable))} left for
+        maps{road ? `, after the road pack (${mb(road)}) and` : ' after'} {mb(CARD_RESERVE)} for the apps and settings. A card holds a little
+        less than its label says ({Math.round(CARD_USE * 100)} % counted here); maps already on it count too.
+      </p>
+    </div>
+  );
+}
+
 export default function MapMaker() {
   const [ready, setReady] = useState(false), [loadErr, setLoadErr] = useState('');
   const BM = () => (window as any).BeastMaps;
@@ -200,6 +231,24 @@ export default function MapMaker() {
   const stopRef = useRef<() => void>(() => {});
   const elevTiles = useRef(new Map<string, Int16Array>()), elevZ = useRef(13);
   const [los, setLos] = useState<Los | null>(null), [losMsg, setLosMsg] = useState(''), [radioLambda, setRadioLambda] = useState(true);
+
+  // ---- the area: the ticked states (outlines from public/ic705-states/) or the box
+  const { ticked, roadBytes } = useStatePick();
+  const [area, setArea] = useState<'states' | 'box'>('states');
+  const [geo, setGeo] = useState<Record<string, StateGeo> | null>(null), [geoErr, setGeoErr] = useState('');
+  const [cardGB, setCardGB] = useState(32), [auto, setAuto] = useState(true);
+  useEffect(() => {
+    fetch(STATES_URL).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(d => setGeo(decodeStates(d))).catch(e => setGeoErr(String(e?.message || e)));
+  }, []);
+  const geos = useMemo(() => (geo ? ticked.filter(t => geo[t]).sort().map(t => geo[t]) : []), [geo, ticked]);
+  const byStates = area === 'states' && geos.length > 0;
+  const masks = useRef(new Map<string, Mask>());
+  const maskAt = useCallback((z: number) => {
+    const key = geos.map(g => g.id).join(',') + '/' + z, m = masks.current; let r = m.get(key);
+    if (!r) { r = stateMask(geos, z); m.set(key, r); if (m.size > 60) m.delete(m.keys().next().value as string); }
+    return r;
+  }, [geos]);
 
   // ---- tile drawing
   const tileImg = useCallback((layer: string, z: number, x: number, y: number) => {
@@ -240,7 +289,15 @@ export default function MapMaker() {
       }
     }
     const P = (la: number, lo: number) => [wx(lo, z) - cxw, wy(la, z) - cyw];
-    if (box) {
+    if (area === 'states' && geos.length) {
+      const sc2 = 256 * 2 ** z; g.beginPath();
+      for (const st of geos) for (const r of st.rings) {
+        for (let i = 0; i < r.length; i += 2) { const X = r[i] * sc2 - cxw, Y = r[i + 1] * sc2 - cyw; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }
+        g.closePath();
+      }
+      g.fillStyle = 'rgba(45,212,191,.14)'; g.fill('evenodd'); g.strokeStyle = '#2dd4bf'; g.lineWidth = 1.5; g.stroke();
+    }
+    if (box && area === 'box') {
       const [x0, y0] = P(box.N, box.W), [x1, y1] = P(box.S, box.E);
       g.fillStyle = 'rgba(45,212,191,.12)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
       g.strokeStyle = '#2dd4bf'; g.lineWidth = 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
@@ -263,7 +320,7 @@ export default function MapMaker() {
     }
     g.fillStyle = 'rgba(10,12,15,.7)'; g.fillRect(Wd - 250, Hd - 16, 250, 16); g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '10px sans-serif';
     g.fillText(base === 'height' ? 'Heights: AWS Terrain Tiles (Mapzen, USGS, SRTM)' : 'Map: USGS The National Map', Wd - 244, Hd - 4);
-  }, [ready, tick, base, box, towers, me, sel, tileImg]);
+  }, [ready, tick, base, box, towers, me, sel, tileImg, area, geos]);
 
   // ---- map input
   const drag = useRef<{ x: number; y: number; lat: number; lon: number; moved: boolean; box?: boolean } | null>(null);
@@ -279,7 +336,7 @@ export default function MapMaker() {
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current; if (!d) return;
     if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 3) d.moved = true;
-    if (d.box) { const p = evLatLon(e); setBox({ S: Math.min(d.lat, p.lat), N: Math.max(d.lat, p.lat), W: Math.min(d.lon, p.lon), E: Math.max(d.lon, p.lon) }); return; }
+    if (d.box) { const p = evLatLon(e); setArea('box'); setBox({ S: Math.min(d.lat, p.lat), N: Math.max(d.lat, p.lat), W: Math.min(d.lon, p.lon), E: Math.max(d.lon, p.lon) }); return; }
     const v = view.current, z = v.z;
     v.lon = lonOf(wx(v.lon, z) - (e.clientX - d.x), z); v.lat = latOf(wy(v.lat, z) - (e.clientY - d.y), z);
     d.x = e.clientX; d.y = e.clientY; redraw();
@@ -314,23 +371,52 @@ export default function MapMaker() {
     goTo((b.S + b.N) / 2, (b.W + b.E) / 2, z);
   };
 
-  // ---- estimate
-  const est = useMemo(() => {
-    if (!ready || !box) return null;
-    const B = BM(), rows: { file: string; tiles: number; bytes: number; secs: number; aws: boolean }[] = [];
-    for (const k of ['topo', 'sat', 'relief', 'height'] as LKey[]) {
-      const c = cfg[k]; if (!c.on || c.z1 < c.z0) continue;
-      const n = B.tileCount(B.grid(box.S, box.W, box.N, box.E, c.z0, c.z1));
-      rows.push({ file: LNAME[k] + '.MAP', tiles: n, bytes: n * B.LAYERS[k].kb * 1000, secs: n / B.LAYERS[k].rate, aws: k === 'height' });
-    }
-    if (cfg.elev.on) { const n = B.tileCount(B.grid(box.S, box.W, box.N, box.E, cfg.elev.z, cfg.elev.z));
-      rows.push({ file: 'ELEV.MAP', tiles: n, bytes: n * 8192, secs: n / 20, aws: true }); }
-    const usgs = rows.filter(r => !r.aws), aws = rows.filter(r => r.aws), sum = (a: any[], f: string) => a.reduce((s, r) => s + r[f], 0);
-    return { rows, usgsTiles: sum(usgs, 'tiles'), awsTiles: sum(aws, 'tiles'), bytes: sum(rows, 'bytes'),
-      secs: Math.max(sum(usgs, 'secs'), sum(aws, 'secs')) };
-  }, [ready, box, cfg]);
+  // ticking states: the area follows them, the view shows them, the pack is named after the first one
+  const tickKey = geos.map(g => g.id).join(',');
+  useEffect(() => {
+    if (!ready || !geos.length) return;
+    setArea('states'); const [S, W, N, E] = statesBox(geos); fitBox({ S, W, N, E });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, tickKey]);
+  useEffect(() => {                                     // a box gets HM again, unless you named it yourself
+    if (area === 'states' && geos.length) setId(i => (geos.length === 1 ? geos[0].id : geos.some(g => g.id === i) ? i : geos[0].id));
+    else if (area === 'box') setId(i => (geos.some(g => g.id === i) ? 'HM' : i));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tickKey, area]);
+
+  // ---- estimate and the top zooms (lib/statemask.ts planZooms)
   const fsa = typeof window !== 'undefined' && 'showDirectoryPicker' in window;
-  const over = est && (est.usgsTiles > CAP_USGS || est.awsTiles > CAP_AWS || (!fsa && est.bytes > CAP_MEM));
+  const est = useMemo(() => {
+    if (!ready) return null;
+    const B = BM();
+    let st: (z: number) => { tiles: number; rect: number }, bx: (z: number) => number, bbox: [number, number, number, number];
+    if (byStates) {
+      bbox = statesBox(geos);
+      st = z => { const m = maskAt(z); return { tiles: m.count, rect: m.nx * m.ny }; };
+    } else if (box && area === 'box') {
+      bbox = [box.S, box.W, box.N, box.E];
+      st = z => { const r = B.grid(box.S, box.W, box.N, box.E, z, z)[0]; return { tiles: r[3] * r[4], rect: r[3] * r[4] }; };
+    } else return null;
+    bx = z => { const r = B.grid(bbox[0], bbox[1], bbox[2], bbox[3], z, z)[0]; return r[3] * r[4]; };
+    const base = { z1: 0, tiles: 0, boxTiles: 0, bytes: 0 };
+    const layers: LayerPlan[] = [
+      ...(['topo', 'sat', 'relief', 'height'] as LKey[]).map(k => ({ ...base, key: k, file: LNAME[k] + '.MAP', on: cfg[k].on && cfg[k].z1 >= cfg[k].z0,
+        z0: cfg[k].z0, want: cfg[k].z1, kb: B.LAYERS[k].kb, aws: k === 'height' })),
+      { ...base, key: 'elev', file: 'ELEV.MAP', on: cfg.elev.on, z0: cfg.elev.z, want: cfg.elev.z, kb: 8.192, aws: true },
+    ];
+    const usable = Math.max(0, cardGB * 1e9 * CARD_USE - CARD_RESERVE - roadBytes);
+    const plan = planZooms(layers, st, bx, { card: usable, usgsTiles: CAP_USGS, awsTiles: CAP_AWS, mem: fsa ? Infinity : CAP_MEM }, auto)
+      .filter(l => l.on).map(l => {
+        const nz = l.key === 'elev' ? 1 : l.z1 - l.z0 + 1, boxBytes = l.key === 'elev' ? 64 + l.boxTiles * (4 + 8192) : 576 + 20 * nz + l.boxTiles * (4 + l.kb * 1000);
+        return { ...l, boxBytes, secs: l.tiles / (l.key === 'elev' ? 20 : B.LAYERS[l.key].rate) };
+      });
+    const usgs = plan.filter(r => !r.aws), aws = plan.filter(r => r.aws), sum = (a: typeof plan, f: (r: typeof plan[0]) => number) => a.reduce((x, r) => x + f(r), 0);
+    return { rows: plan, bbox, usable, usgsTiles: sum(usgs, r => r.tiles), awsTiles: sum(aws, r => r.tiles), bytes: sum(plan, r => r.bytes),
+      boxBytes: sum(plan, r => r.boxBytes), secs: Math.max(sum(usgs, r => r.secs), sum(aws, r => r.secs)), states: byStates };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, box, cfg, byStates, area, maskAt, cardGB, auto, roadBytes, fsa]);
+  const tooBig = est ? est.rows.filter(r => r.bytes > FILE_MAX) : [];
+  const over = est && (est.usgsTiles > CAP_USGS || est.awsTiles > CAP_AWS || (!fsa && est.bytes > CAP_MEM) || tooBig.length > 0);
 
   // ---- towers
   async function loadTowers(f?: File) {
@@ -375,8 +461,9 @@ export default function MapMaker() {
 
   // ---- build
   async function build() {
-    const B = BM(); if (!box || !est) return;
-    setBusy(true); setLog([]); setLos(null);
+    const B = BM(); if (!est) return;
+    const sts = est.states, bb = est.bbox;
+    setBusy(true); lockPick(true); setLog([]); setLos(null);
     const say = (s: string) => setLog(l => [...l, s]);
     const workers: Worker[] = [], sinks: Sink[] = [];
     let stopped = false;
@@ -408,17 +495,26 @@ export default function MapMaker() {
         const by = (s: string) => pt.filter((t: any) => String(t.source).startsWith(s)).length;
         say(`RPT.TXT: ${pt.length} towers (FAA height ${by('DOF')}, your height ${by('O')}, assumed 30 m ${by('EST')}, from your RPT.TXT ${pt.filter((t: any) => t.given).length})`);
       }
-      const run = async (i: number, w: Worker, file: string, head: Uint8Array, idx: { pos: number; n: number }[], dataStart: number, msg: any, onTile?: (d: any) => void) => {
+      // one output file from one or more worker messages (states: ELEV one per run of tiles); K(d): the tile's index entry
+      const run = async (i: number, w: Worker, file: string, head: Uint8Array, idx: { pos: number; n: number }[], dataStart: number,
+        msgs: any[], K: (d: any, k: number) => number, onTile?: (d: any) => void) => {
         const sink = await makeSink(dir, file, head, idx, dataStart, saved); sinks.push(sink); upd(i, { state: 'run' });
-        await new Promise<void>((res, rej) => {
-          w.onmessage = ev => {
-            const d = ev.data;
-            if (d.type === 'tile' || d.type === 'etile') { if (d.data) onTile?.(d); sink.add(d.k, d.data ? new Uint8Array(d.data) : null); }
-            else if (d.type === 'progress') upd(i, { done: d.done, missing: d.missing, bytes: d.bytes });
-            else if (d.type === 'done') res(); else if (d.type === 'error') rej(new Error(d.detail));
-          };
-          w.postMessage(msg);
-        });
+        let k0 = 0, d0 = 0, m0 = 0, b0 = 0;
+        for (const msg of msgs) {
+          if (stopped) throw new Error('stopped');
+          let last = { done: 0, missing: 0, bytes: 0 };
+          await new Promise<void>((res, rej) => {
+            w.onmessage = ev => {
+              const d = ev.data;
+              if (d.type === 'tile' || d.type === 'etile') { if (d.data) onTile?.(d); sink.add(k0 + d.k, K(d, k0 + d.k), d.data ? new Uint8Array(d.data) : null); }
+              else if (d.type === 'progress') { last = d; upd(i, { done: d0 + d.done, missing: m0 + d.missing, bytes: b0 + d.bytes }); }
+              else if (d.type === 'done') res(); else if (d.type === 'error') rej(new Error(d.detail));
+            };
+            w.postMessage(msg);
+          });
+          k0 += msg.type === 'elev' ? msg.nx * msg.ny : (msg.grid as number[][]).reduce((x, r) => x + r[3] * r[4], 0);
+          d0 += last.done; m0 += last.missing; b0 += last.bytes;
+        }
         const size = await sink.finish(); upd(i, { state: 'ok', bytes: size });
       };
       const lane = async (aws: boolean) => {
@@ -426,30 +522,52 @@ export default function MapMaker() {
         for (let i = 0; i < est.rows.length; i++) {
           const r = est.rows[i]; if (r.aws !== aws || stopped) continue;
           try {
-            if (r.file === 'ELEV.MAP') {
-              const z = cfg.elev.z, [[, x0, y0, nx, ny]] = B.grid(box.S, box.W, box.N, box.E, z, z);
+            if (r.key === 'elev') {
+              const z = r.z1, keep = r.tiles <= ELEV_KEEP;
               elevTiles.current = new Map(); elevZ.current = z;
-              await run(i, w, 'ELEV.MAP', B.elevHead(z, x0, y0, nx, ny, 64), [{ pos: 64, n: nx * ny }], 64 + 4 * nx * ny,
-                { type: 'elev', z, x0, y0, nx, ny, n: 64 }, d => elevTiles.current.set(d.x + ',' + d.y, new Int16Array(d.data.slice(0))));
-              packLines.push(`ELEV.MAP  ELEV  ${z}  ${nx * ny - J[i].missing}`);
+              const onT = keep ? (d: any) => elevTiles.current.set(d.x + ',' + d.y, new Int16Array(d.data.slice(0))) : undefined;
+              let x0: number, y0: number, nx: number, ny: number, msgs: any[];
+              if (sts) {
+                const m = maskAt(z); ({ x0, y0, nx, ny } = m); msgs = [];
+                for (let j = 0; j < m.runs.length; j += 3) msgs.push({ type: 'elev', z, x0: m.runs[j + 1], y0: m.runs[j], nx: m.runs[j + 2] - m.runs[j + 1] + 1, ny: 1, n: 64 });
+              } else {
+                [[, x0, y0, nx, ny]] = B.grid(bb[0], bb[1], bb[2], bb[3], z, z); msgs = [{ type: 'elev', z, x0, y0, nx, ny, n: 64 }];
+              }
+              await run(i, w, 'ELEV.MAP', B.elevHead(z, x0, y0, nx, ny, 64), [{ pos: 64, n: nx * ny }], 64 + 4 * nx * ny, msgs,
+                sts ? (d: any) => (d.y - y0) * nx + (d.x - x0) : (_d: any, k: number) => k, onT);
+              if (!keep) elevTiles.current = new Map();
+              packLines.push(`ELEV.MAP  ELEV  ${z}  ${r.tiles - J[i].missing}`);
             } else {
-              const k = r.file.replace('.MAP', '').toLowerCase() as LKey, g = B.grid(box.S, box.W, box.N, box.E, cfg[k].z0, cfg[k].z1);
+              const k = r.key as LKey;
+              let g: number[][], msg: any, K: (d: any, k: number) => number;
+              if (sts) {
+                const ms: Mask[] = []; for (let z = r.z0; z <= r.z1; z++) ms.push(maskAt(z));
+                g = ms.map(m => [m.z, m.x0, m.y0, m.nx, m.ny]);
+                const jobs: number[][] = [], order = new Int32Array(r.tiles); let base = 0, n = 0;
+                for (const m of ms) { const j = maskJobs(m, base); jobs.push(...j.grid); order.set(j.order, n); n += j.order.length; base += m.nx * m.ny; }
+                msg = { type: 'layer', layer: k, grid: jobs }; K = (_d, kk) => order[kk];
+              } else {
+                g = B.grid(bb[0], bb[1], bb[2], bb[3], r.z0, r.z1); msg = { type: 'layer', layer: k, grid: g }; K = (_d, kk) => kk;
+              }
               const h = B.bmapHead(k, g);
-              await run(i, w, r.file, h.head, g.map((row: number[], j: number) => ({ pos: h.idxPos[j], n: row[3] * row[4] })), h.dataStart, { type: 'layer', layer: k, grid: g });
-              packLines.push(`${r.file}  ${LNAME[k]}  ${cfg[k].z0}-${cfg[k].z1}  ${r.tiles - J[i].missing}`);
+              await run(i, w, r.file, h.head, g.map((row: number[], j: number) => ({ pos: h.idxPos[j], n: row[3] * row[4] })), h.dataStart, [msg], K);
+              packLines.push(`${r.file}  ${LNAME[k]}  ${r.z0}-${r.z1}  ${r.tiles - J[i].missing}`);
             }
             say(`${r.file}: ${mb(J[i].bytes)}, ${(r.tiles - J[i].missing).toLocaleString()} tiles` + (J[i].missing ? ` (${J[i].missing.toLocaleString()} the source doesn't have)` : ''));
           } catch (e) { upd(i, { state: 'err' }); throw e; }
         }
       };
       await Promise.all([lane(false), lane(true)]);
-      await put('PACK.TXT', B.packText(id, made, packLines, [box.S, box.W, box.N, box.E]));
+      let pt: string = B.packText(id, made, packLines, bb);
+      if (sts) { const nl = pt.indexOf('\r\n') + 2;
+        pt = pt.slice(0, nl) + `# area: the states ${geos.map(g => g.id).join(' ')}, US Census outlines + ${MARGIN_M / 1000} km; tiles outside them are left out\r\n` + pt.slice(nl); }
+      await put('PACK.TXT', pt);
       say(dir ? `DONE. On the radio: BillyBEAST, SETTINGS › MAPS › CHECK MAPS, then look for ${id} in the list.`
         : `DONE. Copy the files into IC-705\\Apps\\MAPS\\${id}\\ on the card, then in BillyBEAST: SETTINGS › MAPS › CHECK MAPS.`);
     } catch (e: any) {
       for (const s of sinks) await s.abort();
       say(e?.name === 'AbortError' ? 'Cancelled.' : stopped ? 'Stopped. Unfinished files were not written.' : 'STOPPED: ' + (e?.message || e));
-    } finally { workers.forEach(w => w.terminate()); setBusy(false); }
+    } finally { workers.forEach(w => w.terminate()); setBusy(false); lockPick(false); }
   }
 
   // ---- line of sight
@@ -491,11 +609,27 @@ export default function MapMaker() {
       <section className="card-glass p-5">
         <h3 className="text-lg font-bold">1. Pick the area</h3>
         <p className="text-white/60 text-sm mt-1">
-          Choose <b>Draw area</b> and drag a box on the map, or type the edges. Zoom with the wheel or the buttons; drag to move.
+          Either the states you ticked at the top of the page, or a box: choose <b>Draw area</b> and drag one on the map, or
+          type its edges. A box suits a small area at high zoom, and places outside the US (HEIGHT and ELEV are worldwide).
+          Zoom with the wheel or the buttons; drag to move.
         </p>
+        <div className="mt-3 flex gap-2 flex-wrap items-center" role="group" aria-label="Area">
+          <button className={btn(area === 'states')} onClick={() => setArea('states')} data-testid="area-states" aria-pressed={area === 'states'}>
+            The ticked states{ticked.length ? ` (${ticked.length})` : ''}</button>
+          <button className={btn(area === 'box')} onClick={() => setArea('box')} data-testid="area-box" aria-pressed={area === 'box'}>A box</button>
+        </div>
+        {area === 'states' && (
+          <p className="text-sm mt-2" data-testid="area-note">
+            {geoErr ? <span className="text-red-300">The state outlines did not load ({geoErr}).</span>
+              : !ticked.length ? <span className="text-white/60">No state ticked yet: tick them in <a href="#states" className="text-accent hover:underline">Which states?</a> above, or draw a box.</span>
+              : !geos.length ? <span className="text-white/60">Loading the state outlines ...</span>
+              : <span className="text-white/70">The tiles inside {geos.map(g => STATE_NAME[g.id] || g.id).join(', ')}, and {MARGIN_M / 1000} km around
+                  them (US Census outlines). The space between the states and around them is left out, so the files are smaller than for
+                  the box around the states.</span>}
+          </p>)}
         <div className="mt-3 flex gap-2 flex-wrap items-center">
           {(['pan', 'box', 'tower', 'me'] as const).map(m => (
-            <button key={m} className={btn(mode === m)} onClick={() => setMode(m)} data-testid={`mode-${m}`}>
+            <button key={m} className={btn(mode === m)} onClick={() => { setMode(m); if (m === 'box') setArea('box'); }} data-testid={`mode-${m}`}>
               {{ pan: 'Move', box: 'Draw area', tower: 'Add tower', me: 'Me' }[m]}
             </button>
           ))}
@@ -519,13 +653,14 @@ export default function MapMaker() {
             <label key={k} className="flex items-center gap-2">
               <span className="text-white/50 w-10">{{ S: 'South', W: 'West', N: 'North', E: 'East' }[k]}</span>
               <NumField className={inp + ' w-full'} data-testid={`box-${k}`} value={box ? box[k] : null} digits={4} placeholder="—"
-                onCommit={v => setBox(b => { const n = { ...(b || { S: v, W: v, N: v, E: v }), [k]: v };
+                onCommit={v => { setArea('box'); setBox(b => { const n = { ...(b || { S: v, W: v, N: v, E: v }), [k]: v };
                   const o = { S: Math.min(n.S, n.N), N: Math.max(n.S, n.N), W: Math.min(n.W, n.E), E: Math.max(n.W, n.E) };
-                  if (o.N > o.S && o.E > o.W) setTimeout(() => fitBox(o), 0); return o; })} />
+                  if (o.N > o.S && o.E > o.W) setTimeout(() => fitBox(o), 0); return o; }); }} />
             </label>
           ))}
         </div>
-        {box && <button className="mt-2 text-sm text-accent hover:underline" onClick={() => fitBox(box)}>Show the whole area</button>}
+        {area === 'box' && box && <button className="mt-2 text-sm text-accent hover:underline" onClick={() => fitBox(box)}>Show the whole area</button>}
+        {area === 'states' && geos.length > 0 && <button className="mt-2 text-sm text-accent hover:underline" onClick={() => { const [S, W, N, E] = statesBox(geos); fitBox({ S, W, N, E }); }}>Show the whole area</button>}
       </section>
 
       {/* 2. layers */}
@@ -535,13 +670,22 @@ export default function MapMaker() {
           Each zoom level has four times the tiles of the one before, so the top zoom decides the size. 13 shows streets;
           15 shows houses. The radio zooms from 3 to 17 and uses the finest pack it has for each spot.
         </p>
-        <label className="mt-3 flex items-center gap-2 text-sm">
+        <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-white/70">Pack name</span>
           <select className={inp} value={id} onChange={e => setId(e.target.value)} data-testid="packid">
             {BM().REGIONS.map((r: string) => <option key={r} value={r}>{r === 'HM' ? 'HM (home detail)' : r}</option>)}
           </select>
-          <span className="text-white/40">folder IC-705\Apps\MAPS\{id}\ · a pack with the same name is replaced</span>
+          <span className="text-white/40">folder IC-705\Apps\MAPS\{id}\ · a pack with the same name is replaced
+            {est?.states && geos.length > 1 ? ` · one pack for all ${geos.length} states` : ''}</span>
         </label>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 items-center text-sm">
+          <label className="flex items-center gap-2"><span className="text-white/70">SD card</span>
+            <NumField className={inp + ' w-20'} value={cardGB} digits={cardGB < 1 ? 2 : 0} data-testid="cardgb" list="bt-cards"
+              onCommit={v => setCardGB(Math.max(0.001, v))} /> GB
+            <datalist id="bt-cards">{[8, 16, 32, 64, 128, 256, 512].map(v => <option key={v} value={v} />)}</datalist></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} data-testid="autozoom" />
+            <span className="text-white/70">Lower the top zooms to fit (each file under 4 GB, the card, this page's limits)</span></label>
+        </div>
         <table className="mt-3 w-full text-sm">
           <tbody>
             {(['topo', 'sat', 'relief', 'height'] as LKey[]).map(k => (
@@ -554,6 +698,7 @@ export default function MapMaker() {
                     onChange={e => setCfg(c => ({ ...c, [k]: { ...c[k], z0: +e.target.value } }))} />
                   {' '}to <input type="number" className={inp + ' w-14'} min={3} max={BM().LAYERS[k].zmax} value={cfg[k].z1} data-testid={`z1-${k}`}
                     onChange={e => setCfg(c => ({ ...c, [k]: { ...c[k], z1: Math.min(BM().LAYERS[k].zmax, +e.target.value) } }))} />
+                  <Lowered r={est?.rows.find(r => r.key === k)} />
                 </td>
               </tr>
             ))}
@@ -561,18 +706,37 @@ export default function MapMaker() {
               <td className="py-2 pr-2"><input type="checkbox" checked={cfg.elev.on} data-testid="layer-elev" onChange={e => setCfg(c => ({ ...c, elev: { ...c.elev, on: e.target.checked } }))} /></td>
               <td className="py-2 pr-3"><b>ELEV.MAP</b><span className="block text-white/50">Ground heights for line of sight and the height readout, 64 × 64 per tile (about 65 m apart at zoom 13). Worldwide.</span></td>
               <td className="py-2 whitespace-nowrap">zoom <input type="number" className={inp + ' w-14'} min={8} max={14} value={cfg.elev.z} data-testid="z-elev"
-                onChange={e => setCfg(c => ({ ...c, elev: { ...c.elev, z: +e.target.value } }))} /></td>
+                onChange={e => setCfg(c => ({ ...c, elev: { ...c.elev, z: +e.target.value } }))} /><Lowered r={est?.rows.find(r => r.key === 'elev')} /></td>
             </tr>
           </tbody>
         </table>
-        {!box && <p className="mt-3 text-sm text-white/50">Pick an area to see the size.</p>}
+        {!est && <p className="mt-3 text-sm text-white/50">Pick an area to see the size.</p>}
         {est && (
-          <div className="mt-3 text-sm" data-testid="estimate">
-            <table className="w-full"><tbody>
-              {est.rows.map(r => <tr key={r.file} className="text-white/70"><td>{r.file}</td><td className="text-right">{r.tiles.toLocaleString()} tiles</td><td className="text-right">about {mb(r.bytes)}</td></tr>)}
-            </tbody></table>
-            <p className="mt-2 text-white/80">About <b>{mb(est.bytes)}</b> on the card, and about <b>{dur(est.secs)}</b> to download at the sources' polite rate (USGS 8 tiles a second, AWS 20).</p>
-            {est.usgsTiles > CAP_USGS && <p className="mt-1 text-amber-300">That is {est.usgsTiles.toLocaleString()} USGS tiles; this page stops at {CAP_USGS.toLocaleString()} (about 1.7 hours of their server). Lower the top zoom or make the area smaller. Whole states are a job for the PC tools.</p>}
+          <div className="mt-3 text-sm" data-testid="estimate" data-bytes={Math.round(est.bytes)} data-usable={Math.round(est.usable)} data-states={est.states ? '1' : '0'}>
+            <div className="overflow-x-auto"><table className="w-full">
+              <thead className="text-white/40 text-xs"><tr><td>file</td><td>zoom</td><td className="text-right">tiles</td><td className="text-right">size</td>
+                {est.states && <td className="text-right hidden sm:table-cell">box around the states</td>}</tr></thead>
+              <tbody>
+                {est.rows.map(r => (
+                  <tr key={r.file} className="text-white/70 border-t border-white/5" data-testid={`est-${r.key}`} data-z0={r.z0} data-z1={r.z1}
+                    data-tiles={r.tiles} data-boxtiles={r.boxTiles} data-bytes={Math.round(r.bytes)} data-boxbytes={Math.round(r.boxBytes)}>
+                    <td className="py-0.5 pr-2">{r.file}</td>
+                    <td className="py-0.5 pr-2 whitespace-nowrap">{r.key === 'elev' ? r.z1 : `${r.z0}–${r.z1}`}</td>
+                    <td className="py-0.5 pr-2 text-right">{r.tiles.toLocaleString()}</td>
+                    <td className={`py-0.5 text-right whitespace-nowrap ${r.bytes > FILE_MAX ? 'text-red-300' : ''}`}>about {mb(r.bytes)}</td>
+                    {est.states && <td className="py-0.5 pl-2 text-right text-white/40 hidden sm:table-cell">{r.boxTiles.toLocaleString()} tiles, <span className="whitespace-nowrap">{mb(r.boxBytes)}</span></td>}
+                  </tr>))}
+              </tbody>
+              <tfoot><tr className="border-t border-white/15 text-white/90"><td className="pt-1">Total</td><td></td>
+                <td className="pt-1 text-right">{est.rows.reduce((a, r) => a + r.tiles, 0).toLocaleString()}</td>
+                <td className="pt-1 text-right whitespace-nowrap" data-testid="est-total"><b>about {mb(est.bytes)}</b></td>
+                {est.states && <td className="pt-1 pl-2 text-right text-white/40 whitespace-nowrap hidden sm:table-cell">{mb(est.boxBytes)}</td>}</tr></tfoot>
+            </table></div>
+            {est.states && <p className="sm:hidden mt-1 text-white/40 text-xs">The box around the states would be {mb(est.boxBytes)}.</p>}
+            <CardFit est={est} cardGB={cardGB} road={roadBytes} />
+            <p className="mt-2 text-white/80">About <b>{dur(est.secs)}</b> to download at the sources' polite rate (USGS 8 tiles a second, AWS 20).</p>
+            {tooBig.map(r => <p key={r.file} className="mt-1 text-red-300">{r.file} would pass 4 GB, the most a file can be on the card (FAT32, and the pack's 32-bit offsets). Lower its top zoom.</p>)}
+            {est.usgsTiles > CAP_USGS && <p className="mt-1 text-amber-300">That is {est.usgsTiles.toLocaleString()} USGS tiles; this page stops at {CAP_USGS.toLocaleString()} (about 1.7 hours of their server). Lower the top zoom or make the area smaller. Whole states at high zoom are a job for the PC tools.</p>}
             {est.awsTiles > CAP_AWS && <p className="mt-1 text-amber-300">That is {est.awsTiles.toLocaleString()} terrain tiles; this page stops at {CAP_AWS.toLocaleString()}.</p>}
             {!fsa && est.bytes > CAP_MEM && <p className="mt-1 text-amber-300">This browser has to hold the files in memory before it saves them, so it stops at {mb(CAP_MEM)}. Use Chrome or Edge to write straight to the card, or build less.</p>}
           </div>

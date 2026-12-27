@@ -8,7 +8,7 @@
 #include "nav/navcore.h"
 #include "nav/navsearch.h"
 
-#define RT_EDGES 1024
+#define RT_EDGES 896                                                 /* 1,024 -> 896 2026-12-25 (UI restyle: stack room, docs/MEMORY_MOVES.md) */
 #define RT_STEPS 40
 #define RT_PL 160                                                  /* map line points cached */
 #define OSM_CREDIT "(c) OpenStreetMap contributors"              /* ODbL 4.3: shown wherever the card's road data is */
@@ -297,23 +297,9 @@ static void rt_eta(char *p, uint32_t rem_s)
     uint32_t mins = (uint32_t)((h[0] - '0') * 600 + (h[1] - '0') * 60 + (h[2] - '0') * 10 + (h[3] - '0')) + (rem_s + 30) / 60;
     mins %= 1440; *p++ = (char)('0' + mins / 600); *p++ = (char)('0' + mins / 60 % 10); *p++ = ':'; *p++ = (char)('0' + mins % 60 / 10); *p++ = (char)('0' + mins % 10); *p = 0;
 }
-#ifdef BEAST_UI
-static void rt_banner(int y, int h, int big); static void draw_route_nav(void);   /* beastui_scr.h */
-#else
-/* guidance banner (NAV page top, map overlay): turn icon, distance, instruction */
-static void rt_banner(int y, int h, int big)
-{
-    char t[96], nm[48], *p; int nx = RT.next < RT.ns ? RT.next : RT.ns - 1; if (nx < 0) return;
-    struct nav_step *s = &RT.S[nx]; int32_t dist = (int32_t)s->at_m - RT.pos_m;
-    gfx_fill(&S, 0, y, W, h, GFX_ARGB(0xff, 0x10, 0x30, 0x20));   /* opaque: the overlay plane shows Icom's screen through alpha */
-    turn_icon(34, y + h / 2 - 8, RT.arrived ? NAV_ARRIVE : s->turn, RT.arrived ? C_GRN : C_TXT);
-    p_dist(t, RT.arrived ? 0 : dist);
-    int tx = gfx_text(&S, 72, y + 4, RT.arrived ? "Arrived" : t, big ? GFX_FONT_L : GFX_FONT_S, C_TXT);
-    scpy(nm, rt_name(s->name), sizeof nm);
-    p = ps(t, RT.arrived ? "at your destination" : nav_turn_name(s->turn)); if (nm[0] && !RT.arrived && s->turn != NAV_ARRIVE) { p = ps(p, s->turn == NAV_STRAIGHT ? " on " : " onto "); pn(p, nm, 40); }
-    if (big) gfx_text(&S, 72, y + 32, t, GFX_FONT_S, C_TXT); else gfx_text(&S, tx + 12, y + 4, t, GFX_FONT_S, C_TXT);
-}
-#endif
+/* guidance banner (NAV page top, map overlay) and the NAV page of a road route: in NAV.OVL (beastui.h o_banner, o_route).
+ * A route needs NAV.OVL (the planner is in it), so there is no window copy (the classic one went 2026-12-25). */
+static void rt_banner(int y, int h, int big) { if (UIO) UIO->banner(y, h, big); }
 /* route line on the map: points cached from the current edge on (decimated), drawn thick */
 static void rt_pl_fill(void)
 {
@@ -362,36 +348,7 @@ static void rt_map_draw(void)                                      /* MAP tab: r
     if (dx > 4 && dx < W - 4 && dy > MAP_Y + 4 && dy < MAP_Y + MAP_H - 4) { gfx_frame(&S, dx - 5, dy - 5, 11, 11, C_GRN); gfx_frame(&S, dx - 2, dy - 2, 5, 5, C_GRN); }
     rt_banner(MAP_Y + MAP_H - 20, 20, 0);
 }
-#ifndef BEAST_UI
-static void draw_route_nav(void)                                   /* NAV tab while a road route is active */
-{
-    char t[100], nm[48], *p;
-    rt_banner(LIST_Y, 60, 1);
-    int nx = RT.next < RT.ns ? RT.next : RT.ns - 1, r = 4;
-    if (nx + 1 < RT.ns && !RT.arrived) { struct nav_step *s = &RT.S[nx + 1]; scpy(nm, rt_name(s->name), sizeof nm);
-        p = ps(t, "then  "); p = ps(p, nav_turn_name(s->turn)); if (nm[0]) { *p++ = ' '; p = pn(p, nm, 30); } p = ps(p, "  after "); p_dist(p, (int32_t)(s->at_m - RT.S[nx].at_m));
-        row(r, t, C_DIM); }
-    r++;
-    rt_road_now(nm, sizeof nm); p = ps(t, "on    "); p = pn(p, nm[0] ? nm : "(unnamed road)", 40);
-    if (my_kmh > 3) { p = ps(p, "   "); p = pu(p, (uint32_t)(my_kmh / 1.609344f + 0.5f)); ps(p, " mph"); }
-    row(r++, t, C_TXT);
-    int32_t left = (int32_t)RT.len_m - RT.pos_m; if (left < 0) left = 0;
-    uint32_t rem_s = RT.len_m ? (uint32_t)((float)RT.time_ds / 10.0f * (float)left / (float)RT.len_m) : 0;
-    p = ps(t, "left  "); p = p_dist(p, left); p = ps(p, "   "); if (rem_s >= 3600) { p = pu(p, rem_s / 3600); p = ps(p, " h "); } p = pu(p, rem_s / 60 % 60); p = ps(p, " min   ETA ");
-    rt_eta(p, rem_s); row(r++, t, C_TXT);
-    for (int k = nx + 1; k < RT.ns && r < ROWS - 3; k++) {                    /* the steps after that (ROWS - 3: credit) */
-        if (k == nx + 1) continue;
-        struct nav_step *s = &RT.S[k]; scpy(nm, rt_name(s->name), sizeof nm);
-        p = t; int32_t d = (int32_t)s->at_m - RT.pos_m; char ds[16]; p_dist(ds, d); int l = 0; while (ds[l]) l++; while (l++ < 9) *p++ = ' ';
-        p = p_dist(p, d); p = ps(p, "  "); p = ps(p, nav_turn_name(s->turn)); if (nm[0]) { *p++ = ' '; pn(p, nm, 34); }
-        row(r++, t, C_DIM);
-    }
-    row(ROWS - 3, "road data " OSM_CREDIT ", ODbL", C_DIM);
-    if (RT.off_cnt) row(ROWS - 2, "off the route", C_RED); else if (RT.msg[0]) row(ROWS - 2, RT.msg, C_DIM);
-    button(0, 5, "GO TO ...", C_TXT); button(1, 5, "MAP", C_ACC); button(2, 5, voice_on ? "VOICE: ON" : "VOICE: OFF", voice_on ? C_GRN : C_DIM);
-    button(3, 5, RT.sim ? "SIM: ON" : "SIM", RT.sim ? C_GRN : C_TXT); button(4, 5, "STOP", C_RED);
-}
-#endif
+static void draw_route_nav(void) { if (UIO) UIO->route(); }        /* NAV tab while a road route is active */
 static int cfg_save(void);
 static void nav_route_touch(int x, int y)
 {
@@ -446,7 +403,7 @@ static void draw_search(void)
     if (!SR.n) { ps(p, "- nothing found"); row(0, t, C_ACC); row(2, "Try: a town (Huntsville), a ZIP (35801), a place name,", C_DIM);
         row(3, "an address (123 Main St, Huntsville) or fuel / food / hotel /", C_DIM); row(4, "hospital / pharmacy / grocery / camping / rest area / ATM.", C_DIM); }
     else { p = pu(p, (uint32_t)SR.n); p = ps(p, " found, "); p = pu(p, SR.ms); ps(p, " ms"); row(0, t, C_ACC); }
-    for (int i = 0; i < SR.n; i++) {
+    for (int i = 0; i < SR.n && i < ROWS - 2; i++) {                /* the rows above the buttons */
         p = t; char ds[16]; p_dist(ds, (int32_t)SR.hit[i].dist_m); int l = 0; while (ds[l]) l++; while (l++ < 8) *p++ = ' ';
         p = ps(p, ds); p = ps(p, "  "); pn(p, SR.hit[i].text, 48);
         row(1 + i, t, SR.hit[i].text[0] && SR.hit[i].text[0] != ' ' && (SR.hit[i].type != NS_ADDR || SR.hit[i].pad) ? C_TXT : C_DIM);
@@ -459,7 +416,7 @@ static void search_touch(int x, int y)
     if (b == 0) { SR.on = 0; return; }
     if (b == 1) { compose(3, 0); return; }
     int r = (y - LIST_Y - 2) / ROW_H - 1;
-    if (r >= 0 && r < SR.n) {
+    if (r >= 0 && r < SR.n && r < ROWS - 2) {
         struct ns_hit *h = &SR.hit[r]; SR.on = 0;
         NV.on = 1; NV.st = -1; scpy(NV.name, h->text, sizeof NV.name); NV.lat = h->lat; NV.lon = h->lon; NV.since = icap_ticks(); NV.arrived = 0; dirty = 1;
         rt_start(NV.lat, NV.lon);

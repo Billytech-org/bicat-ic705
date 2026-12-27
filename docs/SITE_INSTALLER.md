@@ -264,3 +264,13 @@ of E140, E141, J140 and J141 passed the random-RAM gate (seeds 1, 2, 3 and the 0
 
 Built in a copy of the site (`<work>/wt/wizard-site`, with node_modules linked); the site folder gets it
 only at the end, with the owner's OK: other sessions deploy the site folder (LESSONS_LEARNED 2026-12-19).
+
+## Windows: .CFG names refused (2026-12-27)
+
+Chrome and Edge on Windows refuse `.CFG` names in the File System Access API ("Name is not allowed"): Chromium's
+download_file_types list marks cfg DANGEROUS there. "Write to SD card" used to stop at BICAT.CFG with half a card. Now
+`card.ts` looks up every name first (`logic.ts refusedNames`, no create) and stops with the card untouched; on Windows
+step 7 has a note and the zip is the main button. A settings file on the card that cannot be read is no longer taken
+for missing and written over. Deployed 2026-12-27. Test: `tests/installer/e2e_wincard.py` (a mock card that refuses the
+names; not run on a real Windows PC). Run `e2e_site.py` with the tools of the commit the live release was made from:
+a newer settings schema gives false "byte for byte" failures.

@@ -24,6 +24,7 @@
 struct cat { const char *file, *name; char tab; const char *rxtx; };
 static const struct cat CAT[] = {
     { "FT8.APP", "FT8", 'A', "RX+TX" }, { "FT4.APP", "FT4", 'A', "RX+TX" }, { "JS8.APP", "JS8", 'A', "RX+TX" }, { "Q65.APP", "Q65", 'A', "RX+TX" }, { "JT4.APP", "JT4", 'A', "RX+TX" }, { "PI4.APP", "PI4", 'A', "RX+TX" },
+    { "JT65.APP", "JT65", 'A', "RX+TX" }, { "JT9.APP", "JT9", 'A', "RX+TX" },   /* 2026-12-25 (work/jtk): G4 JT65 / JT9 */
     { "WSPR.APP", "WSPR", 'A', "RX+TX" }, { "BBIT.APP", "B-BIT", 'A', "RX+TX" }, { "BBIT2.APP", "B-BIT 2", 'A', "RX+TX" }, { "CWDX.APP", "CWDX", 'A', "RX" },
     { "FRANKEN.APP", "FRANKEN", 'A', "RX+TX" }, { "HELL.APP", "HELL", 'A', "TX" }, { "NAVTEX.APP", "NAVTEX", 'A', "RX" }, { "WEFAX.APP", "WEFAX", 'A', "RX" }, { "FREEDV.APP", "FREEDV", 'A', "RX" }, { "POCSAG.APP", "POCSAG", 'A', "RX" }, { "SSTV.APP", "SSTV", 'A', "TX" },
     { "BEAST.APP", "BEAST", 'A', "RX" }, { "NIXIE.APP", "NIXIE", 'A', "CLOCK" }, { "SCOPE3D.APP", "SCOPE3D", 'A', "RX" },

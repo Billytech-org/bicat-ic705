@@ -5,7 +5,8 @@
 #   127.0.0.1 (never a real server). LHASA=/path/to/lhasa adds the black-box -lh1- check of the compressor.
 #   v2 (1.1): t_pms (the answering mailbox against a simulated peer) and t_txguard (apps/common/txguard.h against a
 #   model of B-ICAT's transmit path). FX.25 and IL2P (t_fec: the specifications' vectors, a published FX.25
-#   codeblock, AFSK end to end through BEAST's receiver with MAIL's hook).
+#   codeblock, AFSK end to end through BEAST's receiver with MAIL's hook). 1.2: t_kiss (KISS TNC, G53) and t_hf300
+#   (HF 300 Bd packet in noise with tuning offsets, G57).
 #   sh apps/mail/test/run.sh            exit 1 on any failure
 set -e
 cd "$(dirname "$0")"
@@ -22,6 +23,9 @@ gcc $CF -I../../common -o $B/host_wl host_wl.c
 gcc $CF -I../../common -o $B/t_pms t_pms.c
 gcc $CF -o $B/t_txguard $C/t_txguard.c
 gcc -O2 -Wall -Wno-unused-function -Wno-misleading-indentation -I../../common -o $B/t_fec t_fec.c -lm   # FX.25 / IL2P (gap G8)
+gcc $CF -fno-sanitize=signed-integer-overflow -Wno-misleading-indentation -I../../common -o $B/t_kiss t_kiss.c -lm   # KISS TNC (G53); afsk1200.h's PLL wraps on purpose
+gcc -O2 -Wall -Wno-unused-function -Wno-misleading-indentation -o $B/t_hf300 t_hf300.c -lm   # HF 300 Bd in noise (G57)
+gcc -O2 -Wall -Wno-unused-function -Wno-misleading-indentation -I../../common -o $B/kiss_tcp kiss_tcp.c   # KISS on host TCP
 $B/t_md5 || fail=1
 TMPD=$B $B/t_lzhuf || fail=1
 $B/t_ax25 | tail -6 || fail=1
@@ -33,6 +37,14 @@ rm -rf $B/pms && mkdir -p $B/pms
 $B/t_pms $B/pms > $B/t_pms.out 2>&1 || { fail=1; cat $B/t_pms.out; }; tail -1 $B/t_pms.out
 $B/t_txguard || fail=1             # the generated channel, decoded back by BEAST's receiver
 $B/t_fec || fail=1                                  # FX.25 / IL2P: spec vectors, round trips, AFSK end to end
+$B/t_kiss || fail=1                                 # KISS framing, the TNC service, PC -> air -> PC at 1200 / 300 Bd
+$B/t_hf300 8000 ${HF_N:-10} > $B/t_hf300.json || fail=1   # 300 Bd decode rate per SNR and tuning offset
+KP=${KISS_PORT:-18301}                                  # KISS over TCP on 127.0.0.1: tools/kiss_client.py against kiss_tcp
+$B/kiss_tcp $KP 6 > $B/kiss_tcp.out 2>&1 & ksrv=$!; i=0; while [ $i -lt 50 ] && ! grep -q listening $B/kiss_tcp.out 2>/dev/null; do i=$((i+1)); sleep 0.1; done
+python3 ../../../tools/kiss_client.py 127.0.0.1:$KP --txdelay 400 --send "N0TNC>APZBST,WIDE1-1:!3330.00N/08454.00W-from the PC" --listen 4 --count 3 > $B/kiss_client.out 2>&1 || fail=1
+wait $ksrv 2>/dev/null || true
+if grep -q "tx: 54 bytes, from N0TNC txdelay 400 ms" $B/kiss_tcp.out && grep -q "N0DEF-9>APZBST:>status from N0DEF" $B/kiss_client.out; then echo "PASS  KISS over TCP (kiss_client.py <-> kiss_tcp)"
+else echo "FAIL  KISS over TCP"; cat $B/kiss_tcp.out $B/kiss_client.out; fail=1; fi
 
 # ---- Winlink over telnet against the fake CMS (127.0.0.1)
 PORT=${FAKE_CMS_PORT:-18772}

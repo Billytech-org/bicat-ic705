@@ -5,13 +5,10 @@
  * word at its run address and the build ID (CRC-32 of the file, ID word zero) in OVL_TAB.build and in ovl_want. The window calls them only through
  * OVL_TAB, read at OVL_RUN (a constant address: no relocation). Included by beast.c after beastnav.h.
  * SPDX-License-Identifier: MIT */
-#define OVL_MAGIC 0x4c564f4eu                                        /* "NOVL" (tools/mkapp_own.py OVL_MAGIC) */
-struct ovl_tab {
-    uint32_t magic, build;                                           /* build: written by the packer */
-    int (*plan)(int32_t, int32_t, int);
-    int (*query)(struct nsearch *, const char *, int32_t, int32_t, struct ns_hit *, int);
-};
-__attribute__((section(".ovl.head"), used)) static const struct ovl_tab OVL_TAB = { OVL_MAGIC, 0, rt_plan_ovl, ns_query };
+#include "beastui.h"                                                 /* the restyle's kit */
+#include "beastui_scr.h"                                             /* the restyle's screens: OVL_TAB entries (o_*) */
+__attribute__((section(".ovl.head"), used)) static const struct ovl_tab OVL_TAB = { OVL_MAGIC, 0, rt_plan_ovl, ns_query,
+    ui_start, o_theme, ui_gtext, ui_gtext_w, o_title, o_tabs, o_button, o_card, o_los, o_banner, o_route, o_body, o_map, o_post, o_tint };
 static volatile uint32_t ovl_want __attribute__((used)) = 0xffffffffu;   /* the packer writes NAV.OVL's build ID here */
 static int ovl_ok;                                                   /* 1: NAV.OVL loaded and checked (until BEAST exits) */
 static uint32_t ovl_crc(const uint8_t *p, int n)                     /* zlib.crc32 with bytes 4..7 (the build ID) as zero */

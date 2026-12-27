@@ -7,7 +7,7 @@
   "C4FM": "Yaesu digital voice modulation", "C7E": "P25 NAC value in a test table", "DC2DEC": "Codec 2 decoder name",
   "DF2T": "biquad direct form II transposed", "E2E": "end to end", "F1B": "ITU emission designator", "F7E": "P25 NAC value",
   "FT2D": "Yaesu FT2D radio model", "FT8CAPA": "FT8 capacity constant", "FT8DEC": "FT8 decoder name", "I2C": "bus name",
-  "J2B": "ITU emission designator", "JS8C": "JS8 decoder app name", "JT4A": "JT4 submode", "JT4DEC": "JT4 decoder name",
+  "J2B": "ITU emission designator", "JS8C": "JS8 decoder app name", "JT4A": "JT4 submode", "JT4DEC": "JT4 decoder name", "JT9A": "JT9 submode", "JT9DEC": "JT9 decoder name (apps/jt65/jt65.c)",
   "JT4G": "JT4 submode", "L05A": "ACARS label in the public-domain recording", "M17C": "M17 name", "M17LSF": "M17 link setup frame",
   "M17RX": "M17 name", "M17STR": "M17 stream frame", "M17TX": "M17 name", "M1B": "ACARS message label", "M1FMC": "ACARS label",
   "M2FMC": "ACARS label", "M3FMC": "ACARS label", "M7D": "FreeDV mode macro", "M7E": "FreeDV mode macro",
@@ -66,9 +66,14 @@
   "KK4HEJ": "published author of the cited IL2P specification draft (N. Carrillo, tarpn.net)",
   "M0NKA": "author of the mcHF and its MarsChat format, credited where MARSCHAT receive is described",
   "LX3JL": "author of the public xlxd reflector project, cited in docs/provenance.json",
-  "IZ0JNY": "author of the public CWKey project, cited in docs/provenance.json (feature comparison)"
+  "IZ0JNY": "author of the public CWKey project, cited in docs/provenance.json (feature comparison)",
+  "K3MC": "author of the KISS TNC protocol paper (Chepponis, Karn 1987), cited as the source of apps/common/kiss.h",
+  "KA9Q": "author of the KISS TNC protocol paper (Chepponis, Karn 1987), cited as the source of apps/common/kiss.h"
  },
  "vectors": {
+  "G3LTF": "example message of the published JT65 paper (QEX 2005, Figure 2): a code vector of apps/jt65/test",
+  "G3LTE": "example message of the published JT65 paper (QEX 2005, Figure 2): a code vector of apps/jt65/test",
+  "DL9KR": "example message of the published JT65 paper (QEX 2005, Figure 2): a code vector of apps/jt65/test",
   "2E0ABC": "call-shape example", "3Y0J": "prefix test vector", "9A1A": "prefix test vector", "9A1AA": "prefix test vector",
   "DB0ABC": "repeater-shape example", "DL1ABC": "call-shape example", "DL1XYZ": "call-shape example", "G4ABC": "call-shape example",
   "G4XYZ": "call-shape example", "J1ABC": "call-shape example", "JA1XYZ": "call-shape example", "JA1ZZZ": "call-shape example",

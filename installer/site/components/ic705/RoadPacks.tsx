@@ -2,9 +2,11 @@
 // Map maker section 7, road navigation: tick the states you drive in, the page picks the smallest BillyBEAST NAV pack
 // that has them all and writes it to the SD card (File System Access, each file read back and checked), or offers its
 // zip. The packs are built every three months from OpenStreetMap by the IC705 repo's apps/beast/nav/navset.py and
-// served from this site under /nav/ (lib/navpacks.ts has the paths). A card holds one road pack.
+// served from this site under /nav/ (lib/navpacks.ts has the paths). A card holds one road pack. The states are ticked
+// once, at the top of the page (StatePicker.tsx, lib/statepick.ts), for the map layers and this section together.
 import { useEffect, useMemo, useState } from 'react';
-import { NAV_CURRENT, NavPack, NavSet, STATES, STATE_NAME, choosePacks, mb, navUrl, roomNeeded } from '@/lib/navpacks';
+import { NavPack, NavSet, STATE_NAME, choosePacks, loadNavSet, mb, navUrl, roomNeeded } from '@/lib/navpacks';
+import { lockPick, setRoadBytes, useStatePick } from '@/lib/statepick';
 import { FileResult, Progress, writePack, writeOrder } from './navwrite';
 
 const day = (iso: string) => new Date(iso.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -21,7 +23,7 @@ function PackLine({ p }: { p: NavPack }) {
 export default function RoadPacks() {
   const [set, setSet] = useState<NavSet | null>(null);
   const [err, setErr] = useState('');
-  const [ticked, setTicked] = useState<string[]>([]);
+  const { ticked } = useStatePick();
   const [chosen, setChosen] = useState<string | null>(null);       // a pack picked from a cover list
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<string[]>([]);
@@ -29,16 +31,7 @@ export default function RoadPacks() {
   const [prog, setProg] = useState<Progress | null>(null);
   const [fsa, setFsa] = useState(false);
   useEffect(() => { setFsa(typeof window !== 'undefined' && 'showDirectoryPicker' in window); }, []);
-  useEffect(() => {
-    (async () => {
-      const cur = await fetch(NAV_CURRENT, { cache: 'no-cache' });
-      if (!cur.ok) throw new Error(`HTTP ${cur.status}`);
-      const { set: id } = await cur.json();
-      const r = await fetch(navUrl(id, 'index.json'), { cache: 'no-cache' });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      setSet(await r.json());
-    })().catch(e => setErr(String(e?.message || e)));
-  }, []);
+  useEffect(() => { loadNavSet().then(setSet).catch(e => setErr(String(e?.message || e))); }, []);
 
   const choice = useMemo(() => (set ? choosePacks(set, ticked) : null), [set, ticked]);
   const pack = useMemo(() => {
@@ -46,13 +39,12 @@ export default function RoadPacks() {
     if (choice.one) return choice.one;
     return choice.cover.find(p => p.id === chosen) || null;
   }, [set, choice, chosen]);
-  const divisions = useMemo(() => (set ? set.packs.filter(p => p.kind === 'division') : []), [set]);
-  const toggle = (s: string) => { setChosen(null); setRes(null); setLog([]); setTicked(t => (t.includes(s) ? t.filter(x => x !== s) : [...t, s])); };
-  const tickAll = (st: string[]) => { setChosen(null); setRes(null); setLog([]); setTicked(st); };
+  useEffect(() => { setChosen(null); setRes(null); setLog([]); }, [ticked]);
+  useEffect(() => { setRoadBytes(pack ? pack.card_bytes : 0); }, [pack]);
 
   async function write() {
     if (!set || !pack) return;
-    setBusy(true); setRes(null); setLog([]);
+    setBusy(true); lockPick(true); setRes(null); setLog([]);
     const say = (s: string) => setLog(l => [...l, s]);
     try {
       const root = await (window as any).showDirectoryPicker({ mode: 'readwrite', id: 'beastnav' });
@@ -64,7 +56,7 @@ export default function RoadPacks() {
         : 'FAIL: the pack is not complete on the card. Write it again; BillyBEAST may route wrongly with a mix of two packs.');
     } catch (e: any) {
       say(e?.name === 'AbortError' ? 'Cancelled.' : 'STOPPED: ' + (e?.message || e));
-    } finally { setBusy(false); setProg(null); }
+    } finally { setBusy(false); lockPick(false); setProg(null); }
   }
 
   const ok = res && pack && res.length === pack.files.length && res.every(x => x.ok);
@@ -78,7 +70,7 @@ export default function RoadPacks() {
         Census address ranges, one pack per state and one per region, and this page copies the one you need.
       </p>
       <ul className="text-white/60 text-sm mt-2 list-disc pl-5 space-y-1">
-        <li><b>One pack per card.</b> BillyBEAST routes only inside the pack on its card: a route can't run from one pack into another. Tick every state you'll drive in, and the page finds the smallest pack that has them all.</li>
+        <li><b>One pack per card.</b> BillyBEAST routes only inside the pack on its card: a route can't run from one pack into another. Tick every state you'll drive in (at the top of the page), and the page finds the smallest pack that has them all.</li>
         <li>The files go in <code>IC-705\Apps\</code> next to <code>BEAST.APP</code>: <code>ROUTE.NAV</code>, <code>SEARCH.NAV</code>, <code>ROADS.MAP</code>, <code>VOICE.PAK</code>, <code>NAVDATA.TXT</code>. Another pack's files are replaced.</li>
         <li>Needs BillyBEAST with its <code>NAV.OVL</code> from the same release. Car routing only; no turn restrictions yet.</li>
       </ul>
@@ -86,26 +78,9 @@ export default function RoadPacks() {
       {set && (
         <>
           <p className="text-xs text-white/50 mt-3" data-testid="roadpacks-set">Road data of {day(set.osm_date)} · {set.packs.length} packs</p>
-          <fieldset className="mt-3">
-            <legend className="text-sm text-white/80">Where will you drive?</legend>
-            <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 gap-y-1 text-sm" data-testid="statelist">
-              {STATES.map(([s, name]) => (
-                <label key={s} className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={ticked.includes(s)} onChange={() => toggle(s)} data-testid={`state-${s}`} disabled={busy} />
-                  <span className={ticked.includes(s) ? 'text-white' : 'text-white/70'}>{name}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="mt-2 flex flex-wrap gap-2 text-xs" data-testid="divisions">
-            <span className="text-white/50">A whole region:</span>
-            {divisions.map(d => (
-              <button key={d.id} onClick={() => tickAll(d.states)} disabled={busy} data-testid={`div-${d.id}`}
-                className="rounded border border-white/20 px-2 py-0.5 text-white/70 hover:border-accent/60">{d.name}</button>
-            ))}
-            {ticked.length > 0 && <button onClick={() => tickAll([])} disabled={busy} className="rounded border border-white/20 px-2 py-0.5 text-white/50" data-testid="clear">Clear</button>}
-          </div>
-
+          <p className="text-sm text-white/70 mt-3" data-testid="roadstates">
+            {ticked.length ? <>For {ticked.map(x => STATE_NAME[x] || x).join(', ')}{' '}</> : <>Tick the states you'll drive in{' '}</>}
+            <a href="#states" className="text-accent hover:underline">{ticked.length ? '(change them at the top of the page)' : 'at the top of the page'}</a>.</p>
           {choice && ticked.length > 0 && (
             <div className="mt-4 rounded-lg border border-white/10 p-3 text-sm" data-testid="pick">
               {choice.missing.length > 0 && (

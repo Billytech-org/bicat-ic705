@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-BICAT-Proprietary  (c) 2026 Billy G. Alexander
  * A generated packet channel for MAIL's tests (N0 calls only): five AX.25 frames as 1200 Bd AFSK, made with
  * BillyBEAST's modulator (apps/beast/aprs_tx.h) and ax25.h, 1.5 s apart, with a little noise, 48 kHz mono WAV:
- *   1 UI     N0BBS > N0TEST    "you have mail"                      -> inbox: UI frame
- *   2 I      N0BBS > N0OTHR    "SP N0TEST @ N0BBS ..."              -> inbox: heard for you at N0BBS
+ *   1 UI     N0MAIL > N0TEST    "you have mail"                      -> inbox: UI frame
+ *   2 I      N0MAIL > N0OTHR    "SP N0TEST @ N0MAIL ..."              -> inbox: heard for you at N0MAIL
  *   3 SABM   N0FRND > N0TEST                                        -> inbox: connect attempt (MAIL does not answer)
  *   4 I      N0FRND > N0TEST   "Hi, are you on? de N0FRND"          -> inbox: text from N0FRND
- *   5 UI     N0BBS > BEACON    "N0BBS mailbox ..."                  -> monitor only
+ *   5 UI     N0MAIL > BEACON    "N0MAIL mailbox ..."                  -> monitor only
  * Then it decodes its own audio (48 kHz -> 8 kHz, BEAST's receiver, MAIL's classifier) and checks the five results.
  *   gcc -O2 -Wall -I../../common -o pktwav pktwav.c && ./pktwav OUT.wav          (exit 1 if a frame is not right) */
 #include <stdio.h>
@@ -38,11 +38,11 @@ int main(int argc, char **argv)
     if (argc != 2) { fprintf(stderr, "usage: pktwav OUT.wav\n"); return 2; }
     cap = FS * 30; pcm = malloc(sizeof *pcm * (size_t)cap);
     static const struct { const char *src, *dst; uint8_t ctl; const char *info; int want; } F[5] = {
-        { "N0BBS", "N0TEST", AX_UI, "N0TEST: you have 2 new messages on N0BBS. 73", MRX_UI },
-        { "N0BBS", "N0OTHR", 0 << 1 | 0 << 5, "SP N0TEST @ N0BBS\rSubject: Field day plans\rMeet at the park at 0900. 73 de N0OTHR\r", MRX_HEARD },
+        { "N0MAIL", "N0TEST", AX_UI, "N0TEST: you have 2 new messages on N0MAIL. 73", MRX_UI },
+        { "N0MAIL", "N0OTHR", 0 << 1 | 0 << 5, "SP N0TEST @ N0MAIL\rSubject: Field day plans\rMeet at the park at 0900. 73 de N0OTHR\r", MRX_HEARD },
         { "N0FRND", "N0TEST", AX_SABM | AX_PF, 0, MRX_TRIED },
         { "N0FRND", "N0TEST", 0 << 1 | 0 << 5, "Hi, are you on? de N0FRND", MRX_IFRAME },
-        { "N0BBS", "BEACON", AX_UI, "N0BBS mailbox on 145.050 - test signal, N0 calls only", MRX_NONE },
+        { "N0MAIL", "BEACON", AX_UI, "N0MAIL mailbox on 145.050 - test signal, N0 calls only", MRX_NONE },
     };
     struct tx_mod m; tx_mod_init(&m, FS, 12000); silence(800);
     for (int i = 0; i < 5; i++) { uint8_t f[AX25_MAXFRAME]; int n = frame(f, F[i].src, F[i].dst, F[i].ctl, F[i].info); tx_packet(&m, f, n, 300, put, 0); silence(1500); }

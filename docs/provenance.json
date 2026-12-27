@@ -23,7 +23,9 @@
   "CWDX",
   "CWDXSET",
   "AUTOSET",
-  "ACARS"
+  "ACARS",
+  "JT65",
+  "JT9"
  ],
  "files": [
   {
@@ -1691,7 +1693,7 @@
   },
   {
    "path": "apps/launch/launch.c",
-   "lines": 713,
+   "lines": 725,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
@@ -4612,7 +4614,7 @@
   },
   {
    "path": "tools/mksite_ic705.py",
-   "lines": 473,
+   "lines": 490,
    "kind": "build/tool",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5872,7 +5874,7 @@
   },
   {
    "path": "tools/cfgschema.py",
-   "lines": 1106,
+   "lines": 1204,
    "kind": "build/tool",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5898,7 +5900,7 @@
   },
   {
    "path": "tests/cfgschema/test_schema.py",
-   "lines": 1108,
+   "lines": 1216,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5924,7 +5926,7 @@
   },
   {
    "path": "tests/cfgschema/test_cfgwrite.py",
-   "lines": 442,
+   "lines": 443,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -5976,7 +5978,7 @@
   },
   {
    "path": "tests/cfgschema/profiles.py",
-   "lines": 81,
+   "lines": 102,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -6667,7 +6669,7 @@
   },
   {
    "path": "apps/mail/mail.c",
-   "lines": 675,
+   "lines": 860,
    "kind": "source",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -6764,7 +6766,7 @@
   },
   {
    "path": "apps/mail/test/run.sh",
-   "lines": 62,
+   "lines": 84,
    "kind": "test",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
@@ -8550,31 +8552,48 @@
   },
   {
    "path": "apps/beast/beastui.h",
-   "lines": 207,
+   "lines": 234,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
    "holder": "Billy G. Alexander",
    "upstream": "",
    "evidence": "SPDX-License-Identifier: MIT */",
-   "note": "BEAST UI restyle kit (BEAST_UI only; Phase 1 mockups, web build): themes, BFONT.PAK fonts / icons, AA shapes",
+   "note": "BEAST UI restyle kit (window): fonts from BFONT.PAK, AA shapes, icons, fast blend; 2026-12-25",
    "linked_into": [
-    "BEASTWEB (BEAST_UI mockup build)"
+    "BEAST",
+    "BEASTWEB"
    ],
    "public_blocker": false
   },
   {
    "path": "apps/beast/beastui_scr.h",
-   "lines": 291,
+   "lines": 370,
    "kind": "source",
    "origin": "own",
    "licence": "MIT",
    "holder": "Billy G. Alexander",
    "upstream": "",
    "evidence": "SPDX-License-Identifier: MIT */",
-   "note": "BEAST UI restyle screens (BEAST_UI only; Phase 1 mockups, web build)",
+   "note": "BEAST UI restyle screens (NAV.OVL): themes, sun (NIXIE nxsun.h equations, single precision), night tint; 2026-12-25",
    "linked_into": [
-    "BEASTWEB (BEAST_UI mockup build)"
+    "BEAST",
+    "BEASTWEB"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/beast/tools/mkui.py",
+   "lines": 452,
+   "kind": "tool",
+   "origin": "own",
+   "licence": "MIT",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "# SPDX-License-Identifier: MIT",
+   "note": "builds BFONT.PAK / BFONTL.PAK / BFONT.TXT from the pinned Atkinson Hyperlegible TTFs (fetched, SHA-256 checked) + own icons",
+   "linked_into": [
+    "BEAST (card files, build tool)"
    ],
    "public_blocker": false
   },
@@ -8943,6 +8962,286 @@
    "linked_into": [
     "B-ICAT runtime (firmware patch)"
    ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/rs63.h",
+   "lines": 204,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/jtk G4): RS(63,12) encoder, BM errors-and-erasures decoder, stochastic-erasure soft search. Sources: K1JT QEX 2005 (JT65 protocol), Franke / Taylor QEX 2016 (soft-decision idea), Lin / Costello ch. 7, Blahut ch. 7; code parameters measured on jt65code output as a black box (apps/jt65/test/derive.py); no other implementation consulted",
+   "note": "",
+   "linked_into": [
+    "JT65",
+    "JT9"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/jt65_msg.h",
+   "lines": 139,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/jtk G4): JT65 / JT9 channel symbols and tone generator. Sources: K1JT QEX 2005 sections 4-8, WSJT-X User Guide 18.2.5 / 18.2.6; interleaver / Gray / layout measured on jt65code / jt9code / jt4code output as black boxes",
+   "note": "",
+   "linked_into": [
+    "JT65",
+    "JT9"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/jt65_rx.h",
+   "lines": 474,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/jtk G4): JT65 / JT9 receiver. Sources: K1JT QEX 2005 section 9, Proakis 5.4 / 14.3, Oppenheim / Schafer 9.2; reuses own fsk4_rx.h / wspr_fec.h",
+   "note": "",
+   "linked_into": [
+    "JT65",
+    "JT9"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/jt65.c",
+   "lines": 404,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/jtk G4): JT65.APP / JT9.APP, built on the own JT4 app (apps/jt4pi4/digi4.c) with the decoder swapped",
+   "note": "",
+   "linked_into": [
+    "JT65",
+    "JT9"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/build.sh",
+   "lines": 27,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own build script 2026-12-25 (Arm GNU Toolchain 13.3.rel1)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/.gitignore",
+   "lines": 2,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/test/t_jt65msg.c",
+   "lines": 66,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/test/jt65sim_rx.c",
+   "lines": 124,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: own modulator + AWGN decode-rate sweeps, noise-only runs, WAV in / out",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/test/run.sh",
+   "lines": 35,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test runner 2026-12-25",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/test/derive.py",
+   "lines": 65,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: runs the Debian wsjtx 2.6.1 jt65code / jt9code programs as black boxes (their printed symbols only, never their sources) and measures the code details",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/test/interop.py",
+   "lines": 55,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: interop with the Debian wsjtx 2.6.1 programs as black-box peers (jt9 decodes the own TX, jt65sim makes RX test files)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/jt65/test/vectors.txt",
+   "lines": 14,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own test data 2026-12-25: channel symbols printed by jt65code / jt9code (wsjtx 2.6.1) for 13 messages with N0 / K1ABC example calls (data, not code)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/JT65.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_jt65.png",
+   "note": "",
+   "linked_into": [
+    "JT65 (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "art/radio/JT9.BIC",
+   "lines": null,
+   "kind": "data",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own 2026-12-25: tools/mkbic.py from art/masters/icon_jt9.png",
+   "note": "",
+   "linked_into": [
+    "JT9 (card file)"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/common/kiss.h",
+   "lines": 101,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/jtk G53): KISS framing, parameters, AX.25 address check. Source: Chepponis K3MC / Karn KA9Q, 'The KISS TNC' (ARRL 6th Computer Networking Conference, 1987); no other implementation consulted",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/mailkiss.h",
+   "lines": 119,
+   "kind": "source",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own code 2026-12-25 (work/jtk G53): MAIL's KISS TNC service over B-ICAT's server socket (docs/RUNTIME_RA.md)",
+   "note": "",
+   "linked_into": [
+    "MAIL"
+   ],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/t_kiss.c",
+   "lines": 140,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25 (KISS framing, the TNC service with a scripted network, PC -> air -> PC through BEAST's modem)",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/kiss_tcp.c",
+   "lines": 63,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25: the TNC service on host TCP sockets for tools/kiss_client.py",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "apps/mail/test/t_hf300.c",
+   "lines": 81,
+   "kind": "test",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own host test 2026-12-25 (G57): 300 Bd AFSK decode rate in white noise with tuning offsets",
+   "note": "",
+   "linked_into": [],
+   "public_blocker": false
+  },
+  {
+   "path": "tools/kiss_client.py",
+   "lines": 100,
+   "kind": "build/tool",
+   "origin": "own",
+   "licence": "LicenseRef-BICAT-Proprietary",
+   "holder": "Billy G. Alexander",
+   "upstream": "",
+   "evidence": "own tool 2026-12-25 (G53): KISS-over-TCP test client. Sources: the KISS paper (1987), AX.25 2.2 address format",
+   "note": "",
+   "linked_into": [],
    "public_blocker": false
   }
  ],
@@ -9702,6 +10001,8 @@
      ]
     }
    ]
-  }
+  },
+  "kiss_hf_20261225": "work/jtk (G53, G57): M. Chepponis K3MC, P. Karn KA9Q, 'The KISS TNC: A simple Host-to-TNC communications protocol' (ARRL 6th Computer Networking Conference, 1987); KISS over TCP port 8001 as a convention of PC packet programs; HF packet 300 Bd 1600 / 1800 Hz from BillyBEAST's own modem (d6a3de3). No TNC or client code read; PC programs are black-box peers on the radio to-do list only.",
+  "jt65_jt9_20261225": "work/jtk (G4): K1JT, 'The JT65 Communications Protocol', QEX Sept./Oct. 2005; S. Franke K9AN, J. Taylor K1JT, 'Open Source Soft-Decision Decoder for the JT65 (63,12) Reed-Solomon Code', QEX May/June 2016 (the algorithm idea only); WSJT-X User Guide 2.7 sections 18.2.4-18.2.6 and Table 8. WSJT-X's GPL code never read; its Debian 2.6.1 programs (jt65code, jt9code, jt4code, jt65sim, jt9) used only as black boxes for symbols, test files and interop."
  }
 }

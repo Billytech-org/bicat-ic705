@@ -82,6 +82,9 @@ FILES = {
     'CWDX.APP':    (A('cwdx', 'CWDX.APP'), 'CWDX: multi-signal CW decoder, best CW-lab engine on the selected signal (overlay)'),
     'BEAST.APP':   (A('beast', 'BEAST.APP'), 'BillyBEAST APRS Decoder (full screen): heard, stations, messages'),
     'NAV.OVL':     (A('beast', 'NAV.OVL'), 'BillyBEAST-NAV route planner and place search (BEAST.APP loads it when used)'),
+    'BFONT.PAK':   (A('beast', 'BFONT.PAK'), 'BillyBEAST screen fonts and icons (Atkinson Hyperlegible, OFL 1.1; tools/mkui.py)'),
+    'BFONTL.PAK':  (A('beast', 'BFONTL.PAK'), 'BillyBEAST large text fonts and icons (fontsize=2; Atkinson Hyperlegible, OFL 1.1)'),
+    'BFONT.TXT':   (A('beast', 'BFONT.TXT'), 'BillyBEAST fonts: the SIL Open Font License 1.1 and the font copyright'),
     'BEASTDEV.TXT': (A('beast', 'BEASTDEV.TXT'), 'BillyBEAST device names (APRS device list by OH7LZB / aprs.fi, CC BY-SA 2.0)'),
     'SYMBILLY.PAK': (A('beast', 'SYMBILLY.PAK'), 'BillyBEAST APRS map symbols, own Hellbilly set (182 images, tools/mksym.py)'),
     'SYMAPRS.PAK':  (A('beast', 'SYMAPRS.PAK'), 'APRS map symbols, aprs.fi set by OH7LZB (github.com/hessu/aprs-symbols; SETTINGS > SYM)'),
@@ -90,7 +93,9 @@ FILES = {
     'FT8.APP':     (A('ft8', 'FT8.APP'), 'FT8 (own code, apps/ft8 on the own FT8/FT4 core): decoder panel + QSO automation (AUTOSET); owner switch 2026-12-08'),
     'JT4.APP':     (A('jt4pi4', 'JT4.APP'), 'JT4 A-G (own code, apps/jt4pi4): decoder panel + QSO automation (AUTOSET); owner switch 2026-12-08'),
     'PI4.APP':     (A('jt4pi4', 'PI4.APP'), 'PI4 beacon RX / TX (own code, apps/jt4pi4); owner switch 2026-12-10'),
-    'MAIL.APP':    (A('mail', 'MAIL.APP'), 'MAIL: packet BBS mailbox + Winlink over telnet (full screen; connect out needs tx=1)'),
+    'JT65.APP':    (A('jt65', 'JT65.APP'), 'JT65 A-C (own code, apps/jt65): decoder panel + QSO automation (AUTOSET); RX, TX behind the gates (t2exec=1)'),   # work/jtk G4
+    'JT9.APP':     (A('jt65', 'JT9.APP'), 'JT9 A-H (own code, apps/jt65): decoder panel + QSO automation (AUTOSET); RX, TX behind the gates (t2exec=1)'),   # work/jtk G4
+    'MAIL.APP':    (A('mail', 'MAIL.APP'), 'MAIL: packet BBS mailbox + Winlink over telnet + KISS TNC over Wi-Fi (1.2), 1200 / HF 300 Bd (full screen; connect out needs tx=1)'),
     'HOTSPOT.APP': (A('hotspot', 'HOTSPOT.APP'), 'HOTSPOT: M17 reflector listener over Wi-Fi (needs B-ICAT API 34; never transmits on RF)'),
     # BillySpot (work/billyspot, 2026-12-25)
     'BILLYSPT.APP': (A('billyspot', 'BILLYSPT.APP'), 'BillySpot: DMR / YSF / P25 / NXDN / M17 hotspot and bridge over Wi-Fi (API 34; 705 only = never transmits, the default)'),
@@ -100,7 +105,7 @@ PROFILES = {
     'minimal': ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD'],
     'full':    ['LAUNCH.APP', 'FRANKEN.APP', 'VOCDEC.MOD', 'AMBE2E.MOD', 'IMBEE.MOD', 'C2ENC.MOD', 'AMBE2.MOD', 'IMBE.MOD', 'NIXIE.APP', 'NIXWORLD.BIC', 'NIXTZ.BIN',
                 'AUDMON.APP', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP', 'SSTV.APP', 'HELL.APP', 'BBIT.APP', 'NAVTEX.APP', 'FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC', 'Q65.APP', 'FREEDV.APP', 'SCOPE3D.APP',
-                'DTMF.APP', 'POTA.APP', 'CONTEST.APP', 'DXCLUS.APP', 'WX.APP', 'SWLIST.APP',
+                'DTMF.APP', 'POTA.APP', 'CONTEST.APP', 'DXCLUS.APP', 'WX.APP', 'SWLIST.APP', 'JT65.APP', 'JT9.APP',
                 'HOTSPOT.APP', 'SAT.APP', 'FOX.APP', 'SCOUT.APP', 'MORSE.APP',
                 'BILLYSPT.APP'],   # BillySpot (work/billyspot)
 }
@@ -110,12 +115,12 @@ PROFILES['cwlab'] = ['CWDX.APP', 'CWDXSET.APP', 'CWMF.APP', 'CWFIT.APP', 'CWSKIM
 # modules (source only, the user builds them), no utilities except SYSMON (no AUDMON, no CW lab engines, no bench apps).
 PROFILES['public'] = ['LAUNCH.APP', 'NIXIE.APP', 'NIXWORLD.BIC', 'NIXTZ.BIN', 'SYSMON.APP', 'FT8.APP', 'JT4.APP', 'PI4.APP', 'WSPR.APP',
                       'SSTV.APP', 'HELL.APP', 'BBIT.APP', 'NAVTEX.APP', 'FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC',
-                      'Q65.APP', 'FREEDV.APP', 'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'CWDX.APP', 'CWDXSET.APP', 'CWNN.BIN', 'SCOPE3D.APP', 'DTMF.APP', 'POTA.APP', 'HOTSPOT.APP',
-                      'SAT.APP', 'FOX.APP', 'SCOUT.APP', 'MORSE.APP', 'CONTEST.APP', 'DXCLUS.APP', 'WX.APP', 'SWLIST.APP',
+                      'Q65.APP', 'FREEDV.APP', 'BEAST.APP', 'NAV.OVL', 'BFONT.PAK', 'BFONTL.PAK', 'BFONT.TXT', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'CWDX.APP', 'CWDXSET.APP', 'CWNN.BIN', 'SCOPE3D.APP', 'DTMF.APP', 'POTA.APP', 'HOTSPOT.APP',
+                      'SAT.APP', 'FOX.APP', 'SCOUT.APP', 'MORSE.APP', 'CONTEST.APP', 'DXCLUS.APP', 'WX.APP', 'SWLIST.APP', 'JT65.APP', 'JT9.APP',
                       'BILLYSPT.APP']   # BillySpot (work/billyspot)
 # owner: the owner's own radio - everything that works on it (full + BillyBEAST + the CW decoders), no bench tests
 PROFILES['owner'] = PROFILES['full'] + ['FT4.APP', 'WEFAX.APP', 'POCSAG.APP', 'ACARS.APP', 'JS8.APP', 'JS8.DIC', 'Q65.APP', 'FREEDV.APP', 'NAVTEX.APP',
-                                        'BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT', 'MAIL.APP', 'HOTSPOT.APP',
+                                        'BEAST.APP', 'NAV.OVL', 'BFONT.PAK', 'BFONTL.PAK', 'BFONT.TXT', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT', 'MAIL.APP', 'HOTSPOT.APP',
                                         'BILLYSPT.APP'] + PROFILES['cwlab']   # BillySpot (work/billyspot)
 PROFILES['owner'] = list(dict.fromkeys(PROFILES['owner']))
 for _p in ('full', 'public', 'owner'):                     # BACKUP.APP: every card gets the backup tool (2026-12-06)
@@ -128,7 +133,7 @@ for _p in ('full', 'owner'):                               # FreeDV 700D / 700E 
 PROFILES['bench'] = ['PARROT.APP', 'VOXTEST.APP', 'PTTSCAN.APP', 'TXTEST.APP', 'SDWTEST.APP', 'SEEKT.APP', 'CRASHD.APP', 'CRASHP.APP',
                      'CRASHU.APP', 'HANG.APP', 'SVCDUMP.APP', 'FRNKTEST.APP', 'MICPROBE.APP']
 PROFILES['ownerbench'] = PROFILES['owner'] + PROFILES['bench']
-PROFILES['dev'] = PROFILES['full'] + ['BEAST.APP', 'NAV.OVL', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT'] + ['PARROT.APP', 'VOXTEST.APP', 'PTTSCAN.APP', 'TXTEST.APP', 'SDWTEST.APP', 'SEEKT.APP'] + PROFILES['cwlab']
+PROFILES['dev'] = PROFILES['full'] + ['BEAST.APP', 'NAV.OVL', 'BFONT.PAK', 'BFONTL.PAK', 'BFONT.TXT', 'BEASTDEV.TXT', 'SYMBILLY.PAK', 'SYMAPRS.PAK', 'SYMAPRS.TXT'] + ['PARROT.APP', 'VOXTEST.APP', 'PTTSCAN.APP', 'TXTEST.APP', 'SDWTEST.APP', 'SEEKT.APP'] + PROFILES['cwlab']
 
 TXMEM_STARTER = """# B-ICAT TX memories (HELL, SSTV, B-Bit). [Group], then one message per line.
 # {CALL} = BICAT.CFG mycall=, {LOC} = locator=, {DX} = the station you work (typed in the app).

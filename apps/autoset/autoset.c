@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-BICAT-Proprietary  (c) 2026 Billy G. Alexander
  * Algorithm sources: none (settings form, B-ICAT API 9 forms; the keys of apps/common/autoseq.h, docs/AUTOSEQ.md).
  *
- * AUTOSET: the QSO automation settings of FT8, FT4, Q65, JT4 and JS8 (full screen, B-ICAT's form). Started by the
- * app's SET button (FT4, Q65), its SETTINGS page (JS8) or a touch on its "SET:" line (FT8, JT4 on B-ICAT's decoder
+ * AUTOSET: the QSO automation settings of FT8, FT4, Q65, JT4, JS8, JT65 and JT9 (full screen, B-ICAT's form). Started by the
+ * app's SET button (FT4, Q65), its SETTINGS page (JS8) or a touch on its "SET:" line (FT8, JT4, JT65, JT9 on B-ICAT's decoder
  * panel); it edits that app's <APP>.CFG (B-ICAT's app_prev says which), SAVE keeps the file's other lines (JS8.CFG
  * dec=, JT4.CFG sub=), EXIT starts the app again. The last line, ABOUT, shows the ABOUT screen.
  * 1.2 (2026-12-09): USER SLOTS - eight texts per app (slot1= .. slot8=), each checked against the app's protocol
@@ -213,14 +213,14 @@ int app_main(const struct icap_svc *svc)
         return 1;
     }
     struct gfx_surf s = { g.px, g.w, g.h, g.stride }; S = s;
-    /* which app: the one that started us (FT8 / FT4 / Q65 / JT4 / JS8), its .CFG */
+    /* which app: the one that started us (FT8 / FT4 / Q65 / JT4 / JS8 / JT65 / JT9), its .CFG */
     char prev[16]; prev[0] = 0; if (bicat_app_prev(prev, sizeof prev) != 0) prev[0] = 0;
-    static const char *const KNOWN[5] = { "FT8", "FT4", "Q65", "JT4", "JS8" };
+    static const char *const KNOWN[7] = { "FT8", "FT4", "Q65", "JT4", "JS8", "JT65", "JT9" };   /* JT65 / JT9: 72-bit as JT4 */
     int a = 0;
-    for (int k = 0; k < 5; k++) { const char *n = KNOWN[k]; int j = 0;          /* case-blind letters, digits as they are */
+    for (int k = 0; k < 7; k++) { const char *n = KNOWN[k]; int j = 0;          /* case-blind letters, digits as they are */
         while (n[j] && (prev[j] >= 'a' && prev[j] <= 'z' ? prev[j] - 32 : prev[j]) == n[j]) j++;
         if (!n[j] && (prev[j] == '.' || !prev[j])) a = k; }
-    appk = a; proto = a == 3 ? SL_JT4 : a == 4 ? SL_JS8 : SL_FT;
+    appk = a; proto = a == 3 || a >= 5 ? SL_JT4 : a == 4 ? SL_JS8 : SL_FT;
     { int fd = icap_open("@MYCALL", ICAP_O_READ), n = 0; if (fd >= 0) { n = icap_read(fd, me, sizeof me - 1); icap_close(fd); }
       me[n < 0 ? 0 : n] = 0; for (int i = 0; me[i]; i++) { if (me[i] <= ' ') { me[i] = 0; break; } if (me[i] >= 'a' && me[i] <= 'z') me[i] -= 32; }
       fd = icap_open("@MYLOC", ICAP_O_READ); n = 0; if (fd >= 0) { n = icap_read(fd, grid, sizeof grid - 1); icap_close(fd); }

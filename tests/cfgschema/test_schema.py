@@ -108,6 +108,7 @@ def test_schema_self_check():
 
 INDIRECT = {('LAUNCH.CFG', 'sort'): "b[i] == 's' && b[i + 1] == 'o'", ('WSPR.CFG', 'dbm'): "b[i] == 'd' && b[i + 1] == 'b'",
             ('WSPR.CFG', 'txhz'): "b[i] == 't' && b[i + 1] == 'x'", ('JT4.CFG', 'sub'): "(p[0] == 's' || p[0] == 'S')",
+            ('JT65.CFG', 'sub'): "(p[0] == 's' || p[0] == 'S')", ('JT9.CFG', 'sub'): "(p[0] == 's' || p[0] == 'S')",
             ('SSTV.CFG', 'mode'): "p[0] == 'm' && p[1] == 'o'", ('SSTV.CFG', 'save'): "p[0] == 's' && p[1] == 'a'",
             ('FREEDV.CFG', 'mode'): "b[0] == 'm'"}
 
@@ -147,8 +148,10 @@ READERS = {'BICAT.CFG': ('bicat/runtime/cfg.c', 'int bicat_cfg_load(', 'for (cha
            'SCOUT.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
            'MORSE.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
            'SWLIST.CFG': ('apps/common/kvcfg.h', 'static void kv_load(', 'for (const char *l = b;'),
-           ('JT4.CFG', 'sub'): ('apps/jt4pi4/digi4.c', 'static void read_cfg(void)', 'for (')}
-for _f in ('FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG'):
+           ('JT4.CFG', 'sub'): ('apps/jt4pi4/digi4.c', 'static void read_cfg(void)', 'for ('),
+           ('JT65.CFG', 'sub'): ('apps/jt65/jt65.c', 'static void read_cfg(void)', 'for ('),     # work/jtk
+           ('JT9.CFG', 'sub'): ('apps/jt65/jt65.c', 'static void read_cfg(void)', 'for (')}
+for _f in ('FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG', 'JT65.CFG', 'JT9.CFG'):
     READERS[_f] = ('apps/common/autoseq.h', 'AS_FN int as_cfg_get(', 'for (')
 
 
@@ -584,17 +587,18 @@ def c_defaults(body, enums):
     return out
 
 
-AUTO_FILES = ['FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG']
+AUTO_FILES = ['FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG', 'JT65.CFG', 'JT9.CFG']
 APP_SRC = {'FT8.CFG': 'apps/ft8/ft8.c', 'FT4.CFG': 'apps/ft4/ft4.c', 'Q65.CFG': 'apps/q65/q65.c',
-           'JT4.CFG': 'apps/jt4pi4/digi4.c', 'JS8.CFG': 'apps/js8/js8.c'}
-PROTO = {'FT8.CFG': 'ft', 'FT4.CFG': 'ft', 'Q65.CFG': 'ft', 'JT4.CFG': 'jt4', 'JS8.CFG': 'js8'}
+           'JT4.CFG': 'apps/jt4pi4/digi4.c', 'JS8.CFG': 'apps/js8/js8.c', 'JT65.CFG': 'apps/jt65/jt65.c', 'JT9.CFG': 'apps/jt65/jt65.c'}
+PROTO = {'FT8.CFG': 'ft', 'FT4.CFG': 'ft', 'Q65.CFG': 'ft', 'JT4.CFG': 'jt4', 'JS8.CFG': 'js8', 'JT65.CFG': 'jt4', 'JT9.CFG': 'jt4'}
 
 
 def own_keys(f):
     """the keys an automation app reads itself, from its source: as_cfg_get(.., "key", ..) calls, and JT4's read_cfg"""
     c = src(APP_SRC[f])
     got = re.findall(r'as_cfg_get\(\w+, "(\w+)"', c)
-    if 'static void read_cfg(void)' in c and 'JT4.CFG' in body_of(c, 'static void read_cfg(void)'):
+    if 'static void read_cfg(void)' in c and ('JT4.CFG' in body_of(c, 'static void read_cfg(void)')
+                                              or 'icap_open(CFGF' in body_of(c, 'static void read_cfg(void)')):   # jt65.c: NAME ".CFG"
         pats = char_keys(body_of(c, 'static void read_cfg(void)'))
         got += [p for p in pats if '?' not in p] + [k for k in keys(f) for p in pats if '?' in p and len(p) == len(k)
                                                     and all(a in ('?', b) for a, b in zip(p, k))]
@@ -646,9 +650,11 @@ def test_automation_drift():
         eq(f'{f} hzlo/hzhi rule (as_cfg_parse_raw)', S.FILES[f]['rules'],
            [['hzlo', 'hzhi', int(re.search(r'c->hz_hi < c->hz_lo \+ (\d+)', a).group(1))]])
     for f, app in (('FT8.CFG', 'apps/ft8/ft8.c'), ('FT4.CFG', 'apps/ft4/ft4.c'), ('Q65.CFG', 'apps/q65/q65.c'),
-                   ('JT4.CFG', 'apps/jt4pi4/digi4.c'), ('JS8.CFG', 'apps/js8/js8.c')):
+                   ('JT4.CFG', 'apps/jt4pi4/digi4.c'), ('JS8.CFG', 'apps/js8/js8.c'), ('JT65.CFG', 'apps/jt65/jt65.c'),
+                   ('JT9.CFG', 'apps/jt65/jt65.c')):
         c = src(app)
         m = re.search(r'char cb\[(\d+)\]; struct as_cfg c; as_cfg_load\(&c, "' + f, c) or \
+            re.search(r'char cb\[(\d+)\]; struct as_cfg c; as_cfg_load\(&c, CFGF', c) or \
             re.search(r'static char cfgt\[(\d+)\];', c)
         eq(f'{f} limit (the app\'s buffer - 1)', S.FILES[f]['limit'], int(m.group(1)) - 1)
         eq(f'{f} first line of a key counts (as_cfg_get)', S.FILES[f]['dup'], 'first')
@@ -730,6 +736,15 @@ def test_own_keys_drift():
     eq('sub default (static int sub = 6)', sch['sub']['default'], 'ABCDEFG'[int(re.search(r'static int sub = (\d+);', d).group(1))])
     eq('JT4.CFG: sub must sit inside the 511 B read_cfg reads (own keys first)', list(sch)[0], 'sub')
     eq('read_cfg buffer', int(re.search(r'char b\[(\d+)\]; int fd = icap_open\("JT4.CFG"', d).group(1)), 512)
+    d = src('apps/jt65/jt65.c')                                         # JT65 / JT9 (work/jtk): one source, NSUB each
+    nsub = {m[0]: int(m[1]) for m in re.findall(r'#define NAME "(\w+)"\n(?:#define \w+ [^\n]*\n)*?#define NSUB (\d+)', d)}
+    for f in ('JT65.CFG', 'JT9.CFG'):
+        sch = keys(f)
+        eq(f'{f} sub values (c < \'A\' + NSUB)', [c[0] for c in sch['sub']['choices']],
+           [chr(65 + i) for i in range(nsub.get(f[:-4], 0))] if "c >= 'A' && c < 'A' + NSUB" in d else [])
+        eq(f'{f} sub default (static int sub = 0)', sch['sub']['default'], 'ABCDEFGH'[int(re.search(r'static int sub = (\d+);', d).group(1))])
+        eq(f'{f}: sub inside the 511 B read_cfg reads (own keys first)', list(sch)[0], 'sub')
+    eq('jt65.c read_cfg buffer', int(re.search(r'char b\[(\d+)\]; int fd = icap_open\(CFGF', d).group(1)), 512)
 
 
 # ---------------------------------------------------------------- WSPR.CFG: wspr.c read_cfg, wspr_norm_dbm

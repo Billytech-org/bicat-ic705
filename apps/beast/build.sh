@@ -1,7 +1,8 @@
 #!/bin/sh
-# Build BEAST.APP (BillyBEAST APRS Decoder, full screen) and NAV.OVL (route planner + place search, beastovl.h).
-# 20 KB stack at the heap top; NAV.OVL runs from the stack area's unused bottom (14 KB of stack stay above it; 5.7 KB
-# measured 2026-12-21). Heap = struct db + NAV's route edges. Also BEASTDEV.TXT.
+# Build BEAST.APP (BillyBEAST APRS Decoder, full screen) and NAV.OVL (route planner + place search + the UI restyle,
+# beastovl.h / beastui.h). 26,672 B stack at the heap top; NAV.OVL runs from the stack area's unused bottom (1.3 x the deepest
+# measured stack stays above it: beast.c _Static_assert). Heap = struct db + NAV's route edges. Also BEASTDEV.TXT, BFONT.PAK,
+# BFONTL.PAK and BFONT.TXT (tools/mkui.py: fonts + icons of the restyle, card files).
 set -e
 cd "$(dirname "$0")"
 TC=${ARM_TC:-$(dirname "$(command -v arm-none-eabi-gcc)")}
@@ -9,9 +10,9 @@ CC=$TC/arm-none-eabi-gcc
 CF="-mcpu=cortex-a9 -marm -mfpu=neon-vfpv3 -mfloat-abi=hard -O2 -ffreestanding -nostdlib -fno-builtin -fno-math-errno \
     -fno-pic -mword-relocations -fno-common -fno-tree-loop-distribute-patterns -fno-section-anchors -Wall \
     -Wno-unused-function -Wno-misleading-indentation -DBICAT_OWN_API -I../common -I../../bicat/sdk -I../../bicat/gfx"
-STACK=20480; OVL_MAX=6144                                        # 20 KB stack at the heap top (a stack <= 16 KB is not taken
+STACK=26672; OVL_MAX=18944                                       # 26,672 B stack at the heap top (2026-12-25: NAV.OVL holds the restyle too); a stack <= 16 KB is not taken
                                                                  # from the heap: loader.c); NAV.OVL in its unused bottom
-APP_BASE=0x20831000; APP_LINK=0x100000; OVL_RUN=$((0x207f8000 + 0x18000 - STACK + 256))   # 0x2080b100: above RTX's check words
+APP_BASE=0x20831000; APP_LINK=0x100000; OVL_RUN=$((0x207f8000 + 0x18000 - STACK + 256))   # 0x208098d0: above RTX's check words
 OVL_LINK=$((APP_LINK - (APP_BASE - OVL_RUN)))                    # beast.ld: the window -> overlay distance of run time
 CF="$CF -DBEAST_STACK=$STACK -DOVL_RUN=$(printf '0x%xu' $OVL_RUN) -DOVL_MAX=${OVL_MAX}u"
 LF="-nostdlib -T beast.ld -Wl,--defsym=APP_LINK=$APP_LINK -Wl,--defsym=OVL_LINK=$OVL_LINK -Wl,--emit-relocs -Wl,--no-dynamic-linker"
@@ -38,3 +39,6 @@ python3 tools/mksym.py aprsfi "$AF" SYMAPRS.PAK 2>/dev/null
 { printf 'aprs.fi APRS symbol set by Heikki Hannikainen OH7LZB - https://github.com/hessu/aprs-symbols\r\n'
   printf 'Free for APRS applications; please point to the source. Sources and licences of each symbol follow.\r\n\r\n'
   sed 's/$/\r/' "$AF/COPYRIGHT.md"; } > SYMAPRS.TXT
+# the restyle's fonts and icons (tools/mkui.py, Atkinson Hyperlegible OFL 1.1 + own icons): BFONT.PAK, BFONTL.PAK, BFONT.TXT
+python3 tools/mkui.py pack BFONT.PAK >/dev/null && python3 tools/mkui.py pack --large BFONTL.PAK >/dev/null
+printf 'BFONT.PAK %d bytes, BFONTL.PAK %d bytes (UI area 12032)\n' $(stat -c %s BFONT.PAK) $(stat -c %s BFONTL.PAK)

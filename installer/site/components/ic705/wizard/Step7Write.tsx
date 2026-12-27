@@ -14,6 +14,7 @@ export default function Step7Write({ w }: { w: W }) {
   if (!rel || !schema) return null;
   const canWrite = !w.busy && !w.wblock;
   const fsa = typeof window !== 'undefined' && 'showDirectoryPicker' in window;
+  const win = fsa && /Windows/.test(navigator.userAgent);                // Chrome / Edge there refuse .CFG names (logic.ts refusedNames)
   const keeping = fsa && w.keep;                                        // the zip always holds fresh files
   const fetched = need.filter(n => !(n in schema.files));
   const nfiles = fetched.length + w.cfgFiles.length + 1;                // + SETUP.JSON
@@ -25,6 +26,8 @@ export default function Step7Write({ w }: { w: W }) {
   }).filter(([, d]) => d.length);
   // keep my settings: the keys set in a kept file (the rest of the changes go only into <name>.NEW)
   const keptKeys = (f: string) => { try { return Object.keys(keepValues(schema, w.profile, f)); } catch { return []; } };
+  const major = 'rounded-lg bg-accent px-4 py-2 font-semibold text-ink disabled:opacity-40';
+  const minor = 'rounded-lg border border-accent/60 px-4 py-2 text-accent disabled:opacity-40';
   return (
     <section className="card-glass p-5">
       <h3 className="text-lg font-bold">7. Review and write</h3>
@@ -89,9 +92,16 @@ export default function Step7Write({ w }: { w: W }) {
       )}
       {w.fwOnCard && <PowerRules />}
       {w.wblock && <p className="text-sm text-amber-300 mt-2" data-testid="writeblock">{w.wblock}</p>}
+      {win && (
+        <p className="mt-3 rounded-lg border border-amber-400/50 bg-amber-400/5 p-3 text-sm text-amber-100" data-testid="winzip">
+          <b>On Windows, use &quot;Download as .zip&quot;.</b> Chrome and Edge on Windows block web pages from writing .CFG
+          files, so &quot;Write to SD card&quot; stops before it writes anything. Unzip to the top of the card, so that you get
+          <code> IC-705\Apps</code> and not a folder inside a folder. The zip replaces the settings files already on the
+          card: copy your own .CFG and .KEY files and TXMEM.TXT somewhere safe first.</p>
+      )}
       <div className="mt-3 flex gap-3 flex-wrap">
-        {fsa && <button disabled={!canWrite} onClick={() => writeCard(w)} className="rounded-lg bg-accent px-4 py-2 font-semibold text-ink disabled:opacity-40">Write to SD card ...</button>}
-        <button disabled={!canWrite} onClick={() => downloadZip(w)} data-testid="zip" className="rounded-lg border border-accent/60 px-4 py-2 text-accent disabled:opacity-40">Download as .zip</button>
+        {fsa && <button disabled={!canWrite} onClick={() => writeCard(w)} className={win ? minor : major}>Write to SD card ...</button>}
+        <button disabled={!canWrite} onClick={() => downloadZip(w)} data-testid="zip" className={win ? major : minor}>Download as .zip</button>
       </div>
       <p className="text-xs text-white/40 mt-2">
         {fsa ? '"Write to SD card" asks you to pick the card\'s top folder (the card itself, not a folder on your computer). '

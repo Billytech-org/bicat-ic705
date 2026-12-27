@@ -58,7 +58,7 @@ export default function Install() {
             <li><strong>Power.</strong> For the update itself: a 13.8 V supply <em>and</em> a charged battery. No USB power, no power bank. Don't touch POWER until the radio has restarted.</li>
             <li><strong>SD card.</strong> Best a small card (32 GB or less), freshly formatted in the radio (FAT32). Copy your backups off it first.</li>
             <li><strong>First install.</strong> Install the &quot;Icom + boot key&quot; file first, then B-ICAT. Step 2 explains why.</li>
-            <li><strong>Browser.</strong> Any current desktop browser works. Writing straight to the SD card needs Chrome or Edge; everywhere else you get a zip.</li>
+            <li><strong>Browser.</strong> Any current desktop browser works. Writing straight to the SD card needs Chrome or Edge on a Mac or Linux computer; on Windows and everywhere else you get a zip.</li>
           </ul>
         </section>
       </Reveal>

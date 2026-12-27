@@ -289,3 +289,40 @@ Free in the code gap after these: about 760 bytes (2026-11-30, after the SYSMON 
 | 2026-12-25 | SSTV | the HIST ring (10 x 44 B) | (new) | window bss (+436 B; 1,528 B left) | the next SSTV change needs a room pass first |
 | 2026-12-25 | FT4 | G48 cut-off (one compare, `as_sent(&A, 0)`) | - | code (+16 B; 56 B left) | FT4's window is all but full |
 | 2026-12-25 | DXCLUS | nothing moved: PROP page code only | - | - | 62 KB left |
+
+## JT65 / JT9 rows (2026-12-25, branch work/jtk)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | JT65 / JT9 (new) | receiver work area 41,028 B | (new) | the top of the decoder heap (JT4 keeps its 23 KB work in the window) | in the window it would not fit (104 KB); the capture is 3-bit because of it |
+| 2026-12-25 | JT65 / JT9 (new) | capture (52 / 54 s, 3 bits) 162.5 / 168.8 KB, autoseq table 1 KB | (new) | decoder heap below the work area | the 112 KB full-screen heap refuses (message, no decode) |
+| 2026-12-25 | JT65 / JT9 (new) | sync-search table 3,360 B, 64-tone energies 256 B, RS state | (new) | window bss (19.3 KB) | 18 KB of the window left |
+
+## MAIL 1.2 rows (2026-12-25, branch work/jtk: G53 KISS TNC, G57 HF packet)
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | MAIL | KISS TNC state: 4 x 340 B queue, 2,048 B out buffer, decoder 345 B | (new) | window bss (+3.8 KB; 16.3 KB left) | the heap is full (892 B): nothing new may go there |
+| 2026-12-25 | MAIL | TCP: one listening socket (handle 2) + one connection slot while KISS is on | (new) | B-ICAT's net slots (API 34) | Winlink telnet uses the other slot; two KISS clients at once: the second waits |
+
+## BillyBEAST UI restyle (2026-12-25, branch work/beastui2; design docs/superpowers/specs/2026-12-25-beast-ui-restyle-design.md)
+
+Before: window 97,152 of 98,304 B (image 96,292 + bss 860); `struct db` 73,520 B; NAV route edges 1,024 x 4 B; stack
+20,480 B with NAV.OVL (5,468 of 6,144 B) at its bottom, 14,080 B of stack above it (deepest measured 5,748 B).
+After: window 98,296 of 98,304 B (image 97,164 + bss 1,132, 8 B free); `struct db` 68,048 B; route edges 896 x 4 B;
+stack 26,672 B (0x208097d0..0x20810000), NAV.OVL 18,884 of 18,944 B (18,852 before the NIGHT partial-redraw fix of 2026-12-26) at 0x208098d0, 7,472 B of stack above it.
+Emulator (rel-e3f509e08d.bin, random RAM seeds 7, 8, 9, 10): deepest stack 5,620 B (search + route + SIM + LOS), 1.33 x margin.
+
+| Date | App | What | From | To | Risk / what to watch |
+|---|---|---|---|---|---|
+| 2026-12-25 | BEAST | the restyle's screens (status strip, tab bar, buttons, card, LOS, turn card, map overlays, HEARD / STATIONS / BEACON / SETTINGS, themes, sun, night pass): ~13 KB code + 1.3 KB strings / tables | (new) | NAV.OVL (`beastui_scr.h`, OVL_TAB entries `o_*`; strings and tables in `.ovl.str` / `.ovl.ro` through `OS()` / `UI_RO`), loaded at start now (was: at the first route or search) | a NAV.OVL of another build or none: the classic look (window code, built-in fonts) and no NAV; a string or table of the restyle left in the window's `.rodata` costs window bytes (the packer refuses window words pointing into the overlay) |
+| 2026-12-25 | BEAST | the restyle's kit (fonts, AA shapes, icons, rounded rects, chips, tiles, list stripes / scroll bar: ~4.2 KB) | (new) | window (`beastui.h`, `UI_WF` = noinline), called from both | window 8 B free: the next feature needs room first |
+| 2026-12-25 | BEAST | BFONT.PAK / BFONTL.PAK (fonts + icons, 11,687 / 11,885 B) | (new) | the module region's tail behind the full screen, 0x208ab100..0x208ae000 (12,032 B; the 480 x 252 surface ends at 0x208ab100), read once at start; checked: S.px 0x20870000, stride 480, end <= 0x208ae000, and the pack's magic before each frame | anything that writes the tier-2 region while BEAST's screen is open (nothing does: no module loads while `scr_on`, and the screen is the region's only user then) would turn the text back to the built-in fonts (the magic check); the region is uncached unless a module mapped it (reads slower). A runtime reservation call is the later fix (runtime release RD or later) |
+| 2026-12-25 | BEAST | stations in RAM | 56 x 236 B | 48 (-1,888 B of `struct db`) | older stations stay in the card's station history (beasthist.h); the map and STATIONS show the 48 most recent from RAM |
+| 2026-12-25 | BEAST | NAV route edges (RT_EDGES) | 1,024 x 4 B | 896 (-512 B) | a longer leg is re-planned on the way (as before, sooner) |
+| 2026-12-25 | BEAST | HEARD lines in RAM | 48 x 116 B | 40 (-928 B) | the HEARD list scrolls back 40 lines (every line is in LOGS\LYYMMDD.TXT). **Not in the approved plan B**: needed because the restyle code was ~2x the Phase 1 estimate |
+| 2026-12-25 | BEAST | `scratch` 2,624 B (BEASTDEV.TXT lookups, BEAST.CFG, MAPS.TXT, history I/O, RPT.TXT, GPX) | its own `struct db` member | a member of the map buffer union `mu` (with the tile read window / inflater) | a `scratch` user that runs while a tile or ROADS.MAP is decoded would garble the map (none does: in draw_map history and towers come after tiles and roads; the rest runs from touches, the service loop, start and exit). A future decoder-callback user would break both |
+| 2026-12-25 | BEAST | stack | 20,480 B | 26,672 B (heap 98,304 = struct db 68,048 + edges 3,584 + stack 26,672) | NAV.OVL now fills 18,944 B of it: 7,472 B above = 1.3 x the 5,748 B measured 2026-12-21 (the `_Static_assert` says 7,472, was 12,288); the emulator measurement of 2026-12-25 is in SIZE_AND_STORAGE.md |
+| 2026-12-25 | BEAST | classic route card (rt_banner / draw_route_nav window copies, ~1.6 KB) | window | removed: a route needs NAV.OVL, which draws it | none (unreachable without the overlay) |
+| 2026-12-25 | BEAST | classic station card, LOS plot, BEACON page (no-overlay fallback) | full pages | short pages (the card's main rows, the LOS verdict, call / beacon / last TX / freq) | only seen when NAV.OVL is missing or of another build |
+| 2026-12-25 | BEAST | line-of-sight terrain (te[120]) | draw_los locals | `struct los` (532 B) on the stack, filled by `los_prof` for both the classic and the overlay drawing | stack depth on the LOS page: measured in the emulator |

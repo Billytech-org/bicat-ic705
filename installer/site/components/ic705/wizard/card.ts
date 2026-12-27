@@ -6,7 +6,7 @@ import { kb, sha256hex } from './release';
 import { makeZip } from './zip';
 import { keepFile, keepValues, render } from './cfgwrite';
 import { makeSetup } from './setup';
-import { cardCheck, latin1, latin1Bytes, oldName, runBlocker } from './logic';
+import { cardCheck, latin1, latin1Bytes, oldName, refusedNames, refusedText, runBlocker } from './logic';
 
 
 async function cardFiles(w: W, say: (s: string) => void): Promise<CardFile[]> {
@@ -49,6 +49,10 @@ export async function writeCard(w: W) {
   try {
     const root = await picker({ mode: 'readwrite' });
     say(`Card: ${root.name}`);
+    // every name first, before anything is downloaded or made on the card
+    const bad = await refusedNames(root, [...w.need, ...w.cfgFiles, 'SETUP.JSON', ...(w.fwOnCard ? [w.result!.fw.out_name] : [])]
+      .map(n => n.split('/').pop()!).filter((n, i, all) => all.indexOf(n) === i));
+    if (bad.length) throw new Error(refusedText(bad));
     const files = await cardFiles(w, say);
     const notKept: string[] = [];
     for (const f of files) {
@@ -58,7 +62,10 @@ export async function writeCard(w: W) {
       let data = f.data;
       if (f.user && w.keep) {
         let old: Uint8Array | null = null;
-        try { old = new Uint8Array(await (await (await d.getFileHandle(name)).getFile()).arrayBuffer()); } catch { /* not there */ }
+        try { old = new Uint8Array(await (await (await d.getFileHandle(name)).getFile()).arrayBuffer()); } catch (e: any) {
+          // only a missing file is "not there": one that cannot be read is never written over
+          if (e?.name !== 'NotFoundError') throw new Error(`${f.path}: the file on the card cannot be read (${e?.message || e}), so it was not replaced. Nothing more written`);
+        }
         if (old) {
           const isCfg = w.cfgFiles.includes(name);
           const kept = isCfg ? keepFile(w.schema!, w.profile, name, latin1(old)) : latin1(old);

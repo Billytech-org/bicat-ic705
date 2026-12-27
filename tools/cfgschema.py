@@ -126,7 +126,7 @@ BICAT = [
 # ---------------------------------------------------------------- LAUNCH.CFG (apps/launch/launch.c cfg_load)
 LAUNCH = [
     C('sort', 'name', [['name', 'A - Z'], ['date', 'Newest first']], 'Launcher order', 'Order of the app tiles in '
-      'MENU › HOMEBREW.', radio='HOMEBREW launcher › title-bar button (A - Z / NEWEST)', src='apps/launch/launch.c:94'),
+      'MENU › HOMEBREW.', radio='HOMEBREW launcher › title-bar button (A - Z / NEWEST)', src='apps/launch/launch.c:95'),
 ]
 
 # ---------------------------------------------------------------- FRNK.CFG (FRANKEN 2: apps/franken2/franken2.c FLD / KEY, cfg_load)
@@ -211,97 +211,100 @@ R_B = 'BillyBEAST › BEACON tab › SETTINGS'
 BS = 'apps/beast/beast.c:'
 BEAST = [
     K('symbol', 'text', '/>', 'APRS symbol', 'Two characters: table and symbol (/> car, /- house, /[ walker).',
-      cls='id', radio=R_B + ' (page 1)', src=BS + '249', maxlen=2, minlen=2, widget='aprssym'),
+      cls='id', radio=R_B + ' (page 1)', src=BS + '264', maxlen=2, minlen=2, widget='aprssym'),
     K('comment', 'text', 'BillyBEAST', 'Beacon comment', 'Text after your position, up to 43 characters.', cls='id',
-      radio=R_B + ' (page 1)', src=BS + '250', maxlen=43, blank=True),
+      radio=R_B + ' (page 1)', src=BS + '265', maxlen=43, blank=True),
     K('path', 'text', 'WIDE1-1,WIDE2-1', 'Digipeater path', 'A-Z, 0-9, - and , only. Empty: direct.',
-      radio=R_B + ' (page 1)', src=BS + '250', maxlen=39, blank=True, widget='path', upper=True,
+      radio=R_B + ' (page 1)', src=BS + '265', maxlen=39, blank=True, widget='path', upper=True,
       pattern='^[A-Z0-9,-]*$', pattern_msg='A-Z, 0-9, - and , only'),
     C('beacon', '0', [['0', 'Off'], ['1', 'Fixed interval'], ['2', 'SmartBeaconing']], 'Position beacon',
-      'Sends your position by itself.', cls='auto', radio=R_B + ' (page 1)', src=BS + '252'),
+      'Sends your position by itself.', cls='auto', radio=R_B + ' (page 1)', src=BS + '267'),
     I('interval', '600', 60, 86400, 'Fixed interval (s)', 'Seconds between fixed beacons, 60 and up.',
-      radio=R_B + ' (page 1)', src=BS + '252'),
-    B('compressed', '1', 'Compressed position', '1 compressed, 0 plain.', radio=R_B + ' (page 1)', src=BS + '253'),
+      radio=R_B + ' (page 1)', src=BS + '267'),
+    B('compressed', '1', 'Compressed position', '1 compressed, 0 plain.', radio=R_B + ' (page 1)', src=BS + '268'),
     I('txdelay', '300', 100, 1000, 'TX delay (ms)', 'Flags before the packet, 100 to 1000 ms.', radio=R_B + ' (page 1)',
-      src=BS + '253'),
+      src=BS + '268'),
     K('email', 'text', 'EMAIL', 'E-mail gateway', 'Addressee of the e-mail gateway, 1 to 9 characters.',
-      radio=R_B + ' (page 1)', src=BS + '251', maxlen=9, minlen=1),
+      radio=R_B + ' (page 1)', src=BS + '266', maxlen=9, minlen=1),
     K('winlink', 'text', 'WLNK-1', 'Winlink gateway', 'Addressee of the Winlink gateway, 1 to 9 characters.',
-      radio=R_B + ' (page 1)', src=BS + '251', maxlen=9, minlen=1),
+      radio=R_B + ' (page 1)', src=BS + '266', maxlen=9, minlen=1),
     I('ant', '2', 0, 300, 'Antenna height (m)', 'Antenna above ground, 0 to 300 m (line of sight to repeaters).',
-      radio=R_B + ' (page 1)', src=BS + '254'),
-    B('voice', '0', 'NAV voice', 'Spoken NAV prompts (VOICE.PAK).', radio=R_B + ' (page 1)', src=BS + '255'),
+      radio=R_B + ' (page 1)', src=BS + '269'),
+    B('voice', '0', 'NAV voice', 'Spoken NAV prompts (VOICE.PAK).', radio=R_B + ' (page 1)', src=BS + '270'),
     K('status', 'text', '', 'Status text', 'Status packet text, up to 43 characters.', radio=R_B + ' › MORE (page 2)',
-      src=BS + '270', maxlen=43, blank=True),
+      src=BS + '285', maxlen=43, blank=True),
     I('statint', '0', 0, 1440, 'Status every (min)', 'Sends the status text by itself every N minutes. 0 = off.',
-      cls='auto', radio=R_B + ' › MORE (page 2)', src=BS + '270'),
+      cls='auto', radio=R_B + ' › MORE (page 2)', src=BS + '285'),
     K('home', 'latlon', '', 'Home position', 'Latitude,longitude in decimal degrees (e.g. 34.7300,-86.5861), used '
-      'without a GPS fix. Empty: none.', cls='id', radio=R_B + ' › MORE (page 2)', src=BS + '270', maxlen=22, blank=True),
-    B('alert', '1', 'Alert beep', 'Beep on alerts.', radio=R_B + ' › MORE (page 2)', src=BS + '270'),
+      'without a GPS fix. Empty: none.', cls='id', radio=R_B + ' › MORE (page 2)', src=BS + '285', maxlen=22, blank=True),
+    B('alert', '1', 'Alert beep', 'Beep on alerts.', radio=R_B + ' › MORE (page 2)', src=BS + '285'),
     I('prox', '0', 0, 2000, 'Proximity alert (km)', 'Alert when a station comes within N km. 0 = off.',
-      radio=R_B + ' › MORE (page 2)', src=BS + '270'),
+      radio=R_B + ' › MORE (page 2)', src=BS + '285'),
     B('query', '1', 'Answer queries', 'Answers ?APRS queries by itself.', cls='auto', radio=R_B + ' › MORE (page 2)',
-      src=BS + '270', card='0'),
+      src=BS + '285', card='0'),
     B('digi', '0', 'Fill-in digipeater', 'Repeats WIDE1-1 packets by itself.', cls='auto',
-      radio=R_B + ' › MORE (page 2)', src=BS + '270'),
-    K('objsym', 'text', '/E', 'Object symbol', 'Two characters, e.g. /E.', radio=R_B + ' › MORE (page 2)', src=BS + '270',
+      radio=R_B + ' › MORE (page 2)', src=BS + '285'),
+    K('objsym', 'text', '/E', 'Object symbol', 'Two characters, e.g. /E.', radio=R_B + ' › MORE (page 2)', src=BS + '285',
       maxlen=2, minlen=2, widget='aprssym'),
     B('ppath', '0', 'Proportional path', 'Alternates direct, WIDE1-1 and the full path.', radio=R_B + ' › MORE (page 2)',
-      src=BS + '270'),
+      src=BS + '285'),
     B('decay', '0', 'Slow when parked', 'Fixed beacons slow down while you are parked.', radio=R_B + ' › MORE (page 2)',
-      src=BS + '270'),
+      src=BS + '285'),
     I('range', '0', 0, 2000, 'Hide beyond (km)', 'Stations farther than N km are hidden. 0 = show all.',
-      radio=R_B + ' › MORE (page 2)', src=BS + '270'),
+      radio=R_B + ' › MORE (page 2)', src=BS + '285'),
     K('freq', 'freqlist', '144.390', 'APRS frequencies (MHz)', 'Comma list, e.g. 144.390,144.800. BillyBEAST tunes the '
-      'radio to the first one when it starts.', cls='safe', radio=R_B + ' › MORE › MORE (page 3)', src=BS + '270',
+      'radio to the first one when it starts.', cls='safe', radio=R_B + ' › MORE › MORE (page 3)', src=BS + '285',
       maxlen=43),
     I('busy', '0', 0, 65535, 'Busy threshold', 'Automatic beacons wait while the S-meter (raw, as SYSMON shows it) is at '
-      'or above N. 0 = only packets count.', radio=R_B + ' › MORE › MORE (page 3)', src=BS + '270'),
+      'or above N. 0 = only packets count.', radio=R_B + ' › MORE › MORE (page 3)', src=BS + '285'),
     B('is', '0', 'APRS-IS feed', 'Stations from the internet (needs Wi-Fi).', radio=R_B + ' › MORE › MORE (page 3)',
-      src=BS + '271'),
+      src=BS + '286'),
     K('isserver', 'hostport', 'rotate.aprs2.net:14580', 'APRS-IS server', 'host:port.',
-      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271', maxlen=39),
+      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286', maxlen=39),
     K('passcode', 'digits', '', 'APRS-IS passcode', 'Your own passcode for your call (up to 5 digits; this page never '
-      'computes one). Empty: receive only.', cls='id', radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271', maxlen=5,
+      'computes one). Empty: receive only.', cls='id', radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286', maxlen=5,
       blank=True, secret=True),
     I('isrange', '50', 5, 500, 'APRS-IS radius (km)', 'Filter radius around you, 5 to 500 km.',
-      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286'),
     B('igate', '0', 'RF → IS gate', 'Gates packets heard on the air to APRS-IS (needs the passcode).',
-      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286'),
     I('sbfast', '90', 20, 200, 'SmartBeaconing fast (km/h)', 'Speed for the fast rate.',
-      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286'),
     I('sbslow', '5', 1, 30, 'SmartBeaconing slow (km/h)', 'Speed for the slow rate.',
-      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286'),
     I('sbfrate', '60', 30, 600, 'Fast rate (s)', 'Beacon every N s at the fast speed.',
-      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286'),
     I('sbsrate', '1800', 300, 3600, 'Slow rate (s)', 'Beacon every N s at the slow speed.',
-      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE (page 3)', src=BS + '286'),
     I('sbturn', '28', 5, 90, 'Corner: min turn (deg)', 'Smallest turn that sends a beacon.',
-      radio=R_B + ' › MORE › MORE › MORE (page 4)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE › MORE (page 4)', src=BS + '286'),
     I('sbslope', '26', 1, 255, 'Corner: turn slope', 'Turn slope (deg x mph).', radio=R_B + ' › MORE › MORE › MORE (page 4)',
-      src=BS + '271'),
+      src=BS + '286'),
     I('sbttime', '30', 5, 300, 'Corner: min time (s)', 'Least time between corner beacons.',
-      radio=R_B + ' › MORE › MORE › MORE (page 4)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE › MORE (page 4)', src=BS + '286'),
     B('igtx', '0', 'IS → RF', 'Sends APRS-IS messages for stations heard on the air over the air.', cls='auto',
-      radio=R_B + ' › MORE › MORE › MORE (page 4)', src=BS + '271'),
+      radio=R_B + ' › MORE › MORE › MORE (page 4)', src=BS + '286'),
     K('ssid', 'digits', '', 'APRS SSID', 'Sent as your call + "-SSID" (N0TEST-9). Blank or 0: your call as it is in '
       'BICAT.CFG (an SSID written there still works).', cls='id', radio=R_B + ' › MORE › MORE › MORE (page 4)',
-      src=BS + '271', maxlen=2, min=0, max=15, blank=True, pattern='^(0|[1-9][0-9]*)$', pattern_msg='no leading zero'),
+      src=BS + '286', maxlen=2, min=0, max=15, blank=True, pattern='^(0|[1-9][0-9]*)$', pattern_msg='no leading zero'),
     C('maplayer', '0', [['0', 'Layer 1'], ['1', 'Layer 2'], ['2', 'Layer 3'], ['3', 'Layer 4'], ['4', 'Layer 5']],
-      'Map layer', 'The map layer shown (MAP › LAYER).', radio='BillyBEAST › MAP › LAYER', src=BS + '256'),
+      'Map layer', 'The map layer shown (MAP › LAYER).', radio='BillyBEAST › MAP › LAYER', src=BS + '271'),
     C('roads', '0', [['0', 'Towers'], ['1', 'Roads + towers'], ['2', 'No overlay'], ['3', 'Roads']], 'Map overlay',
-      'What is drawn over the map.', radio='BillyBEAST › MAP › overlay button', src=BS + '257'),
+      'What is drawn over the map.', radio='BillyBEAST › MAP › overlay button', src=BS + '272'),
     C('trail', '3', [['1', '1 h'], ['3', '3 h'], ['6', '6 h'], ['12', '12 h'], ['24', '24 h'], ['120', '120 h']],
-      'Trail window', 'How long station trails stay on the map.', radio='BillyBEAST › MAP › TRAIL', src=BS + '260'),
+      'Trail window', 'How long station trails stay on the map.', radio='BillyBEAST › MAP › TRAIL', src=BS + '275'),
     C('symbols', '1', [['0', 'Coloured dots'], ['1', 'BillyBEAST set'], ['2', 'aprs.fi set']], 'Map symbols',
-      'Symbol set on the map (SYMBILLY.PAK / SYMAPRS.PAK).', radio=R_B + ' › SYM button', src=BS + '259'),
-    B('mapms', '0', 'Tile draw time', 'Shows the map tile draw time (development).', src=BS + '258'),
+      'Symbol set on the map (SYMBILLY.PAK / SYMAPRS.PAK).', radio=R_B + ' › SYM button', src=BS + '274'),
+    B('mapms', '0', 'Tile draw time', 'Shows the map tile draw time (development).', src=BS + '273'),
     C('theme', '0', [['0', 'Dark'], ['1', 'Day (sunlight)'], ['2', 'Night (red)'], ['3', 'Auto']], 'Colour theme',
       'BillyBEAST\'s colours: dark, a bright day theme for sunlight, red night colours, or auto (night colours after dark). '
-      'The restyle (BFONT.PAK); touch the theme chip at the top right to change it.', radio='BillyBEAST › status strip › theme chip', src=BS + '263'),
-    C('fontsize', '1', [['0', 'Classic (built-in)'], ['1', 'Normal (BFONT.PAK)'], ['2', 'Large (BFONTL.PAK)']], 'Text size',
-      'The restyle\'s fonts from the card: normal, large, or the classic built-in font (also used when the pack is missing).',
-      radio='BillyBEAST › BEACON tab › SETTINGS', src=BS + '264'),
+      'The restyle (BFONT.PAK); touch the theme chip at the top right to change it.', radio='BillyBEAST › status strip › theme chip', src=BS + '277'),
+    C('fontsize', '1', [['0', 'Built-in font'], ['1', 'Normal (BFONT.PAK)'], ['2', 'Large (BFONTL.PAK)']], 'Text size',
+      'The restyle\'s fonts from the card: normal, large, or B-ICAT\'s built-in font (also used when the pack is missing).',
+      radio=None, src=BS + '278'),
+    C('rows', '0', [['0', 'Normal (22 px, 8 rows)'], ['1', 'Dense (16 px, 10 rows)']], 'List rows',
+      'Row height of BillyBEAST\'s lists: normal rows are easier to touch, dense ones show more.',
+      radio=None, src=BS + '279'),
 ]
 
 # ---------------------------------------------------------------- the QSO automation keys (apps/common/autoseq.h AS_KEYS, as_cfg_default)
@@ -414,6 +417,12 @@ Q65 = [C('q65mode', '3', [[str(i), f'{p}{s}'] for i, (p, s) in enumerate((p, s) 
 JT4 = [C('sub', 'G', [[c, c] for c in 'ABCDEFG'], 'Submode', 'JT4 submode: A for HF, G for microwave beacons.',
          src='apps/jt4pi4/digi4.c:332', card='A', dup='last', window=511),
        ] + automation('jt4', 'JT4: touch the SET: line', 'jt4')
+JT65 = [C('sub', 'A', [[c, c] for c in 'ABC'], 'Submode', 'JT65 submode: A for HF, B / C (2 x / 4 x the tone spacing) '
+          'for VHF and EME.', src='apps/jt65/jt65.c:306', card='A', dup='last', window=511),
+        ] + automation('jt65', 'JT65: touch the SET: line', 'jt4')       # work/jtk: 72-bit messages as JT4
+JT9 = [C('sub', 'A', [[c, c] for c in 'ABCDEFGH'], 'Submode', 'JT9 submode: A for HF (15.6 Hz wide); B..H: the slow '
+         'submodes with 2 to 128 x the tone spacing.', src='apps/jt65/jt65.c:306', card='A', dup='last', window=511),
+       ] + automation('jt9', 'JT9: touch the SET: line', 'jt4')
 JS8 = [B('dec', '0', 'JS8C decoder', 'Starts JS8C.APP instead (only when JS8C.APP is on the card; this release does '
          'not ship it).', radio='JS8 › SET › Decoder', src='apps/js8/js8.c:260'),
        C('speed', '0', [['0', 'Normal'], ['1', 'Fast'], ['2', 'Turbo']], 'Speed', 'JS8 speed at start.',
@@ -622,46 +631,58 @@ DTMF = [
 ML, R_ML = 'apps/mail/mail.c:', 'MAIL › SETUP'
 MAIL = [
     K('mailssid', 'text', '', 'Mail SSIDs', 'Which SSIDs of your call count as yours for mail heard on the channel, e.g. '
-      '"0 7 10" (0 to 15, spaces or commas). Empty: every SSID.', radio=R_ML, src=ML + '92', maxlen=23, blank=True, widget='ssidlist',
+      '"0 7 10" (0 to 15, spaces or commas). Empty: every SSID.', radio=R_ML, src=ML + '98', maxlen=23, blank=True, widget='ssidlist',
       pattern='^([0-9]|1[0-5])?([ ,]+([0-9]|1[0-5]))*[ ,]*$', pattern_msg='SSIDs 0 to 15, separated by spaces or commas'),
     K('bbs', 'text', '', 'Link: BBS or node', 'The station LINK connects to (CALL or CALL-SSID). Empty: type it on the '
-      'radio.', radio=R_ML, src=ML + '92', maxlen=9, blank=True, upper=True, widget='ax25call',
+      'radio.', radio=R_ML, src=ML + '98', maxlen=9, blank=True, upper=True, widget='ax25call',
       pattern='^[A-Z0-9]{1,6}(-([0-9]|1[0-5]))?$', pattern_msg='a call of 1 to 6 letters and digits, -SSID 0 to 15'),
     K('path', 'text', '', 'Link: via', 'Digipeaters on the way to the BBS, in order (N0DIG WIDE2-1). Empty: direct.',
-      radio=R_ML, src=ML + '92', maxlen=39, blank=True, upper=True, pattern='^[A-Z0-9 ,-]*$',
+      radio=R_ML, src=ML + '98', maxlen=39, blank=True, upper=True, pattern='^[A-Z0-9 ,-]*$',
       pattern_msg='calls (A-Z, 0-9, -SSID) separated by spaces or commas'),
     I('t1', '6', 2, 30, 'T1 retry time (s)', 'Seconds MAIL waits for an answer before it asks again, 2 to 30. Slow '
-      'digipeater paths need more.', radio=R_ML, src=ML + '93'),
-    I('n2', '10', 1, 20, 'N2 retries', 'Tries before the link gives up, 1 to 20.', radio=R_ML, src=ML + '93'),
-    I('paclen', '128', 32, 256, 'Packet length', 'Bytes of text per frame, 32 to 256.', radio=R_ML, src=ML + '93'),
+      'digipeater paths need more.', radio=R_ML, src=ML + '99'),
+    I('n2', '10', 1, 20, 'N2 retries', 'Tries before the link gives up, 1 to 20.', radio=R_ML, src=ML + '99'),
+    I('paclen', '128', 32, 256, 'Packet length', 'Bytes of text per frame, 32 to 256.', radio=R_ML, src=ML + '99'),
     I('maxframe', '4', 1, 7, 'Frames per turn', 'Frames sent before waiting for the answer (k), 1 to 7.', radio=R_ML,
-      src=ML + '94'),
+      src=ML + '100'),
     I('txdelay', '300', 100, 1000, 'TX delay (ms)', 'Flags before the first frame of a transmission, 100 to 1000 ms.',
-      radio=R_ML, src=ML + '94'),
+      radio=R_ML, src=ML + '100'),
     K('wlhost', 'text', 'server.winlink.org', 'Winlink server', "The Winlink telnet server (the Winlink system's own "
-      'address is the default).', radio=R_ML, src=ML + '94', maxlen=39, pattern='^[A-Za-z0-9.-]+$',
+      'address is the default).', radio=R_ML, src=ML + '100', maxlen=39, pattern='^[A-Za-z0-9.-]+$',
       pattern_msg='a host name: letters, digits, dots and hyphens'),
-    I('wlport', '8772', 1, 65535, 'Winlink port', 'TCP port of the Winlink telnet server.', radio=R_ML, src=ML + '95'),
+    I('wlport', '8772', 1, 65535, 'Winlink port', 'TCP port of the Winlink telnet server.', radio=R_ML, src=ML + '101'),
     B('pmstx', '0', 'Mailbox answers connects', 'MAIL 1.1: the personal mailbox answers connects to your call with the '
       'SSID below, and transmits by itself (list, read, leave mail for you). Only while Apps may transmit is On, the radio '
       'is in FM-D and DATA MOD is WLAN. Test into a dummy load first. Off: MAIL never answers.', cls='auto', radio=R_ML,
-      src=ML + '96'),
+      src=ML + '102'),
     I('pmsssid', '1', 0, 15, 'Mailbox SSID', 'Callers connect to your call with this SSID (N0TEST-1), 0 to 15.',
-      radio=R_ML, src=ML + '96'),
+      radio=R_ML, src=ML + '102'),
     C('fec', '0', [['0', 'AX.25'], ['1', 'FX.25 (16 check)'], ['2', 'FX.25 (32 check)'], ['3', 'FX.25 (64 check)'], ['4', 'IL2P']],
       'Transmit as', 'How MAIL sends its link frames. AX.25: plain packet, every station reads it. FX.25: the same '
       'packet with Reed-Solomon check bytes around it (16, 32 or 64; more corrects more errors and takes longer); '
       'stations without FX.25 still read it. IL2P: a different format with error correction, only stations with IL2P '
       'read it. A frame too long for FX.25 goes as AX.25. MAIL always listens for all three.', radio=R_ML,
-      src=ML + '97'),
+      src=ML + '103'),
     B('il2pcrc', '0', 'IL2P trailing CRC', 'On: IL2P frames carry the optional trailing CRC, and IL2P frames heard '
-      'must have it (both stations must agree). Takes effect at the next start of MAIL.', radio=R_ML, src=ML + '97'),
+      'must have it (both stations must agree). Takes effect at the next start of MAIL.', radio=R_ML, src=ML + '103'),
+    # work/jtk (G53 KISS TNC over TCP, G57 HF packet): MAIL 1.2
+    B('kiss', '0', 'KISS TNC over Wi-Fi', 'MAIL 1.2: on, MAIL is a KISS TNC for PC programs (APRSIS32, Xastir, YAAC, Pat, '
+      'Winlink Express, Dire Wolf-style clients) on the TCP port below while it runs: every packet heard goes to the PC. '
+      'Needs the Wi-Fi connected and B-ICAT API 34 (runtime RA).', radio=R_ML, src=ML + '104'),
+    I('kissport', '8001', 1024, 65535, 'KISS TCP port', 'TCP port the KISS TNC listens on (8001 is the usual one), 1024 '
+      'to 65535.', radio=R_ML, src=ML + '104'),
+    B('kisstx', '0', 'PC may transmit', 'On: packets the PC program sends go on the air, only while Apps may transmit is '
+      'On, the radio is in FM-D (USB-D with HF packet) and DATA MOD is WLAN, after the channel is clear; MAIL\'s 20 s '
+      'limit and a touch stop it. Off: the PC only listens.', cls='auto', radio=R_ML, src=ML + '104'),
+    C('hf', '0', [['0', '1200 Bd (VHF, FM-D)'], ['1', '300 Bd (HF, USB-D)']], 'Modem', '1200 Bd: VHF / UHF packet in '
+      'FM-D. 300 Bd: HF packet with 1600 / 1800 Hz tones in USB-D (APRS on 10.1476 MHz). For MONITOR, mail, LINK and the '
+      'KISS TNC alike.', radio=R_ML, src=ML + '105'),
 ]
 MAILKEY = [
     K('password', 'text', '', 'Winlink password', 'Your own Winlink account password (the one of your call sign). It '
       'stays in MAIL.KEY on the card: the radio never shows or logs it, and this page shows it only while you type it. '
       'Keep the card and SETUP.JSON to yourself. Empty: no Winlink.', cls='id', radio='not on the radio (MAIL.KEY only)',
-      src=ML + '144', maxlen=64, blank=True, secret=True),
+      src=ML + '157', maxlen=64, blank=True, secret=True),
 ]
 
 # ---------------------------------------------------------------- HOTSPOT.CFG (apps/hotspot/hotspot.c CK[], cfg_load, cfg_clamp)
@@ -975,6 +996,10 @@ FILES = {
                     write='all', rules=[['hzlo', 'hzhi', 100]], limits=[['marker', 'q65mode', q65_marker_max()]], keys=Q65),
     'JT4.CFG': dict(title='JT4', reader='apps/common/autoseq.h', limit=767, dup='first', header=True, apps=['jt4'],
                     write='all', rules=[['hzlo', 'hzhi', 100]], keys=JT4),
+    'JT65.CFG': dict(title='JT65', reader='apps/common/autoseq.h', limit=767, dup='first', header=True, apps=['jt65'],
+                     write='all', rules=[['hzlo', 'hzhi', 100]], keys=JT65),   # work/jtk
+    'JT9.CFG': dict(title='JT9', reader='apps/common/autoseq.h', limit=767, dup='first', header=True, apps=['jt9'],
+                    write='all', rules=[['hzlo', 'hzhi', 100]], keys=JT9),
     'JS8.CFG': dict(title='JS8', reader='apps/common/autoseq.h', limit=767, dup='first', header=True, apps=['js8'],
                     write='all', rules=[['hzlo', 'hzhi', 100]], keys=JS8),
     'WSPR.CFG': dict(title='WSPR', reader='apps/wspr/wspr.c', limit=127, dup='last', header=True, apps=['wspr'],

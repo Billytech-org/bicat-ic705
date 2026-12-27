@@ -11,6 +11,11 @@
  *            closed gate means not one bit on the air). Every transmission goes through apps/common/txguard.h: at most
  *            MAIL_TXMAX_MS, 400 ms queued ahead, a touch or EXIT stops it at once (HALT, and the PMS goes off)
  *   SETUP    MAIL.CFG (B-ICAT form)
+ *   KISS     1.2 (gap G53): kiss=1 makes MAIL a KISS TNC on TCP kissport= (8001) through B-ICAT's server socket (API 34):
+ *            every frame heard goes to the PC program, frames from it are sent only with kisstx=1 and B-ICAT's gates
+ *            (apps/mail/mailkiss.h, apps/common/kiss.h)
+ *   HF       1.2 (gap G57): hf=1 switches the modem to HF packet, 300 Bd 1600 / 1800 Hz in USB-D (BillyBEAST's
+ *            bm_cfg_hf300 / tx_set_hf), for the KISS TNC, MONITOR, mail heard and LINK alike
  * Mail store: apps/common/mailstore.h (LOGS\MAILA.DAT / MAILB.DAT). Winlink: apps/common/b2f.h over the runtime's TCP
  * client (mailwl.h). The Winlink password would come from \IC-705\Apps\MAIL.KEY; this build has no secure-login answer
  * (the construction is not published, owner decision D13), so it only says whether the file is there and never reads
@@ -36,8 +41,9 @@
 #include "mailwl.h"
 #include "pms.h"
 #include "txguard.h"
+#include "mailkiss.h"                          /* KISS TNC over TCP (G53)                       */
 
-#define VERSION "1.1"
+#define VERSION "1.2"
 #define MAIL_TXMAX_MS 20000u                  /* one transmission: k=7 x 256 B at 1200 Bd is about 16 s */
 #define MAIL_LEAD_MS 400u
 void *memset(void *d, int c, __SIZE_TYPE__ n);                /* gcc's zeroing of local arrays (as bbit2.c, ftx_mem.h) */
@@ -87,7 +93,7 @@ static int num(const char *s) { int v = 0; while (*s >= '0' && *s <= '9') v = v 
 /* ---------------------------------------------------------------- settings (MAIL.CFG) */
 static char v_ssid[24] = "", v_path[40] = "", v_bbs[10] = "", v_t1[3] = "6", v_n2[3] = "10", v_paclen[4] = "128", v_maxf[2] = "4",
             v_txd[5] = "300", v_host[40] = "server.winlink.org", v_port[6] = "8772", v_pmstx[2] = "0", v_pmsssid[3] = "1",
-            v_fec[2] = "0", v_icrc[2] = "0";
+            v_fec[2] = "0", v_icrc[2] = "0", v_kiss[2] = "0", v_kport[6] = "8001", v_ktx[2] = "0", v_hf[2] = "0";
 static struct { const char *key; char *v; int n; } CK[] = {
     { "mailssid", v_ssid, sizeof v_ssid }, { "bbs", v_bbs, sizeof v_bbs }, { "path", v_path, sizeof v_path },
     { "t1", v_t1, sizeof v_t1 }, { "n2", v_n2, sizeof v_n2 }, { "paclen", v_paclen, sizeof v_paclen },
@@ -95,6 +101,8 @@ static struct { const char *key; char *v; int n; } CK[] = {
     { "wlport", v_port, sizeof v_port },
     { "pmstx", v_pmstx, sizeof v_pmstx }, { "pmsssid", v_pmsssid, sizeof v_pmsssid },
     { "fec", v_fec, sizeof v_fec }, { "il2pcrc", v_icrc, sizeof v_icrc },
+    { "kiss", v_kiss, sizeof v_kiss }, { "kissport", v_kport, sizeof v_kport }, { "kisstx", v_ktx, sizeof v_ktx },
+    { "hf", v_hf, sizeof v_hf },
 };
 #define NCK (int)(sizeof CK / sizeof CK[0])
 static void cfg_clamp(void)
@@ -112,6 +120,11 @@ static void cfg_clamp(void)
     if (!v_pmsssid[0]) scpy(v_pmsssid, "1", sizeof v_pmsssid);
     if (fc < 0 || fc > 4) scpy(v_fec, "0", sizeof v_fec);
     if (v_icrc[0] != '1' || v_icrc[1]) scpy(v_icrc, "0", sizeof v_icrc);           /* il2pcrc: exactly "1" or off */
+    if (v_kiss[0] != '1' || v_kiss[1]) scpy(v_kiss, "0", sizeof v_kiss);           /* kiss, kisstx: exactly "1"   */
+    if (v_ktx[0] != '1' || v_ktx[1]) scpy(v_ktx, "0", sizeof v_ktx);
+    int hfv = num(v_hf), kp = num(v_kport);                                        /* hf: 0 1200 Bd, 1 HF 300 Bd */
+    if (hfv < 0 || hfv > 1) scpy(v_hf, "0", sizeof v_hf);
+    if (kp < 1024 || kp > 65535) scpy(v_kport, "8001", sizeof v_kport);
     uint16_t mk; if (mrx_ssids(v_ssid, &mk) < 0) v_ssid[0] = 0;
 }
 static void cfg_load(void)
@@ -153,6 +166,7 @@ static int key_present(void)
 
 /* ---------------------------------------------------------------- state */
 static char mycall[12]; static struct ax25_addr ME; static int me_ok, key_ok;
+static struct mailkiss KS;                                          /* KISS TNC over TCP (G53): window bss   */
 static int tab, quit, dirty, kbd, field, folder = 'I', scroll, wl_on, wl_was;   /* field: 0 To 1 Subject 2 Body / LINK: 0 call 1 path */
 static char status[64] = "listening";
 static uint32_t heard, last_bell;
@@ -238,6 +252,7 @@ static void link_event(void *u, int ev)
 static void on_frame(void *u, const uint8_t *f, int n, int slicer, int fixed)
 {
     (void)u; (void)slicer; (void)fixed;
+    mk_heard(&KS, f, n);                                            /* the PC gets every frame (KISS, G53)     */
     struct ax25_frame fr; if (!ax25_parse(f, n, &fr)) return;
     heard++;
     char line[MONW + 60], tm[6]; hhmm(tm); char *p = ps(line, tm); *p++ = ' ';
@@ -251,7 +266,11 @@ static void on_frame(void *u, const uint8_t *f, int n, int slicer, int fixed)
     mon_add(line, kind);
 }
 static void rx_frame(void *u, const uint8_t *f, int n, int slicer, int fixed) { in_frame = 1; on_frame(u, f, n, slicer, fixed); in_frame = 0; }
-static void modem_start(void) { struct bm_cfg c = bm_cfg_default(); bm_init_cfg(&D->u.m, (float)g_rate, rx_frame, 0, &c); mfec_init(num(v_icrc)); }
+static void modem_start(void)                                       /* hf=1: HF packet 300 Bd (G57)            */
+{
+    int hf = v_hf[0] == '1'; tx_set_hf(hf);
+    struct bm_cfg c = hf ? bm_cfg_hf300() : bm_cfg_default(); bm_init_cfg(&D->u.m, (float)g_rate, rx_frame, 0, &c); mfec_init(num(v_icrc));
+}
 static void audio_pump(void)
 {
     int16_t ab[256]; int n, got = 0;
@@ -331,6 +350,39 @@ static void link_service(void)
     slot_at = t + 100;                                              /* p-persistence: slot 100 ms, p = 1/4     */
     if (bm_dcd(&D->u.m) || (rnd() & 3)) return;
     link_tx(&D->L, role == 1);
+}
+/* ---------------------------------------------------------------- KISS TNC (G53): the network glue and its transmit turn */
+static int kn_listen(uint32_t port) { return bicat_net_listen(port, 0); }
+static int kn_accept(int lh) { return bicat_net_accept(lh, 0); }
+static int kn_send(int h, const void *b, uint32_t n) { return icap_net_send(h, b, n, 50); }
+static int kn_recv(int h, void *b, uint32_t n) { return icap_net_recv(h, b, n, 0); }
+static const struct mk_net KNET = { kn_listen, kn_accept, kn_send, kn_recv, icap_net_close, icap_ticks };
+static void kiss_apply(void) { mk_stop(&KS); mk_init(&KS, &KNET, (uint32_t)num(v_kport), v_kiss[0] == '1', v_ktx[0] == '1', (uint16_t)num(v_txd)); }
+static uint32_t kslot_at;
+static void kiss_tx_service(void)                                   /* the PC's frames: one transmission for all queued */
+{
+    const uint8_t *q; if (!mk_peek(&KS, &q) || tx_now || ax25_pending(&D->L)) return;
+    uint32_t t = now(); if ((int32_t)(t - kslot_at) < 0) return;
+    kslot_at = t + (KS.par.slot_ms ? KS.par.slot_ms : 100u);
+    if (bm_dcd(&D->u.m) || !mk_persist(&KS, (uint8_t)rnd())) return;   /* clear channel, then KISS P / SlotTime    */
+    tx_now = 1; tx_halted = 0; draw();
+    int r = tg_begin(&G, &TGO, 8000, MAIL_TXMAX_MS, MAIL_LEAD_MS);
+    if (r == TG_E_BEGIN) { int g = tx_gate_now(); if (g > 0) G.gate = g; }
+    if (r < 0) {
+        tx_now = 0; char *p = ps(status, "KISS: TX refused: "); pn(p, tg_why(G.gate), 40);
+        while (mk_peek(&KS, &q)) { mk_pop(&KS); KS.dropped++; KS.sent--; }   /* the PC's client resends if it wants  */
+        dirty = 1; return;
+    }
+    struct tx_mod m; tx_mod_init(&m, 8000, 14000); tbn = 0; tx_err = tg_silence(&G, (uint32_t)r);
+    int n, first = 1, cnt = 0;
+    while (!tx_err && (n = mk_peek(&KS, &q)) > 0) {
+        mon_tx(q, n); mfec_tx(&m, q, n, num(v_fec), num(v_icrc), first ? KS.par.txdelay_ms : 0, tx_out, 0); first = 0; cnt++; mk_pop(&KS);
+    }
+    for (int i = 0; i < 400 + (int)KS.par.txtail_ms * 8; i++) tx_out(0, 0);
+    tx_flush(); tg_end(&G); tx_now = 0;
+    char *p = ps(status, "KISS sent "); p = pu(p, (uint32_t)cnt); ps(p, cnt == 1 ? " frame" : " frames");
+    if (tx_err) { scpy(status, tx_err == TG_E_HALT ? "KISS: HALT, transmission stopped" : "KISS: transmission stopped early", sizeof status); icap_decode_out(status); }
+    dirty = 1;
 }
 /* the PMS answers only now: pmstx=1, a call, FM-D, B-ICAT's gate open, nothing else on the air from us */
 static uint32_t arm_at;
@@ -456,6 +508,8 @@ static void draw_title(void)
     if (tx_now) p = ps(p, "TX - touch to stop  "); else if (PMSB) { p = ps(p, "PMS "); p = ps(p, D->P.peer); p = ps(p, "  "); }
     else if (wl_on) p = ps(p, "WINLINK  "); else if (ax25_busy(&D->L)) p = ps(p, D->L.state == AXS_CONN ? "LINKED  " : "LINK...  ");
     else if (bm_dcd(&D->u.m)) p = ps(p, "DCD  ");
+    if (KS.on) { p = mk_status(&KS, p); p = ps(p, "  "); }
+    if (v_hf[0] == '1') p = ps(p, "HF 300  ");
     p = pu(p, heard); ps(p, " heard");
     gfx_text(&S, W - 6 - gfx_text_w(t, GFX_FONT_S), 3, t, GFX_FONT_S, un ? C_ACC2 : C_DIM);
     for (int i = 0; i < 5; i++) btn(i * 96, 22, 96, 28, TABN[i], i == tab);
@@ -465,7 +519,8 @@ static void draw_monitor(void)
     int rows = (H - TOP - 20) / 16, n = D->nmon, first = n - rows - scroll; if (first < 0) first = 0;
     for (int r = 0, i = first; r < rows && i < n; r++, i++)
         text_cut(4, TOP + 2 + r * 16, D->mon[i], W - 8, D->monk[i] >= 9 ? C_ACC2 : D->monk[i] ? C_ACC : C_TXT);
-    if (!n) gfx_text(&S, 8, TOP + 40, "Tune a packet frequency (FM-D, 1200 Bd) and wait.", GFX_FONT_S, C_DIM);
+    if (!n) gfx_text(&S, 8, TOP + 40, v_hf[0] == '1' ? "Tune an HF packet frequency (USB-D, 300 Bd: 10.1476 MHz) and wait."
+                                                    : "Tune a packet frequency (FM-D, 1200 Bd) and wait.", GFX_FONT_S, C_DIM);
 }
 static void draw_reader(void)
 {
@@ -638,6 +693,11 @@ static struct bicat_field F[] = {
     { "Answer connects (pmstx)", v_pmstx, 1, BICAT_FK_OPT, 0, "Off|On" },
     { "Mailbox SSID (call-SSID)", v_pmsssid, 2, BICAT_FK_NUM, 0, 0 },
     { "Needs tx=1, FM-D, DATA MOD = WLAN", 0, 0, BICAT_FK_HEAD, 0, 0 },
+    { "Modem", v_hf, 1, BICAT_FK_OPT, 0, "1200 Bd (VHF, FM-D)|300 Bd (HF, USB-D)" },
+    { "KISS TNC FOR PC PROGRAMS (WI-FI)", 0, 0, BICAT_FK_HEAD, 0, 0 },
+    { "KISS server", v_kiss, 1, BICAT_FK_OPT, 0, "Off|On" },
+    { "KISS TCP port", v_kport, 5, BICAT_FK_NUM, 0, 0 },
+    { "PC may transmit", v_ktx, 1, BICAT_FK_OPT, 0, "Off|On" },
     { "WINLINK (TELNET)", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Server", v_host, 39, BICAT_FK_TEXT, 0, 0 },
     { "Port", v_port, 5, BICAT_FK_NUM, 0, 0 },
@@ -645,7 +705,7 @@ static struct bicat_field F[] = {
     { "Password is never shown; it stays on the card", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Secure login: not in this build (D13)", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "ABOUT", 0, 0, BICAT_FK_HEAD, 0, 0 },
-    { "MAIL v" VERSION " - packet mailbox + PMS + Winlink", 0, 0, BICAT_FK_HEAD, 0, 0 },
+    { "MAIL v" VERSION " - mailbox, PMS, Winlink, KISS", 0, 0, BICAT_FK_HEAD, 0, 0 },
     { "Manual: billytech.org/ham/icom/ic705/mail", 0, 0, BICAT_FK_HEAD, 0, 0 },
 };
 static int settings(void)
@@ -657,7 +717,9 @@ static int settings(void)
     for (;;) {
         int r = bicat_form_poll(&f);
         if (r == BICAT_FORM_SAVE) { cfg_clamp(); f.status = cfg_save() == 0 ? "Saved to MAIL.CFG" : "SD card: not saved"; f.dirty = 0; f.redraw = 1;
-            uint16_t mk = 0; mrx_ssids(v_ssid, &mk); D->rx.ssids = mk; link_apply_cfg(); pms_setup(); }
+            uint16_t mk = 0; mrx_ssids(v_ssid, &mk); D->rx.ssids = mk; link_apply_cfg(); pms_setup();
+            if (!wl_on) modem_start();                                  /* hf= may have changed                    */
+            kiss_apply(); }
         if (r == BICAT_FORM_EXIT) break;
         if (icap_should_stop()) { stop = 1; break; }
         audio_pump();
@@ -762,6 +824,7 @@ __attribute__((noinline)) static int mail_main(const struct icap_svc *svc)
     pms_setup(); link_apply_cfg();
     int rate = bicat_audio_set_rate(8000); if (rate <= 0) rate = icap_audio_rate(); if (rate <= 0) rate = 8000;
     g_rate = rate; modem_start();
+    kiss_apply();
     draw();
     struct bicat_input e; uint32_t last_draw = now();
     while (!quit && !icap_should_stop()) {
@@ -779,12 +842,15 @@ __attribute__((noinline)) static int mail_main(const struct icap_svc *svc)
         audio_pump();
         wl_service();
         if (!wl_on) { pms_arm_check(); link_service(); }
+        mk_service(&KS);                                            /* KISS: listen, accept, read, write        */
+        if (!wl_on) kiss_tx_service();
         if (PMSB && D->viewid) D->viewid = 0;                     /* a caller: the reader's buffer is the mailbox's */
         if (ax25_busy(&D->L) != wl_was) { wl_was = ax25_busy(&D->L); dirty = 1; }
         uint32_t t = now();
         if ((dirty && t - last_draw >= 150) || t - last_draw >= 1000) { draw(); dirty = 0; last_draw = t; if (!wl_on) unread_note(); }
         if (!wl_on) icap_sleep_ms(10);
     }
+    mk_stop(&KS);
     if (wl_on) wl_abort(&D->wl);
     if (role == 0 && ax25_busy(&D->L)) ax25__down(&D->L, AXE_DISCONNECTED);
     if (PMSB) pms_tx_refused(&D->P, 0);                              /* MAIL ends: the caller's TNC times out  */

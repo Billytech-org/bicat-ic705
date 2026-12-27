@@ -134,6 +134,14 @@ eq('oldName: first', L.oldName('BEAST.CFG', new Set(['BEAST.CFG'])), 'BEAST.CFG.
 eq('oldName: next free', L.oldName('BEAST.CFG', new Set(['beast.cfg.old', 'BEAST.CFG.OLD2'])), 'BEAST.CFG.OLD3');
 eq('oldName: none free', L.oldName('X.CFG', new Set(['X.CFG.OLD', ...Array.from({ length: 98 }, (_, i) => `X.CFG.OLD${i + 2}`)])), null);
 
+// "Write to SD card": names the browser refuses (TypeError) against names that are only missing
+const asked = [];
+const dir1 = { async getFileHandle(n, o) { asked.push(o); if (/\.cfg$/i.test(n)) throw new TypeError('Name is not allowed.');
+  if (n === 'A.APP') return {}; throw new DOMException('not found', n === 'D' ? 'TypeMismatchError' : 'NotFoundError'); } };
+eq('refusedNames: .CFG refused, missing and present files not', await L.refusedNames(dir1, ['A.APP', 'BICAT.CFG', 'X.TXT', 'D', 'FT8.CFG']), ['BICAT.CFG', 'FT8.CFG']);
+eq('refusedNames: never creates', asked.every(o => !o), true);
+eq('refusedText: three names, then the count', L.refusedText(['A.CFG', 'B.CFG', 'C.CFG', 'D.CFG']).includes('A.CFG, B.CFG, C.CFG and 1 more'), true);
+
 // the local date (the header line and SETUP.JSON), not UTC
 eq('localDate', L.localDate(new Date(2026, 11, 21, 23, 59)), '2026-12-21');
 eq('localDate: January 1st', L.localDate(new Date(2027, 0, 1, 0, 1)), '2027-01-01');

@@ -330,7 +330,7 @@ def test_roundtrip_bicat():
 def test_roundtrip_automation():
     exe = build('as_read', 'as_read.c')
     for prof in (P.TEST, P.EMPTY, P.worst(S)):
-        for f in ('FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG'):
+        for f in ('FT8.CFG', 'FT4.CFG', 'Q65.CFG', 'JT4.CFG', 'JS8.CFG', 'JT65.CFG', 'JT9.CFG'):
             got = read_back(exe, f, W.render(prof, f))
             for k in S.FILES[f]['keys']:
                 if k['key'] == 'sub': continue                 # JT4 sub=: digi4.c read_cfg (test_line_rules...)

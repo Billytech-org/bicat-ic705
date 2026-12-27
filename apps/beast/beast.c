@@ -18,12 +18,12 @@
 #include "bicat.h"
 #include "gfx.h"
 #include "gfx_shared.h"                                           /* B-ICAT's gfx (API 26): not linked into BEAST */
-#ifdef BEAST_UI                                                    /* the restyle (beastui.h): every text through the pack's fonts */
-static int ui_gtext(struct gfx_surf *s, int x, int y, const char *t, int font, gfx_px c); static int ui_gtext_w(const char *t, int font);
-#define gfx_text(s, x, y, t, f, c) ui_gtext(s, x, y, t, f, c)
-#define gfx_text_w(t, f) ui_gtext_w(t, f)
-static int ui_theme, ui_fsize = 1;                                 /* theme= 0 dark 1 day 2 night 3 auto; fontsize= 0 classic 1 normal 2 large */
-#endif
+/* the restyle (beastui.h, in NAV.OVL): every text goes through ui_gt / ui_gtw, which hand it to the overlay's fonts while
+ * it is loaded (UIO) and to B-ICAT's built-in ones otherwise */
+static int ui_gt(struct gfx_surf *s, int x, int y, const char *t, int font, gfx_px c); static int ui_gtw(const char *t, int font);
+#define gfx_text(s, x, y, t, f, c) ui_gt(s, x, y, t, f, c)
+#define gfx_text_w(t, f) ui_gtw(t, f)
+static int ui_theme, ui_fsize = 1, ui_rows;                       /* theme= 0 dark 1 day 2 night 3 auto; fontsize= 0 classic 1 normal 2 large; rows= 0 22 px 1 dense */
 #define BM_NSLICE 9
 #include "afsk1200.h"
 #include "aprs_parse.h"
@@ -35,20 +35,17 @@ static int ui_theme, ui_fsize = 1;                                 /* theme= 0 d
 #define W 480
 #define H BICAT_SCREEN_H                                           /* 252: Icom's whole status bar stays visible (API 28) */
 #define SCR_Y BICAT_SCREEN_Y
-#ifdef BEAST_UI                                                    /* restyle grid: 20 status, 22 px rows, 34 px buttons, 36 px tabs */
+/* the grid (2026-12-25 restyle, also for the classic look): 20 px status strip, list rows of ROW_H from y 22, the action
+ * bar 180..214 (BTN_Y, BTN_H), the tab bar 216..252. rows=1 (dense): 16 px rows, 10 of them; else 22 px, 8 */
 #define TAB_Y 216
-#define ROW_H 22
-#define ROWS 8
 #define LIST_Y 20
-#else
-#define TAB_Y 220
-#define ROW_H 16
-#define ROWS 12
-#define LIST_Y 19
-#endif
+#define BTN_Y 180
+#define BTN_H 34
+#define ROWS_MAX 10
+static uint8_t ROWS = 8, ROW_H = 22;
 
 /* ---------------------------------------------------------------- data (in the app heap) */
-#define NST 56                                                      /* 128 -> 104 (2026-12-02: map buffers to the heap) -> 72 (2026-12-03: older stations live in the station file on the card, scratch to the heap) -> 56 (2026-12-20: window buffers + APRS-IS to the heap) */
+#define NST 48                                                      /* 56 -> 48 2026-12-25 (UI restyle: stack room for NAV.OVL, docs/MEMORY_MOVES.md); 128 -> 104 (2026-12-02: map buffers to the heap) -> 72 (2026-12-03: older stations live in the station file on the card, scratch to the heap) -> 56 (2026-12-20: window buffers + APRS-IS to the heap) */
 #define NTRK 8
 struct station {
     char call[10], via[10], sym[2], symtab;
@@ -62,7 +59,7 @@ struct station {
                                                                        qAC path), of the position gated to RF; rfh: hops of the last RF packet */
     uint8_t has_wx; int16_t wt, wdir, wspd, wgust, whum, wrain; int32_t wbaro;   /* last weather report (-32768 = none) */
 };
-#define NHEARD 48
+#define NHEARD 40                                                   /* 48 -> 40 2026-12-25 (UI restyle: stack room for NAV.OVL; every line is in LOGS\LYYMMDD.TXT) */
 struct heard { uint32_t t; char hms[6]; char line[96]; char call[10]; };
 #define NMSG 32
 struct msg { uint32_t t, next; char hms[6]; char from[10], to[10], no[6]; char text[68]; uint8_t tome, bln, out, state, tries, is; };
@@ -73,7 +70,10 @@ struct msg { uint32_t t, next; char hms[6]; char from[10], to[10], no[6]; char t
 #define INFL_IN 2048u
 #define INFL_FN static
 #include "../common/inflate.h"
-union mapbuf { struct { uint8_t buf[4096]; uint32_t offs[256]; } a; struct infl z; };
+/* scratch shares it since 2026-12-25 (UI restyle, docs/MEMORY_MOVES.md): its users (BEASTDEV.TXT lookups, BEAST.CFG,
+ * MAPS.TXT, the history file, RPT.TXT, GPX) never run while a tile or ROADS.MAP is being decoded: in draw_map the
+ * history and the towers come after the tiles and the roads, the rest runs from touches, the service loop or start */
+union mapbuf { struct { uint8_t buf[4096]; uint32_t offs[256]; } a; struct infl z; char scratch[2624]; };
 #define NPK 40
 struct pk { char id[3]; uint8_t layer, z0, z1, on, spare; uint32_t x0, y0, x1, y1; };   /* tile bounds at z1, x1 / y1 excl. */
 /* types of the buffers that moved from the window into struct db (2026-12-20, docs/MEMORY_MOVES.md) */
@@ -82,6 +82,22 @@ struct txq { char info[110]; uint8_t used, pm; };                  /* pm: path 0
 #define NAV_OVL __attribute__((section(".ovl"), noinline, noclone))  /* NAV.OVL (beastovl.h): route planner + place search */
 #include "nav/navsearch.h"                                           /* struct ns_hit (SR) */
 #define SR_N 8
+/* NAV.OVL's table (beastovl.h): the route planner, the place search, and the restyle (beastui.h); read at OVL_RUN */
+#define OVL_MAGIC 0x4c564f4eu                                        /* "NOVL" (tools/mkapp_own.py OVL_MAGIC) */
+struct ovl_tab {
+    uint32_t magic, build;                                           /* build: written by the packer */
+    int (*plan)(int32_t, int32_t, int);
+    int (*query)(struct nsearch *, const char *, int32_t, int32_t, struct ns_hit *, int);
+    void (*start)(void); void (*theme)(void);                        /* the restyle: pack + theme; theme= changed */
+    int (*gtext)(struct gfx_surf *, int, int, const char *, int, gfx_px); int (*gtext_w)(const char *, int);
+    void (*title)(void); void (*tabs)(void); void (*button)(int, int, const char *, gfx_px);
+    void (*card)(void); void (*los)(int); void (*banner)(int, int, int); void (*route)(void);
+    int (*body)(void);                                               /* HEARD, STATIONS, BEACON, SETTINGS: 1 drawn */
+    int (*map)(int, int, int, const char *, gfx_px);                 /* 0 frame, 1 label, 2 me, 3 chrome, 4 no GPS */
+    void (*post)(int, int, int, int);                                /* night: the drawn box to dim red */
+    void (*tint)(uint16_t *, int);                                   /* night: colours to dim red as they are read (map palette, symbols) */
+};
+static const struct ovl_tab *UIO;                                    /* set when NAV.OVL is loaded and fontsize= is not 0 */
 struct srch { int on, n; char q[48]; struct ns_hit hit[SR_N]; uint32_t ms; };
 struct ncache { uint32_t id, age; char s[40]; };                    /* beastnav.h road names */
 #define NTL 3                                                       /* telemetry: the 3 most recent stations */
@@ -97,7 +113,6 @@ struct db {
     struct obj OB_[NOBJ]; struct tl TL_[NTL]; struct ncache NC_[8]; struct txq TQ_[NTXQ]; struct srch SR_; int order_[NST]; int16_t tbuf_[256]; char PL_[640];
     union mapbuf mu;
     struct pk pk_[NPK]; uint16_t mpal[256]; uint32_t mzt[24][5];   /* map packs: table, open pack's palette + zoom table */
-    char scratch_[2624] __attribute__((aligned(4)));             /* file work that never overlaps: device lookup, BEAST.CFG, RPT.TXT, MAPS.TXT */
     struct bm_modem m;
     struct station st[NST]; int nst;
     struct heard hd[NHEARD]; int nhd;
@@ -136,7 +151,7 @@ static int x_pos(int32_t *la, int32_t *lo); static int x_home(int32_t *la, int32
 static char *put_deg(char *p, int32_t v); static int dg_n;                                    /* beastx.h (APRS extras); dg_f: D->dg_f_ */
 static void draw(void); static void rt_sim_step(void); static int rt_sim_on(void); static void rt_map_draw(void); static int rt_road_on(void); static int rd_draw(void); static void osm_credit(void);
 static void rt_cline(int x0, int y0, int x1, int y1, gfx_px c); static float nav_cos(float x);
-static int mflt; static uint8_t mlist[ROWS];                         /* GPX export result; MSG filter: 1 = bulletins */
+static int mflt; static uint8_t mlist[ROWS_MAX];                         /* GPX export result; MSG filter: 1 = bulletins */
 
 /* ---------------------------------------------------------------- small helpers */
 static char *ps(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
@@ -214,7 +229,7 @@ static void audio_pump(void)
     pumped += (uint32_t)got;
 }
 /* one scratch area for the file work that never overlaps: device lookup, BEAST.CFG load / save (saves 3 KB) */
-#define scratch (D->scratch_)                                       /* in the heap since 2026-12-03 (struct db) */
+#define scratch (D->mu.scratch)                                     /* in the heap since 2026-12-03; in the map buffer union since 2026-12-25 */
 /* ---------------------------------------------------------------- device names: BEASTDEV.TXT read in chunks (not kept in RAM) */
 static void dev_lookup(const struct aprs_pkt *k, char *out, int on)
 {
@@ -259,13 +274,13 @@ static void cfg_load(void)
     if (bc_kv(b, n, "symbols", v, 8)) { int k = atoi_(v); if (k >= 0 && k <= 2) sym_set = k; }
     if (bc_kv(b, n, "trail", v, 8)) { int h = atoi_(v); if (h == 1 || h == 3 || h == 6 || h == 12 || h == 24 || h == 120) trail_h = h; }
     cfg_load2(b, n);                                                /* page-2 keys (after the key table) */
-#ifdef BEAST_UI
     if (bc_kv(b, n, "theme", v, 8)) { int k = atoi_(v); if (k >= 0 && k <= 3) ui_theme = k; }
     if (bc_kv(b, n, "fontsize", v, 8)) { int k = atoi_(v); if (k >= 0 && k <= 2) ui_fsize = k; }
-#endif
+    if (bc_kv(b, n, "rows", v, 8)) { ui_rows = atoi_(v) == 1; ROWS = ui_rows ? 10 : 8; ROW_H = ui_rows ? 16 : 22; }
 }
 /* SETTINGS screen: one row per key; editing uses the composer; saving keeps the file's other lines */
-#define NSK 38                                                     /* pages of 11: 0-10, 11-21, 22-32, 33-37 */
+#define NSK 38                                                     /* pages of SPP (ROWS - 1) keys */
+#define SPP (ROWS - 1)
 static const char *const SKEY[NSK] = { "symbol", "comment", "path", "beacon", "interval", "compressed", "txdelay", "email", "winlink", "ant", "voice",
     "status", "statint", "home", "alert", "prox", "query", "digi", "objsym", "ppath", "decay", "range", "freq", "busy"
     , "is", "isserver", "passcode", "isrange", "igate", "sbfast", "sbslow", "sbfrate", "sbsrate", "sbturn", "sbslope", "sbttime", "igtx", "ssid" };
@@ -705,25 +720,12 @@ static void on_frame_(void *u, const uint8_t *f, int n, int slicer, int fixed)
 }
 
 /* ---------------------------------------------------------------- drawing */
-#define C_BG   GFX_ARGB(0xff, 0x10, 0x14, 0x1c)
-#define C_BAR  GFX_ARGB(0xff, 0x1c, 0x28, 0x3a)
-#define C_KEY  GFX_ARGB(0xff, 0x26, 0x34, 0x48)
-#define C_TXT  GFX_ARGB(0xff, 0xf0, 0xf0, 0xf0)
-#define C_DIM  GFX_ARGB(0xff, 0x90, 0x9a, 0xa8)
-#define C_ACC  GFX_ARGB(0xff, 0xff, 0x9a, 0x2e)
-#define C_GRN  GFX_ARGB(0xff, 0x40, 0xe0, 0x60)
-#define C_RED  GFX_ARGB(0xff, 0xff, 0x50, 0x50)
-#define C_SEL  GFX_ARGB(0xff, 0x2a, 0x4a, 0x7a)
-#ifdef BEAST_UI
-#undef C_BG
-#undef C_BAR
-#undef C_KEY
-#undef C_TXT
-#undef C_DIM
-#undef C_ACC
-#undef C_GRN
-#undef C_RED
-#undef C_SEL
+/* colours: the theme table (beastui.h writes it while NAV.OVL is loaded; these are the classic colours) */
+enum { T_BG, T_SURF, T_KEY, T_TXT, T_DIM, T_ACC, T_GRN, T_RED, T_SEL, T_LINE, T_INFO, T_ONACC, T_HALO, T_GO, T_N };
+static gfx_px TH[T_N] = { GFX_ARGB(0xff, 0x10, 0x14, 0x1c), GFX_ARGB(0xff, 0x1c, 0x28, 0x3a), GFX_ARGB(0xff, 0x26, 0x34, 0x48),
+    GFX_ARGB(0xff, 0xf0, 0xf0, 0xf0), GFX_ARGB(0xff, 0x90, 0x9a, 0xa8), GFX_ARGB(0xff, 0xff, 0x9a, 0x2e), GFX_ARGB(0xff, 0x40, 0xe0, 0x60),
+    GFX_ARGB(0xff, 0xff, 0x50, 0x50), GFX_ARGB(0xff, 0x2a, 0x4a, 0x7a), GFX_ARGB(0xff, 0x26, 0x34, 0x48), GFX_ARGB(0xff, 0x40, 0xa0, 0xff),
+    GFX_ARGB(0xff, 0x10, 0x10, 0x10), GFX_ARGB(0xa0, 0, 0, 0), GFX_ARGB(0xff, 0x10, 0x30, 0x20) };
 #define C_BG TH[T_BG]
 #define C_BAR TH[T_SURF]
 #define C_KEY TH[T_KEY]
@@ -733,8 +735,9 @@ static void on_frame_(void *u, const uint8_t *f, int n, int slicer, int fixed)
 #define C_GRN TH[T_GRN]
 #define C_RED TH[T_RED]
 #define C_SEL TH[T_SEL]
-#include "beastui.h"
-#endif
+static int ui_tx = -1, ui_ty, ui_kick; static uint32_t ui_tt;      /* the last touch: the pressed button is drawn at once */
+static uint32_t draw_t0, draw_ms;                                  /* the last full frame's time (mapms=1 shows it on the MAP) */
+#define NLOS 120
 static const char *const TABS[] = { "MAP", "NAV", "HEARD", "STATIONS", "MSG", "BEACON", "EXIT" };
 static const int TABID[] = { 4, 5, 0, 1, 2, 3, -1 };  /* tab ids: 0 heard 1 stations 2 msg 3 beacon 4 map 5 nav */
 #define NTAB 7
@@ -742,10 +745,10 @@ static const int TABID[] = { 4, 5, 0, 1, 2, 3, -1 };  /* tab ids: 0 heard 1 stat
 static int norder;                                                 /* order: D->order_ */
 static int btn_at(int x, int y, int n);
 static char conv[10];                                             /* conversation view: the other station        */
-#ifndef BEAST_UI
 static void title(void)
 {
     char t[96], *p = t;
+    if (UIO) { UIO->title(); return; }
     gfx_fill(&S, 0, 0, W, LIST_Y - 1, C_BAR);
     gfx_text(&S, 4, 1, "BillyBEAST", GFX_FONT_S, C_ACC);
     p = ps(p, "pk "); p = pu(p, D->packets); p = ps(p, " st "); p = pu(p, (uint32_t)D->nst); p = ps(p, " tx "); p = pu(p, tx_count); p = ps(p, "  ");
@@ -755,18 +758,19 @@ static void title(void)
 }
 static void tabs(void)
 {
+    if (UIO) { UIO->tabs(); return; }
     for (int i = 0; i < NTAB; i++) {
         int x = i * TABW + (i == NTAB - 1 ? W - NTAB * TABW : 0), w0 = i == NTAB - 1 ? W - x : TABW;
         gfx_fill(&S, x + 1, TAB_Y, w0 - 2, H - TAB_Y, TABID[i] == tab && card < 0 && !conv[0] ? C_SEL : C_BAR);
         int w = gfx_text_w(TABS[i], GFX_FONT_S); gfx_text(&S, x + (w0 - w) / 2, TAB_Y + 10, TABS[i], GFX_FONT_S, C_TXT);
     }
 }
-static void button(int i, int n, const char *t, gfx_px c)          /* button i of n across the row above the tabs */
+static void button(int i, int n, const char *t, gfx_px c)          /* button i of n in the action bar; t[0] < 32: an icon (overlay) */
 {
-    int w = W / n, x = i * w, y = LIST_Y + 2 + (ROWS - 1) * ROW_H - 2;
-    gfx_fill(&S, x + 2, y, w - 4, ROW_H + 2, C_KEY); int tw = gfx_text_w(t, GFX_FONT_S); gfx_text(&S, x + (w - tw) / 2, y + 1, t, GFX_FONT_S, c);
+    if (UIO) { UIO->button(i, n, t, c); return; }
+    int w = W / n, x = i * w; if ((unsigned char)t[0] < 32) t++;
+    gfx_fill(&S, x + 2, BTN_Y, w - 4, BTN_H - 2, C_KEY); int tw = gfx_text_w(t, GFX_FONT_S); gfx_text(&S, x + (w - tw) / 2, BTN_Y + 8, t, GFX_FONT_S, c);
 }
-#endif
 static int x_far(const struct station *s) { float km; int b; return C.range && s->has_pos && dist_brg(s->lat, s->lon, &km, &b) && km > C.range; }
 static int st_pass(const struct station *s)
 {
@@ -779,38 +783,23 @@ static void sort_stations(void)
     norder = 0; for (int i = 0; i < D->nst; i++) if (st_pass(&D->st[i])) order[norder++] = i;
     for (int i = 1; i < norder; i++) { int v = order[i], j = i; while (j > 0 && D->st[order[j - 1]].last < D->st[v].last) { order[j] = order[j - 1]; j--; } order[j] = v; }
 }
-static void row(int r, const char *s, gfx_px c) { gfx_text(&S, 4, LIST_Y + 2 + r * ROW_H, s, GFX_FONT_S, c); }
+static void row(int r, const char *s, gfx_px c) { if (r < ROWS) gfx_text(&S, 4, LIST_Y + 2 + r * ROW_H + (ROW_H - 16) / 2, s, GFX_FONT_S, c); }
 static const char *mstate(const struct msg *m) { return m->state == 1 ? (m->tries ? "retry" : "queued") : m->state == 2 ? "ACK" : m->state == 3 ? "no ack" : m->state == 4 ? "REJ" : ""; }
 
 static void x_card(const struct station *s, int *r);
-#ifndef BEAST_UI
-static void draw_card(void)
+static void draw_card(void)                                         /* the restyled card is NAV.OVL's; this is the fallback without it */
 {
-    struct station *s = &D->st[card]; char t[100], *p; int r = 0; uint32_t now = icap_ticks();
-    p = ps(t, s->call); p = ps(p, "   symbol "); *p++ = s->symtab ? s->symtab : ' '; *p++ = s->sym[0] ? s->sym[0] : ' '; *p = 0;
-    p = ps(p, "   "); p = pu(p, s->count); p = ps(p, " packets, last "); age(p, now - s->last);
-    row(r++, t, C_ACC);
-    if (s->dev[0] && s->dev[0] != '-') { p = ps(t, "device  "); ps(p, s->dev); row(r++, t, C_TXT); }
+    struct station *s = &D->st[card]; char t[100], *p; int r = 0;
+    if (UIO) { UIO->card(); return; }
+    p = ps(t, s->call); p = ps(p, "   "); p = pu(p, s->count); p = ps(p, " packets, last "); age(p, icap_ticks() - s->last); row(r++, t, C_ACC);
     p = ps(t, "heard   "); ps(p, s->via); row(r++, t, C_TXT);
-    if (s->has_pos) {
-        p = ps(t, "pos     "); p = pdeg(p, s->lat, 1); p = ps(p, "  "); pdeg(p, s->lon, 0); row(r++, t, C_TXT);
-        float km; int b;
-        if (dist_brg(s->lat, s->lon, &km, &b)) { p = ps(t, "from me "); p = pu(p, (uint32_t)km); *p++ = '.'; p = pu(p, (uint32_t)(km * 10) % 10); p = ps(p, " km  bearing "); p = pu(p, (uint32_t)b); ps(p, " deg"); row(r++, t, C_TXT); }
-        p = ps(t, "moving  ");
-        if (s->has_spd) { p = pu(p, (uint32_t)(s->kmh + 0.5f)); p = ps(p, " km/h"); }
-        if (s->course >= 0) { p = ps(p, "  course "); p = pu(p, (uint32_t)s->course); }
-        if (s->has_alt) { p = ps(p, "  alt "); p = pi(p, s->alt); p = ps(p, " m"); }
-        row(r++, t, C_TXT);
-        if (s->mice) { p = ps(t, "Mic-E   "); ps(p, s->mice <= 8 ? aprs_mice_msg[s->mice - 1] : "Custom"); row(r++, t, s->mice == 1 ? C_RED : C_TXT); }
-        if (s->ntrk) { p = ps(t, "track   "); p = pu(p, s->ntrk); ps(p, " earlier positions kept"); row(r++, t, C_DIM); }
-    }
+    if (s->has_pos) { p = ps(t, "pos     "); p = pdeg(p, s->lat, 1); p = ps(p, "  "); pdeg(p, s->lon, 0); row(r++, t, C_TXT); }
     if (s->text[0]) { p = ps(t, "text    "); ps(p, s->text); row(r++, t, C_TXT); }
     x_card(s, &r);
     if (gpx_msg[0]) row(ROWS - 2, gpx_msg, C_GRN);
     button(0, 6, "BACK", C_TXT); button(1, 6, "MESSAGE", C_ACC); button(2, 6, "ON MAP", s->has_pos ? C_ACC : C_DIM); button(3, 6, "NAV TO", s->has_pos ? C_GRN : C_DIM);
     button(4, 6, "LOS", s->has_pos ? C_ACC : C_DIM); button(5, 6, "GPX", s->has_pos ? C_ACC : C_DIM);
 }
-#endif
 static void draw_conv(void)
 {
     char t[100], *p; int r = 0;
@@ -902,11 +891,7 @@ static void cp_touch(int x, int y)
 /* ---------------------------------------------------------------- MAP: packs TOPO.MAP / SAT.MAP / RELIEF.MAP (tools/mkmaps.py),
  * Web-Mercator 256 px tiles, 8-bit palette, PackBits rows; drawn row by row into the screen (no tile buffer) */
 #define MAP_Y LIST_Y
-#ifdef BEAST_UI
-#define MAP_H 160                                                  /* MAP_Y + MAP_H / 2 = 100, as the web tour's toScreen */
-#else
-#define MAP_H (TAB_Y - 2 * ROW_H - 4 - MAP_Y)                     /* the button row stays below the map          */
-#endif
+#define MAP_H 160                                                  /* to the action bar; MAP_Y + MAP_H / 2 = 100 (the web tour's toScreen) */
 static const char *const MAPN[5] = { "TOPO", "SAT", "RELIEF", "HEIGHT", "ROADS" };
 #define NLAYER 5
 static struct { int layer, z, follow, fd, open_layer, z0, z1, ok, roads, ver; double cx, cy; } MP = { 0, 10, 1, -1, -1 };   /* palette + zoom table: D->mpal / D->mzt (heap) */
@@ -1038,10 +1023,7 @@ static int pk_open(int i)                                          /* MP.fd = pa
     char nm[24]; PKN(nm, &PK[i]); MP.fd = icap_open(nm, ICAP_O_READ); if (MP.fd < 0) return 0;
     uint8_t h[64]; if (icap_read(MP.fd, h, 64) != 64 || h[0] != 'B' || h[1] != 'M' || (h[4] != 2 && h[4] != 3)) { icap_close(MP.fd); MP.fd = -1; return 0; }
     MP.ver = h[4]; MP.z0 = h[8]; MP.z1 = h[9]; if (MP.z1 - MP.z0 >= 24) MP.z1 = MP.z0 + 23;
-    bicat_f_seek(MP.fd, rd32(h + 28)); icap_read(MP.fd, D->mpal, 512);
-#ifdef BEAST_UI
-    for (int k = 0; k < 256; k++) D->mpal[k] = ui_tint(D->mpal[k]);
-#endif
+    bicat_f_seek(MP.fd, rd32(h + 28)); icap_read(MP.fd, D->mpal, 512); if (UIO) UIO->tint(D->mpal, 256);   /* night: red as drawn */
     bicat_f_seek(MP.fd, rd32(h + 32)); icap_read(MP.fd, D->mzt, 20 * (MP.z1 - MP.z0 + 1));
     pk_cur = i; MP.ok = 1; return 1;
 }
@@ -1156,20 +1138,16 @@ static int elev_at(int32_t lat, int32_t lon)                     /* metres, -327
 }
 /* line of sight to station i: terrain profile with earth bulge (k = 4/3), 2 m antennas (mine: BEAST.CFG ant=),
  * the radio path and the 60 % first-Fresnel-zone boundary at 144.39 MHz */
-#ifndef BEAST_UI
-#define NLOS 120
-static void draw_los(int i)
+struct los { float te[NLOS], km, D_, h0, h1, lo, hi, worst, wd; int b, g0, g1, blocked, fres; };
+static const char *los_prof(int i, struct los *L)                  /* the terrain profile to station i; 0, or why not */
 {
-    struct station *s = &D->st[i]; char t[100], *p;
-    float te[NLOS];                                                 /* on the stack (was static: 480 B of the window) */
-    p = ps(t, "LINE OF SIGHT to "); ps(p, s->call); row(0, t, C_ACC);
-    button(0, 4, "BACK", C_TXT);
-    if (!my_fix || !s->has_pos) { row(2, "needs your GPS position and the station's position", C_DIM); return; }
-    float km; int b; gc(my_lat, my_lon, s->lat, s->lon, &km, &b);
-    if (km > 400) { row(2, "too far for a terrain profile (over 400 km)", C_DIM); return; }
-    int g0 = elev_at(my_lat, my_lon), g1 = elev_at(s->lat, s->lon);
-    if (g0 == -32768 || g1 == -32768) { row(2, "no elevation data here: ELEV.MAP for this area (tools/mkelev.py)", C_DIM); return; }
-    float D_ = km * 1000, h0 = (float)g0 + (float)C.ant, h1 = (float)g1 + 2;
+    struct station *s = &D->st[i]; float *te = L->te;
+    if (!my_fix || !s->has_pos) return "needs your GPS position and the station's position";
+    gc(my_lat, my_lon, s->lat, s->lon, &L->km, &L->b);
+    if (L->km > 400) return "too far for a terrain profile (over 400 km)";
+    int g0 = L->g0 = elev_at(my_lat, my_lon), g1 = L->g1 = elev_at(s->lat, s->lon);
+    if (g0 == -32768 || g1 == -32768) return "no elevation data here: ELEV.MAP for this area (tools/mkelev.py)";
+    float D_ = L->D_ = L->km * 1000, h0 = (float)g0 + (float)C.ant, h1 = (float)g1 + 2;
     if (s->has_alt && s->alt > g1 + 2) h1 = (float)s->alt;          /* reported altitude (aircraft, balloon, tower) */
     float lo = 1e9f, hi = -1e9f, worst = 1e9f, wd = 0; int blocked = 0, fres = 0;
     for (int k = 0; k < NLOS; k++) {
@@ -1184,26 +1162,20 @@ static void draw_los(int i)
         if (k % 20 == 0) audio_pump();
     }
     if (h0 > hi) hi = h0; if (h1 > hi) hi = h1; if (h0 < lo) lo = h0; if (h1 < lo) lo = h1;
-    lo -= 20; hi += 40;
-    int X0 = 8, X1 = W - 8, Y0 = LIST_Y + 34, Y1 = LIST_Y + 34 + 100;     /* ends above row 9 (verdict) */
-    #define PY(v) (Y1 - (int)(((v) - lo) * (Y1 - Y0) / (hi - lo)))
-    gfx_fill(&S, X0, Y0, X1 - X0, Y1 - Y0, GFX_ARGB(0xff, 0x16, 0x1c, 0x26));
-    for (int x = X0; x < X1; x++) { int k = (x - X0) * (NLOS - 1) / (X1 - X0 - 1); int y = PY(te[k]); if (y < Y1) gfx_vline(&S, x, y, Y1 - y, GFX_ARGB(0xff, 0x8a, 0x6a, 0x40)); }
-    for (int k = 1; k < NLOS - 1; k += 2) {                       /* 60 % Fresnel boundary under the path (dots) */
-        float f = (float)k / (NLOS - 1), d = f * D_, los = h0 + (h1 - h0) * f, r1 = bm_sqrt(2.0763f * d * (D_ - d) / D_);
-        int x = X0 + k * (X1 - X0 - 1) / (NLOS - 1), y = PY(los - 0.6f * r1); if (y > Y0 && y < Y1) gfx_fill(&S, x, y, 2, 2, C_ACC);
-    }
-    gfx_line(&S, X0, PY(h0), X1 - 1, PY(h1), blocked ? C_RED : C_GRN); gfx_line(&S, X0, PY(h0) - 1, X1 - 1, PY(h1) - 1, blocked ? C_RED : C_GRN);
-    float mi = km / 1.609344f;
-    p = ps(t, "distance "); p = pu(p, (uint32_t)mi); *p++ = '.'; p = pu(p, (uint32_t)(mi * 10) % 10); p = ps(p, " mi ("); p = pu(p, (uint32_t)km); *p++ = '.';
-    p = pu(p, (uint32_t)(km * 10) % 10); p = ps(p, " km)  bearing "); p = pu(p, (uint32_t)b); ps(p, " deg"); row(1, t, C_TXT);
-    p = ps(t, "me "); p = pi(p, g0); p = ps(p, " m + "); p = pi(p, C.ant); p = ps(p, " m   them "); p = pi(p, g1); p = ps(p, " m, antenna "); pi(p, (int32_t)h1); row(10, t, C_DIM);
-    p = ps(t, blocked ? "BLOCKED by terrain" : fres ? "Fresnel zone obstructed (weaker)" : "CLEAR line of sight");
-    if (blocked || fres) { p = ps(p, ", worst "); p = pi(p, (int32_t)worst); p = ps(p, " m at "); p = pu(p, (uint32_t)(wd / 1609.344f)); ps(p, " mi"); }
-    row(9, t, blocked ? C_RED : fres ? C_ACC : C_GRN);
-    #undef PY
+    L->lo = lo - 20; L->hi = hi + 40; L->h0 = h0; L->h1 = h1; L->worst = worst; L->wd = wd; L->blocked = blocked; L->fres = fres;
+    return 0;
 }
-#endif
+static void draw_los(int i)                                        /* the profile drawing is NAV.OVL's; without it the verdict only */
+{
+    struct station *s = &D->st[i]; char t[100], *p;
+    if (UIO) { UIO->los(i); return; }
+    struct los L;                                                   /* on the stack (te was static: 480 B of the window) */
+    p = ps(t, "LINE OF SIGHT to "); ps(p, s->call); row(0, t, C_ACC);
+    button(0, 4, "BACK", C_TXT);
+    const char *e = los_prof(i, &L); if (e) { row(2, e, C_DIM); return; }
+    p = ps(t, L.blocked ? "BLOCKED by terrain" : L.fres ? "Fresnel zone obstructed (weaker)" : "CLEAR line of sight"); p = ps(p, ", ");
+    p = pu(p, (uint32_t)(L.km / 1.609344f)); p = ps(p, " mi, bearing "); pu(p, (uint32_t)L.b); row(2, t, L.blocked ? C_RED : L.fres ? C_ACC : C_GRN);
+}
 static void map_latlon(int x, int y, int32_t *la, int32_t *lo)    /* screen point on the MAP -> micro-degrees */
 {
     double n = 256.0 * (double)(1u << MP.z), gx = MP.cx + (x - W / 2), gy = MP.cy + (y - (MAP_Y + MAP_H / 2));
@@ -1277,11 +1249,8 @@ static int rpt_file(const char *name, int mode, int tx, int ty, char *line, int 
                 while (k < 8 && f[0][k] != ',' && (d < 0 || k - d <= 3)) { if (f[0][k] == '.') d = k; t[k] = f[0][k]; k++; }
                 int kf = k; if (MP.z >= 13) { t[k++] = ' '; for (int q = 0; q < 7 && f[3][q] && f[3][q] != ','; q++) t[k++] = f[3][q]; }
                 t[k] = 0; if (x + 8 + gfx_text_w(t, GFX_FONT_S) > W) t[kf] = 0;   /* no room at the right edge: frequency only */
-#ifdef BEAST_UI
-                ui_map_label(x + 7, y, t, c); }
-#else
-                int w = gfx_text_w(t, GFX_FONT_S); gfx_fill(&S, x + 6, y - 8, w + 2, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, x + 7, y - 8, t, GFX_FONT_S, c); }
-#endif
+                if (UIO) UIO->map(1, x, y, t, c); else {
+                int w = gfx_text_w(t, GFX_FONT_S); gfx_fill(&S, x + 6, y - 8, w + 2, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, x + 7, y - 8, t, GFX_FONT_S, c); } }
         }
         keep = n - a; if (keep > 200) keep = 0; for (int i = 0; i < keep; i++) b[i] = b[a + i];
     }
@@ -1323,14 +1292,10 @@ static int sym_blit(int t, int code, int x, int y, int n)
     if (code < 33 || code > 126) return 0;
     bicat_f_seek(sym_fd, 16u + 4u * (uint32_t)(t * 94 + code - 33)); if (icap_read(sym_fd, &off, 4) != 4 || !off) return 0;
     bicat_f_seek(sym_fd, off + (n == 16 ? 0u : 512u)); if (icap_read(sym_fd, px, (uint32_t)(2 * n * n)) != 2 * n * n) return 0;
-    x -= n / 2; y -= n / 2;
+    x -= n / 2; y -= n / 2; if (UIO) UIO->tint(px, n * n);
     for (int r = 0; r < n; r++) { int yy = y + r; if (yy < MAP_Y || yy >= MAP_Y + MAP_H) continue;
         gfx_px *d = S.px + yy * S.stride; for (int k = 0; k < n; k++) { int xx = x + k; if (px[r * n + k] && xx >= 0 && xx < W) d[xx] =
-#ifdef BEAST_UI
-            ui_tint(px[r * n + k]);
-#else
             px[r * n + k];
-#endif
         } }
     return 1;
 }
@@ -1353,9 +1318,7 @@ static void draw_map(void)
     if (MP.follow == 1 && my_fix) merc(my_lat, my_lon, MP.z, &MP.cx, &MP.cy);
     if (MP.follow == 2) map_fit_all();
     if (MP.cx == 0 && MP.cy == 0) map_center_default();
-#ifdef BEAST_UI
-    if (ui_repal) { if (MP.fd >= 0) icap_close(MP.fd); MP.fd = -1; pk_cur = -1; ui_repal = 0; }
-#endif
+    if (UIO) UIO->map(0, 0, 0, 0, 0);                              /* labels: a new frame */
     if (clip_on) gfx_fill(&S, clx0, cly0, clx1 - clx0 + 1, cly1 - cly0 + 1, GFX_ARGB(0xff, 0x20, 0x24, 0x2c));
     else gfx_fill(&S, 0, MAP_Y, W, MAP_H, GFX_ARGB(0xff, 0x20, 0x24, 0x2c));
     if (have) {
@@ -1399,11 +1362,8 @@ static void draw_map(void)
         if (now - s->last > 1800000) c = C_DIM;
         int lx = 6, zn = MP.z >= 13 ? 24 : 16;                       /* label right of the marker or the symbol */
         if (sym_draw(s->symtab, s->sym[0], sx, sy, zn)) lx = zn / 2 + 2; else { gfx_fill(&S, sx - 3, sy - 3, 7, 7, GFX_ARGB(0xff, 0, 0, 0)); gfx_fill(&S, sx - 2, sy - 2, 5, 5, c); }
-#ifdef BEAST_UI
-        if (MP.z >= 9 && sx + lx + 8 * 9 < W) ui_map_label(sx + lx, sy, s->call, now - s->last > 1800000 ? C_DIM : C_TXT);
-#else
+        if (UIO) { if (MP.z >= 9) UIO->map(1, sx, sy, s->call, now - s->last > 1800000 ? C_DIM : C_TXT); } else
         if (MP.z >= 9 && sx + lx + 8 * 9 < W) { int w = gfx_text_w(s->call, GFX_FONT_S); gfx_fill(&S, sx + lx - 1, sy - 8, w + 2, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, sx + lx, sy - 8, s->call, GFX_FONT_S, C_TXT); }
-#endif
     }
     hist_scan(0, 0, 0, 0);                                       /* stations from the card's history in the SHOW window */
     if (sym_fd >= 0) { icap_close(sym_fd); sym_fd = -1; }       /* only while the stations are drawn (4 handles) */
@@ -1411,52 +1371,37 @@ static void draw_map(void)
     rt_map_draw();
     if (NV.on && my_fix && !rt_sim_on() && !rt_road_on()) { double ax, ay, bx, by; merc(my_lat, my_lon, MP.z, &ax, &ay); merc(NV.lat, NV.lon, MP.z, &bx, &by);
         if (ax - bx < 30000 && bx - ax < 30000 && ay - by < 30000 && by - ay < 30000) { gfx_line(&S, map_sx(ax), map_sy(ay), map_sx(bx), map_sy(by), C_GRN); gfx_line(&S, map_sx(ax) + 1, map_sy(ay), map_sx(bx) + 1, map_sy(by), C_GRN); } }
-#ifdef BEAST_UI
-    if (my_fix) { double x, y; merc(my_lat, my_lon, MP.z, &x, &y); ui_me(map_sx(x), map_sy(y)); }
-#else
     if (my_fix) { double x, y; merc(my_lat, my_lon, MP.z, &x, &y); int sx = map_sx(x), sy = map_sy(y);
-        gfx_line(&S, sx - 8, sy, sx + 8, sy, C_RED); gfx_line(&S, sx, sy - 8, sx, sy + 8, C_RED); gfx_frame(&S, sx - 4, sy - 4, 9, 9, C_RED); }
-#endif
+        if (UIO) UIO->map(2, sx, sy, 0, 0);
+        else { gfx_line(&S, sx - 8, sy, sx + 8, sy, C_RED); gfx_line(&S, sx, sy - 8, sx, sy + 8, C_RED); gfx_frame(&S, sx - 4, sy - 4, 9, 9, C_RED); } }
     if (tap_e != -32768 && icap_ticks() - tap_t < 15000) { char g[40], *q = ps(g, "ground "); q = pi(q, tap_e); q = ps(q, " m  "); q = pi(q, (int32_t)(tap_e * 3.28084f)); ps(q, " ft");
         int w = gfx_text_w(g, GFX_FONT_S); gfx_fill(&S, 0, MAP_Y, w + 8, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, 4, MAP_Y, g, GFX_FONT_S, C_TXT); }
-#ifdef BEAST_UI
-    if (!my_fix) { ui_chip(W / 2 - 50, MAP_Y + MAP_H - 24, "NO GPS LOCK", UF_SMALL, TH[T_ONACC], TH[T_ACC]); }
-#else
-    if (!my_fix) { gfx_fill(&S, 0, MAP_Y + MAP_H - 16, 8 * 11 + 8, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, 4, MAP_Y + MAP_H - 16, "no GPS lock", GFX_FONT_S, C_ACC); }
-#endif
+    if (!my_fix && UIO) UIO->map(4, 0, 0, 0, 0);
+    else if (!my_fix) { gfx_fill(&S, 0, MAP_Y + MAP_H - 16, 8 * 11 + 8, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, 4, MAP_Y + MAP_H - 16, "no GPS lock", GFX_FONT_S, C_ACC); }
     if (vec || rt_road_on()) osm_credit();                         /* ODbL: road data from the card is on the map */
     p = ps(t, MAPN[MP.layer]); p = ps(p, " z"); p = pu(p, (uint32_t)MP.z); if (!have && MP.layer != 4) ps(p, vec ? " roads" : " (none)"); else if (vec && MP.layer != 4) p = ps(p, (MP.roads & 1) ? "+roads" : " roads");
-    if (cfg_ms && have) { while (*p) p++; p = ps(p, " "); p = pu(p, map_ms); ps(p, "ms"); }
-#ifdef BEAST_UI
-    { int w = ui_w(t, UF_SMALL) + 30; ui_rrect(W - w - 4, MAP_Y + 3, w, 20, 10, TH[T_HALO]); ui_icon(UI_LAYERS, W - w + 2, MAP_Y + 5, 15, TH[T_TXT], TH[T_ACC], 0);
-      ui_text(W - w + 22, MAP_Y + 3 + (20 - ui_cell(UF_SMALL)) / 2, t, UF_SMALL, TH[T_TXT]); }
-    ui_map_chrome();
-#else
+    if (cfg_ms) { while (*p) p++; p = ps(p, " t"); p = pu(p, map_ms); p = ps(p, " d"); p = pu(p, draw_ms); ps(p, "ms"); }   /* tiles, whole frame */
+    if (UIO) UIO->map(3, 0, 0, t, 0);                             /* layer chip, north arrow, zoom, scale bar */
+    else {
     gfx_fill(&S, W - 8 * 16 - 4, MAP_Y, 8 * 16 + 4, 16, GFX_ARGB(0xa0, 0, 0, 0)); gfx_text(&S, W - 8 * 16, MAP_Y, t, GFX_FONT_S, C_TXT);
     /* zoom on the map itself as well (always there, also under the guidance strip) */
     for (int k = 0; k < 2; k++) { int zx = 4, zy = MAP_Y + 22 + 34 * k; gfx_fill(&S, zx, zy, 30, 30, GFX_ARGB(0xff, 0x26, 0x34, 0x48)); gfx_frame(&S, zx, zy, 30, 30, C_DIM);
         gfx_text(&S, zx + 9, zy + 3, k ? "-" : "+", GFX_FONT_L, C_TXT); }
-#endif
-    button(0, 6, "ZOOM +", C_TXT); button(1, 6, "ZOOM -", C_TXT); button(2, 6, MAPN[MP.layer], C_ACC);
-    { static const char *const OV[4] = { "TOWERS", "RD+TWR", "NO OVLY", "ROADS" };     /* MP.roads: bit 0 roads, bit 1 towers hidden */
-      button(3, 6, OV[MP.roads & 3], (MP.roads & 3) == 2 ? C_DIM : C_GRN); }
-    button(4, 6, MP.follow == 1 ? "FOLLOW ME" : MP.follow == 2 ? "FOLLW ALL" : "FOLLW OFF", MP.follow ? C_GRN : C_DIM);
-    p = ps(t, "SHOW "); if (trail_h == 120) ps(p, "5d"); else { p = pu(p, (uint32_t)trail_h); ps(p, "h"); } button(5, 6, t, C_TXT);   /* stations + trails window */
+    }
+    if (clip_on) return;                                            /* the action bar lies below every changed box */
+    t[0] = 14; ps(t + 1, MAPN[MP.layer]);   /* t[0] < 32: an icon, UI_LAYERS + 1 (beastui.h) */ button(0, 4, t, C_TXT);
+    { static const char *const OV[4] = { "\x1d" "TOWERS", "\x1d" "RD+TWR", "\x1d" "NO OVLY", "\x1d" "ROADS" };     /* MP.roads: bit 0 roads, bit 1 towers hidden */
+      button(1, 4, OV[MP.roads & 3], (MP.roads & 3) == 2 ? C_DIM : C_GRN); }
+    button(2, 4, MP.follow == 1 ? "\x0f" "FOLLOW ME" : MP.follow == 2 ? "\x0f" "FOLLOW ALL" : "\x0f" "FOLLOW OFF", MP.follow ? C_GRN : C_DIM);
+    p = ps(t, "\x1e" "SHOW "); if (trail_h == 120) ps(p, "5d"); else { p = pu(p, (uint32_t)trail_h); ps(p, "h"); } button(3, 4, t, C_TXT);   /* stations + trails window */
 }
 static char *cfg_extra(char *q) { q = ps(q, "maplayer="); q = pu(q, (uint32_t)MP.layer); q = ps(q, "\r\nroads="); q = pu(q, (uint32_t)MP.roads); q = ps(q, "\r\ntrail="); q = pu(q, (uint32_t)trail_h); q = ps(q, "\r\nsymbols="); q = pu(q, (uint32_t)sym_set);
-#ifdef BEAST_UI
-    q = ps(q, "\r\ntheme="); q = pu(q, (uint32_t)ui_theme); q = ps(q, "\r\nfontsize="); q = pu(q, (uint32_t)ui_fsize);
-#endif
+    q = ps(q, "\r\ntheme="); q = pu(q, (uint32_t)ui_theme); q = ps(q, "\r\nfontsize="); q = pu(q, (uint32_t)ui_fsize); q = ps(q, "\r\nrows="); q = pu(q, (uint32_t)ui_rows);
     *q++ = '\r'; *q++ = '\n'; *q = 0; return q; }
 static void map_touch(int x, int y)
 {
-#ifdef BEAST_UI
-    int b = btn_at(x, y, 6);
-    if (b >= 0) ;
-#else
-    int b = -1, by = LIST_Y + 2 + (ROWS - 1) * ROW_H - 2;
-    if (y >= by && y < by + ROW_H + 2) b = x / (W / 6);
-#endif
+    int b = btn_at(x, y, 4);                                        /* the action bar: 0 layer 1 overlay 2 follow 3 show; zoom: on the map */
+    if (b >= 0) b += 2;
     else if (x >= 4 && x < 34 && y >= MAP_Y + 22 && y < MAP_Y + 22 + 64) b = y < MAP_Y + 52 ? 0 : 1;   /* + / - on the map */
     if (b == 0) map_zoom(1); else if (b == 1) map_zoom(-1);
     else if (b == 2) { MP.layer = (MP.layer + 1) % NLAYER; cfg_save(); }
@@ -1466,7 +1411,8 @@ static void map_touch(int x, int y)
     else if (y >= MAP_Y && y < MAP_Y + MAP_H) {
         int best = -1, bd = 14 * 14;                                /* a station under the finger: its card       */
         for (int i = 0; i < D->nst; i++) { if (!D->st[i].has_pos) continue; double gx, gy; merc(D->st[i].lat, D->st[i].lon, MP.z, &gx, &gy);
-            int dx = map_sx(gx) - x, dy = map_sy(gy) - y; if (dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = i; } }
+            int dx = map_sx(gx) - x, dy = map_sy(gy) - y; if (dx > 99 || dx < -99 || dy > 99 || dy < -99) continue;   /* far off: dx * dx overflowed */
+            if (dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = i; } }
         if (best >= 0) card = best;
         else if (!(MP.roads & 2) && rpt_tap(x, y)) ;
         else if (hist_tap(x, y)) ;
@@ -1479,12 +1425,11 @@ static void arrow(int cx, int cy, int deg, int len, gfx_px c);
 #include "beastnav.h"
 /* the heap (96 KB - BEAST's 20 KB stack at its top, build.sh) must keep NAV's full route edge list after struct db */
 _Static_assert(((sizeof(struct db) + 7u) & ~7u) + 4u * RT_EDGES <= 0x18000u - BEAST_STACK, "struct db leaves NAV less than RT_EDGES route edges");
-/* NAV.OVL runs from the stack area's bottom (above RTX's check words); at least 12 KB of stack stay above it */
-_Static_assert(OVL_RUN >= 0x20810000u - BEAST_STACK + 64u && OVL_RUN + OVL_MAX + 12288u <= 0x20810000u, "NAV.OVL's area in the stack area (build.sh)");
+/* NAV.OVL runs from the stack area's bottom (above RTX's check words); 1.3 x the deepest measured stack stays above it */
+_Static_assert(OVL_RUN >= 0x20810000u - BEAST_STACK + 64u && OVL_RUN + OVL_MAX + 7472u <= 0x20810000u, "NAV.OVL's area in the stack area (build.sh): 7,472 B of stack above it = 1.3 x the deepest measured (2026-12-25, was 12 KB)");
 #include "beastovl.h"
-#ifdef BEAST_UI
-#include "beastui_scr.h"
-#endif
+static int ui_gt(struct gfx_surf *s, int x, int y, const char *t, int font, gfx_px c) { return UIO ? UIO->gtext(s, x, y, t, font, c) : (gfx_text)(s, x, y, t, font, c); }
+static int ui_gtw(const char *t, int font) { return UIO ? UIO->gtext_w(t, font) : (gfx_text_w)(t, font); }
 static int rt_sim_on(void) { return RT.active && RT.sim; }
 static int rt_road_on(void) { return RT.active; }
 
@@ -1540,12 +1485,8 @@ static void draw_nav(void)
         row(r++, "NAVIGATE", C_ACC);
         row(r++, "To a station or object: open its card -> NAV TO", C_TXT);
         row(r++, "(MAP / STATIONS / HEARD). Moving stations are followed.", C_DIM);
-        row(r++, "To a place: GO TO -> a grid (EM63nm) or a position", C_TXT);
-        row(r++, "such as 33.7490,-84.3880.", C_DIM);
-        r++;
-        row(r++, "By road: ROUTE.NAV on the card (AL, MS, TN, GA) gives", C_DIM);
-        row(r++, "turn-by-turn directions and voice prompts; elsewhere,", C_DIM);
-        row(r++, "or off-road, a straight line with distance and bearing.", C_DIM);
+        row(r++, "To a place: GO TO -> a town, address, grid or lat,lon", C_TXT);
+        row(r++, "By road with ROUTE.NAV on the card, else a straight line.", C_DIM);
         if (RT.msg[0]) row(ROWS - 2, RT.msg, C_DIM);                 /* e.g. NAV.OVL missing, no SEARCH.NAV */
         button(0, 2, "GO TO GRID / POSITION", C_ACC); button(1, 2, "PICK A STATION", C_TXT);
         return;
@@ -1593,20 +1534,20 @@ static void nav_touch(int x, int y)
     else if (b == 2) { NV.on = 0; rt_stop(); }
 }
 #include "beastx.h"
+static void present(void) { if (UIO) UIO->post(0, 0, W - 1, H - 1); bicat_screen_present(); draw_ms = icap_ticks() - draw_t0; }
 static void draw(void)
 {
-    if (CP.on) { draw_compose(); x_draw(); bicat_screen_present(); return; }
+    draw_t0 = icap_ticks();
+    if (CP.on) { draw_compose(); x_draw(); present(); return; }
     gfx_fill(&S, 0, 0, W, H, C_BG);
     title(); tabs();
     char t[100], *p; uint32_t now = icap_ticks();
     audio_pump();
-    if (losv >= 0) { draw_los(losv); audio_pump(); x_draw(); bicat_screen_present(); return; }
-    if (card >= 0) { draw_card(); audio_pump(); x_draw(); bicat_screen_present(); return; }
-    if (conv[0]) { draw_conv(); audio_pump(); x_draw(); bicat_screen_present(); return; }
-#ifdef BEAST_UI
-    if (ui_body()) ;
+    if (losv >= 0) { draw_los(losv); audio_pump(); x_draw(); present(); return; }
+    if (card >= 0) { draw_card(); audio_pump(); x_draw(); present(); return; }
+    if (conv[0]) { draw_conv(); audio_pump(); x_draw(); present(); return; }
+    if (UIO && UIO->body()) ;
     else
-#endif
     if (tab == 4) draw_map();
     else if (tab == 5) draw_nav();
     else if (tab == 0) {                                            /* HEARD */
@@ -1671,56 +1612,36 @@ static void draw(void)
             p = ps(p, k->on ? "on " : "off"); p = ps(p, "  "); PKN(p, k); row(r, t, k->on ? C_TXT : C_DIM); }
         button(0, 2, "BACK", C_TXT); button(1, 2, "CHECK MAPS", C_ACC);
     } else if (tab == 3 && setv) {                                  /* SETTINGS (BEAST.CFG), page 1 or MORE */
-        int pb = setv == 3 ? 11 : setv == 4 ? 22 : setv == 5 ? 33 : 0;
-        for (int i = pb; i < pb + 11 && i < NSK; i++) { char v[48]; int rr = i % 11; p = ps(t, SKEY[i]); while (p < t + 11) *p++ = ' '; p = pn(p, cfg_get(i, v), 20); while (p < t + 33) *p++ = ' '; *p = 0;
+        int pb = (setv == 1 ? 0 : setv - 2) * SPP;
+        for (int i = pb; i < pb + SPP && i < NSK; i++) { char v[48]; int rr = i - pb; p = ps(t, SKEY[i]); while (p < t + 11) *p++ = ' '; p = pn(p, cfg_get(i, v), 20); while (p < t + 33) *p++ = ' '; *p = 0;
             gfx_text(&S, 4, LIST_Y + 2 + rr * ROW_H, t, GFX_FONT_S, C_TXT); gfx_text(&S, 4 + 8 * 33, LIST_Y + 2 + rr * ROW_H, SHELP[i], GFX_FONT_S, C_DIM); }
         button(0, 4, "BACK", C_TXT); button(1, 4, "MAPS", C_ACC); button(2, 4, sym_set == 1 ? "SYM: BILLY" : sym_set == 2 ? "SYM: APRS.FI" : "SYM: DOTS", C_ACC);
-        button(3, 4, setv == 5 ? "< PAGE 1" : "MORE >", C_ACC);
-    } else if (tab == 3) {                                          /* BEACON */
+        button(3, 4, pb + SPP >= NSK ? "< PAGE 1" : "MORE >", C_ACC);
+    } else if (tab == 3) {                                          /* BEACON: NAV.OVL's page; without it the essentials */
         static const char *const MODE[] = { "OFF", "FIXED", "SMART" };
-        p = ps(t, "my call   "); ps(p, mycall[0] ? mycall : "(set mycall= in BICAT.CFG)"); row(0, t, C_TXT);
-        if (my_fix) { p = ps(t, "position  "); p = pdeg(p, my_lat, 1); p = ps(p, "  "); p = pdeg(p, my_lon, 0); row(1, t, C_TXT);
-                      p = ps(t, "moving    "); p = pu(p, (uint32_t)(my_kmh + 0.5f)); p = ps(p, " km/h"); if (my_crs >= 0 && my_kmh > 3) { p = ps(p, "  course "); pu(p, (uint32_t)my_crs); } row(2, t, C_TXT); }
-        else row(1, "position  no GPS fix (MENU > SET > GPS)", C_DIM);
-        p = ps(t, "beacon    "); p = ps(p, MODE[C.beacon]); if (C.beacon == 1) { p = ps(p, " every "); p = pu(p, (uint32_t)C.interval); p = ps(p, " s"); }
-        if (C.beacon == 2) { p = ps(p, " (smart "); p = pu(p, (uint32_t)SBC.fast_s); p = ps(p, " s at "); p = pu(p, (uint32_t)SBC.fast_kmh);
-                             p = ps(p, " km/h .. "); p = pu(p, (uint32_t)SBC.slow_s / 60u); p = ps(p, " min parked, corners)"); }
-        row(3, t, C_TXT);
-        p = ps(t, "format    "); p = ps(p, C.compressed ? "compressed" : "plain"); p = ps(p, "  symbol "); *p++ = C.sym[0]; *p++ = C.sym[1]; p = ps(p, "  path "); ps(p, C.path); row(4, t, C_TXT);
-        p = ps(t, "comment   "); ps(p, C.comment); row(5, t, C_TXT);
-        p = ps(t, "last TX   "); ps(p, txstat); row(6, t, txstat[0] == 's' ? C_GRN : C_ACC);
-        p = ps(t, "channel   "); p = ps(p, channel_busy() ? "busy" : "clear"); p = ps(p, "   beacons "); pu(p, beacons); row(7, t, C_DIM);
-        p = ps(t, "decoder   8 kHz, "); p = pu(p, (uint32_t)D->m.nslice); p = ps(p, " slicers, "); p = pu(p, D->m.frames); p = ps(p, " frames, ");
-        p = pu(p, D->m.fixed); ps(p, " repaired"); row(8, t, C_DIM);
-        button(0, 6, "BEACON NOW", C_ACC); p = ps(t, "BCN "); ps(p, MODE[C.beacon]);   /* 6 buttons: 9 characters fit */ button(1, 6, t, C_TXT); button(2, 6, C.compressed ? "FMT: COMP" : "FMT: PLAIN", C_TXT);
-        button(3, 6, "OBJECT", C_ACC); button(5, 6, "MY GPX", mycall[0] ? C_ACC : C_DIM);
-        { char f[12]; fq_item(C.fidx, f); p = ps(t, "APRS freq "); p = ps(p, f); ps(p, hfm ? " MHz USB-D, HF 300 Bd  (touch: next)" : " MHz FM-D   (touch: next of freq=)"); row(9, t, C_TXT); }
+        p = ps(t, "my call "); p = ps(p, mycall[0] ? mycall : "(set mycall= in BICAT.CFG)"); p = ps(p, "   beacon "); ps(p, MODE[C.beacon]); row(0, t, C_TXT);
+        p = ps(t, "last TX "); ps(p, txstat); row(1, t, txstat[0] == 's' ? C_GRN : C_ACC);
         if (gpx_msg[0]) row(ROWS - 2, gpx_msg, C_GRN);
-        button(4, 6, "SETTINGS", C_ACC);
+        { char f[12]; fq_item(C.fidx, f); p = ps(t, "APRS freq "); p = ps(p, f); ps(p, " MHz (touch: next of freq=)"); row(ROWS - 3, t, C_TXT); }
+        button(0, 6, "BEACON NOW", C_ACC); p = ps(t, "BCN "); ps(p, MODE[C.beacon]); button(1, 6, t, C_TXT); button(2, 6, C.compressed ? "FMT: COMP" : "FMT: PLAIN", C_TXT);
+        button(3, 6, "OBJECT", C_ACC); button(4, 6, "SETTINGS", C_ACC); button(5, 6, "MY GPX", mycall[0] ? C_ACC : C_DIM);
     }
     audio_pump();
-    x_draw(); bicat_screen_present();
+    x_draw(); present();
 }
 
 /* ---------------------------------------------------------------- input */
 static int quit, drag, dgx, dgy; static uint32_t bn_t;     /* bn_t: BEACON NOW pressed at (long press = SMART on / off) */                                   /* drag: a map touch waiting for its release */
-#ifndef BEAST_UI
-static int btn_at(int x, int y, int n) { int by = LIST_Y + 2 + (ROWS - 1) * ROW_H - 2; return (y >= by && y < by + ROW_H + 2) ? x / (W / n) : -1; }
-#endif
+static int btn_at(int x, int y, int n) { return (y >= BTN_Y && y < BTN_Y + BTN_H) ? x / (W / n) : -1; }
 static void touch(int x, int y)
 {
     dirty = 1;
-#ifdef BEAST_UI
     ui_tx = x; ui_ty = y; ui_tt = icap_ticks(); ui_kick = 1;      /* pressed state: drawn at once */
-    if (!CP.on && y < LIST_Y && x >= W - 64) { ui_theme = (ui_theme + 1) % 4; ui_set_theme(); cfg_save(); return; }   /* the theme chip */
-#endif
+    if (UIO && !CP.on && y < LIST_Y && x >= W - 72) { ui_theme = (ui_theme + 1) % 4; UIO->theme(); cfg_save(); return; }   /* the theme chip */   /* the theme chip */
     if (CP.on) { cp_touch(x, y); return; }
     if (y >= TAB_Y) { int i = x / TABW; if (i > NTAB - 1) i = NTAB - 1; if (TABID[i] < 0) quit = 1; else { tab = TABID[i]; scroll = 0; card = -1; conv[0] = 0; setv = 0; losv = -1; } return; }
     if (tab == 5 && card < 0 && !conv[0]) { nav_touch(x, y); return; }
     if (tab == 4 && card < 0 && !conv[0] && y >= MAP_Y) { map_touch(x, y); return; }
-#ifdef BEAST_UI
-    if (y < LIST_Y) return;
-#endif
     if (y < LIST_Y) { if (x >= W - 44 && x < W - 22) scroll = scroll > 0 ? scroll - ROWS / 2 : 0; else if (x >= W - 22) scroll += ROWS / 2; if (scroll < 0) scroll = 0; return; }
     int r = (y - LIST_Y - 2) / ROW_H, b;
     if (losv >= 0) { if (btn_at(x, y, 4) == 0) losv = -1; return; }
@@ -1742,23 +1663,16 @@ static void touch(int x, int y)
         if (setv == 2) { if ((b = btn_at(x, y, 2)) == 0) { setv = 1; scroll = 0; } else if (b == 1) maps_scan();
             else if (r >= 1 && r - 1 + scroll < npk) { PK[r - 1 + scroll].on ^= 1; maps_save(); if (MP.fd >= 0) icap_close(MP.fd); MP.fd = -1; pk_cur = -1;
                 if (EV.fd >= 0) icap_close(EV.fd); EV.fd = -1; EV.tried = 0; } return; }
-#ifdef BEAST_UI
-        if (setv) { ui_set_touch(x, y, r); return; }
-#endif
-        if (setv) { int kr = r + (setv == 3 ? 11 : setv == 4 ? 22 : setv == 5 ? 33 : 0);
+        if (setv) { int pg = setv == 1 ? 0 : setv - 2, kr = r + pg * SPP;     /* pages of SPP keys: setv 1, 3, 4, ... */
             if ((b = btn_at(x, y, 4)) == 0) setv = 0; else if (b == 1) { setv = 2; scroll = 0; } else if (b == 2) { sym_set = (sym_set + 1) % 3; if (sym_fd >= 0) icap_close(sym_fd); sym_fd = -1; cfg_save(); }
-            else if (b == 3) setv = setv == 1 ? 3 : setv == 3 ? 4 : setv == 4 ? 5 : 1;
-            else if (r >= 0 && r < 11 && kr < NSK) { char v[48]; compose(4, 0); CP.key = kr; scpy(CP.f[0], SHELP[kr], sizeof CP.f[0]);
+            else if (b == 3) { pg = (pg + 1) * SPP < NSK ? pg + 1 : 0; setv = pg ? pg + 2 : 1; }
+            else if (r >= 0 && r < SPP && kr < NSK) { char v[48]; compose(4, 0); CP.key = kr; scpy(CP.f[0], SHELP[kr], sizeof CP.f[0]);
             cfg_get(kr, v); scpy(CP.f[1], v, sizeof CP.f[1]); while (CP.f[1][CP.len[1]]) CP.len[1]++; } return; }
         if ((b = btn_at(x, y, 6)) == 0) beacon_now(); else if (b == 1) { C.beacon = (C.beacon + 1) % 3; beacons = 0; SBS.sent = 0; } else if (b == 2) C.compressed ^= 1;
         else if (b == 5 && mycall[0]) pl_gpx(mycall, gpx_msg, sizeof gpx_msg);
         else if (b == 3) compose(5, 0);
         else if (b == 4) setv = 1;
-#ifdef BEAST_UI
-        else if (y >= LIST_Y + 4 && y < LIST_Y + 40 && x >= 240 && x < 360) { char f[12]; C.fidx++; if (!fq_item(C.fidx, f)) C.fidx = 0; fq_tune(); }
-#else
-        else if (r == 9) { char f[12]; C.fidx++; if (!fq_item(C.fidx, f)) C.fidx = 0; fq_tune(); }
-#endif
+        else if (UIO ? y >= LIST_Y + 4 && y < LIST_Y + 40 && x >= 240 && x < 360 : r == ROWS - 3) { char f[12]; C.fidx++; if (!fq_item(C.fidx, f)) C.fidx = 0; fq_tune(); }   /* the FREQ tile / the classic freq row */
     }
 }
 
@@ -1785,9 +1699,7 @@ __attribute__((noinline)) static int beast_main(const struct icap_svc *svc)
         for (int i = 0; mycall_raw[i]; i++) if (mycall_raw[i] == '\r' || mycall_raw[i] == '\n' || mycall_raw[i] == ' ') mycall_raw[i] = 0; } }
     bc_call(mycall, sizeof mycall, mycall_raw, -1);                  /* ssid= of BEAST.CFG (cfg_load) may add "-N" */
     SBC = sb_default(); cfg_load();
-#ifdef BEAST_UI
-    ui_init();                                                      /* BFONT.PAK into the module region's tail (beastui.h) */
-#endif
+    if (ui_fsize && !ovl_load()) { UIO = OVL_T; UIO->start(); }    /* the restyle: NAV.OVL now, BFONT.PAK into the module region's tail */
     maps_load(); fq_tune(); if (cfg_ml >= 0) MP.layer = cfg_ml; if (cfg_rd >= 0) MP.roads = cfg_rd;
     is_start();                                                     /* mycall (@MYCALL) and BEAST.CFG are read */
     msgseq = icap_ticks() % 900;                                    /* do not reuse numbers right after a restart   */
@@ -1824,18 +1736,14 @@ __attribute__((noinline)) static int beast_main(const struct icap_svc *svc)
                 int y = e.y - SCR_Y;                                   /* on the map: wait for the release (drag = pan) */
                 if (tab == 4 && card < 0 && !conv[0] && !CP.on && y >= MAP_Y && y < MAP_Y + MAP_H) { drag = 1; dgx = e.x; dgy = y; }
                 else if (tab == 3 && !setv && card < 0 && !CP.on && btn_at(e.x, y, 6) == 0) bn_t = icap_ticks() | 1;   /* on release */
-#ifdef BEAST_UI
                 else if ((tab <= 2 || (tab == 3 && setv)) && card < 0 && !conv[0] && !CP.on && losv < 0 && y >= LIST_Y && y < BTN_Y) { drag = 2; dgx = e.x; dgy = y; }   /* a list: drag scrolls */
-#endif
                 else touch(e.x, y); }
             else if (e.type == BICAT_IN_TOUCH_UP && bn_t) {
                 if (icap_ticks() - bn_t >= 800) { C.beacon = C.beacon == 2 ? 0 : 2; beacons = 0; SBS.sent = 0; cfg_save(); }
                 else { tx_now = 1; beacon_now(); tx_now = 0; } bn_t = 0; dirty = 1; }
             else if (e.type == BICAT_IN_TOUCH_UP && drag) {
                 int dx = e.x - dgx, dy = e.y - SCR_Y - dgy;
-#ifdef BEAST_UI
                 if (drag == 2) { drag = 0; if (dy > 12 || dy < -12) { scroll -= dy / (ROW_H / 2) ; if (scroll < 0) scroll = 0; dirty = 1; } else touch(dgx, dgy); continue; }
-#endif
                 drag = 0;
                 if (dx * dx + dy * dy > 100) { MP.cx -= dx; MP.cy -= dy; MP.follow = 0; dirty = 1; } else touch(dgx, dgy); }
         }
@@ -1846,14 +1754,11 @@ __attribute__((noinline)) static int beast_main(const struct icap_svc *svc)
         tx_service();
         if (pdirty && !dirty && tab == 4 && card < 0 && !CP.on && MP.follow != 2 && !dr_full && now - last_draw >= 500) {
             if (dr_n) { clx0 = drx0 < 0 ? 0 : drx0; clx1 = drx1 >= W ? W - 1 : drx1; cly0 = dry0 < MAP_Y ? MAP_Y : dry0; cly1 = dry1 >= MAP_Y + MAP_H ? MAP_Y + MAP_H - 1 : dry1;
-                if (clx0 <= clx1 && cly0 <= cly1) { clip_on = 1; draw_map(); clip_on = 0; x_draw(); bicat_screen_present(); } }
+                if (clx0 <= clx1 && cly0 <= cly1) { clip_on = 1; draw_map(); clip_on = 0; x_draw(); if (UIO) UIO->post(0, MAP_Y, W - 1, MAP_Y + MAP_H - 1); bicat_screen_present(); } }   /* night: the whole map, its overlays were drawn whole */
             pdirty = dr_n = 0; last_draw = now;                   /* packets: only the changed places (no change: nothing) */
         }
-#ifdef BEAST_UI
         if (ui_kick) { ui_kick = 0; dirty = 1; last_draw = now - 500; }        /* a touch: the pressed button at once */
         if (ui_tx >= 0 && now - ui_tt >= 350u && now - ui_tt < 900u && !dirty && now - last_draw >= 300) { ui_tx = -1; dirty = 1; last_draw = now - 500; }   /* and released */
-        if (ui_theme == 3 && now - last_draw >= 4000) ui_set_theme();
-#endif
         if ((dirty && now - last_draw >= 500) || (pdirty && now - last_draw >= (tab == 4 ? 3000u : 500u)) || now - last_draw >= 5000) { draw(); dirty = pdirty = dr_n = dr_full = 0; last_draw = now; }   /* full redraws */
         if (!got) icap_sleep_ms(10);
     }

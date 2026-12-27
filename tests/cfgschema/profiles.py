@@ -6,7 +6,7 @@ import re
 
 TEST = {
     'version': 1, 'release': 'TEST', 'date': '2026-12-21', 'firmware': 'E140',
-    'apps': ['launch', 'franken', 'beast', 'ft8', 'ft4', 'q65', 'jt4', 'js8', 'wspr', 'bbit2', 'cwdx', 'nixie', 'sstv',
+    'apps': ['launch', 'franken', 'beast', 'ft8', 'ft4', 'q65', 'jt4', 'jt65', 'jt9', 'js8', 'wspr', 'bbit2', 'cwdx', 'nixie', 'sstv',
              'freedv', 'scope3d', 'dtmf', 'hotspot', 'sat', 'fox', 'scout', 'morse', 'contest', 'dxclus',
              'billyspot', 'wx', 'swlist'],
     'files': {
@@ -23,6 +23,7 @@ TEST = {
         'FT4.CFG': {'after': '2', 'pri': '1', 'watch': 'N0TEST'},
         'Q65.CFG': {'q65mode': '4', 'wide': '1', 'marker': '1200', 'cool': '3'},
         'JT4.CFG': {'sub': 'B', 'classic': '1'},
+        'JT65.CFG': {'sub': 'B', 'auto': '1'}, 'JT9.CFG': {'sub': 'A', 'slot1': 'TNX 73 GL'},   # work/jtk
         'JS8.CFG': {'speed': '1', 'txhz': '1200', 'slot1': 'HELLO FROM N0TEST', 'endslot': '1'},
         'WSPR.CFG': {'dbm': '23', 'txhz': '1450'},
         'BBIT.CFG': {'mode': '1', 'hz': '1500', 'baud': '50', 'cqn': '3', 'hzlo': '400', 'hzhi': '2600', 'dex': '22',
@@ -47,7 +48,7 @@ TEST = {
         'FOX.CFG': {'hold': '8', 'log': '0'},
         'SCOUT.CFG': {'dwell': '45', 'rounds': '3'},
         'MORSE.CFG': {'wpm': '25', 'eff': '12', 'lesson': '7'},
-        'CONTEST.CFG': {'contest': 'WFD', 'exch': '2O AL', 'power': '5', 'dupe': 'b', 'cat_power': 'QRP', 'operators': 'N0TEST N0OP'},
+        'CONTEST.CFG': {'contest': 'WFD', 'exch': '2O AL', 'power': '5', 'dupe': 'b', 'cat_power': 'QRP', 'operators': 'N0TEST N0OPER'},
         'DXCLUS.CFG': {'host': 'dxc.example.org', 'port': '7373', 'cmd': 'sh/dx 20', 'band': '20m', 'tune': '0'},
     },
 }
