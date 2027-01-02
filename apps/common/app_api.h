@@ -5,7 +5,12 @@
  * table the runtime hands every app (bicat/runtime/svc.c, its designated initialisers and function signatures), the
  * B-ICAT extensions (bicat/sdk/bicat.h), docs/BICAT.md, docs/APP_RULES.md. Field order, offsets and the numeric codes
  * were measured on the runtime as built (bicat.elf: the table's words against svc.c's function symbols; loader.o /
- * svc.o: header offsets, struct stores, error returns). Written for docs/rewrite/glue.md; no third-party header used.
+ * svc.o: header offsets, struct stores, error returns). Written for docs/rewrite/glue.md without opening icap.h.
+ *
+ * Credit: the interface itself is ICAP, designed by Dawid SQ6EMM (icap-sdk, MIT, Copyright (c) 2026 Dawid SQ6EMM): the
+ * .APP format, the service table, the names and the one-line wrappers. B-ICAT began on his ICAP. 23 lines here equal
+ * lines of his icap.h, most of them wrappers and constants the interface itself fixes. His notice covers those parts:
+ * third_party/icap-sdk-LICENSE.txt in the public repository.
  *
  * The identifiers (struct icap_svc, ICAP_E_*, icap_open, ...) are the names the runtime and the apps already use for
  * this interface (ICAP ABI 3 compatible, so ICAP apps keep running and our apps still run on ICAP). Only the layout

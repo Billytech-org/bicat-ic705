@@ -3213,14 +3213,14 @@
   },
   {
    "path": "apps/common/app_api.h",
-   "lines": 190,
+   "lines": 213,
    "kind": "source",
    "origin": "own",
    "licence": "LicenseRef-BICAT-Proprietary",
    "holder": "Hellbilly project (= Billy G. Alexander, D1)",
    "upstream": "",
    "evidence": "clean-room rewrite 2026-12-04, docs/rewrite/glue.md (measured from our own loader/svc build)",
-   "note": "own app glue (replaces icap-sdk glue); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
+   "note": "interface designed by Dawid SQ6EMM (icap-sdk, MIT), credited in the file and in third_party/README.md since 2027-01-02; own app glue (replaces icap-sdk glue); licence field corrected 2026-12-25 to the file's SPDX line (was \"none stated\")",
    "linked_into": [
     "HELL",
     "LAUNCH",

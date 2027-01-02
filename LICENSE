@@ -1,6 +1,7 @@
 B-ICAT Personal-Use Licence, version 1.0  (SPDX: LicenseRef-BICAT-Proprietary)
 
 Copyright (c) 2026 Billy G. Alexander. All rights not expressly granted below are reserved.
+Revised 2 January 2027: the offer of commercial licences is withdrawn. What you may and may not do is unchanged.
 
 1. What this licence covers
    "The Software" means the files in this repository, except the files listed in third_party/README.md and the
@@ -27,7 +28,7 @@ Copyright (c) 2026 Billy G. Alexander. All rights not expressly granted below ar
    (b) Distribute modified versions of the Software, other than as contributions under 2(d).
    (c) Use the Software commercially: sell it or anything built from it, bundle it with radios or other
        products, offer it as part of a paid service or installation, or use it in the course of a
-       business. Commercial licences are available by separate written agreement with the copyright holder.
+       business.
 
 4. Operating on the air - a condition of this licence
    The Software changes what a radio transmits. You may transmit with it only if you hold a valid licence
@@ -66,4 +67,4 @@ Copyright (c) 2026 Billy G. Alexander. All rights not expressly granted below ar
 10. Termination
     Your rights end automatically if you break any term of this licence. Sections 2(d) and 6-9 survive.
 
-Contact for permissions and commercial licences: billy@billytech.org (https://billytech.org/contact/)
+Contact for permissions: billy@billytech.org (https://billytech.org/contact/)
